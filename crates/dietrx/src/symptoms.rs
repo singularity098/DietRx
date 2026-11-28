@@ -319,6 +319,18 @@ pub fn patterns(logs: &[SymptomLog], meals: &[MealComp]) -> Vec<Pattern> {
         let s = |p: &Pattern| p.with_hits as f64 * p.lift.ln();
         s(b).total_cmp(&s(a))
     });
+    // Triggers that always came together (glutamate and added glutamate in
+    // the same pho) tell the same story: keep one trigger and one food of each.
+    let mut seen: Vec<(String, u32, u32, u32, u32, bool)> = Vec::new();
+    out.retain(|p| {
+        let key = (p.symptom.clone(), p.with_hits, p.with_total, p.without_hits, p.without_total, p.kind == PatternKind::Food);
+        if seen.contains(&key) {
+            false
+        } else {
+            seen.push(key);
+            true
+        }
+    });
     out.truncate(16);
     out
 }

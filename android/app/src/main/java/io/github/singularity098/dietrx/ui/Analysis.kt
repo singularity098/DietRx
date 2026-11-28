@@ -135,7 +135,7 @@ fun ConditionCard(s: ConditionScore, startOpen: Boolean = false) {
                     }
                     s.reasons.forEach { r ->
                         Row(verticalAlignment = Alignment.Top) {
-                            val c = if (r.benefit) Benefit else scoreColor((1 + r.points).toInt().coerceIn(1, 10))
+                            val c = if (r.benefit) Benefit else scoreColor((3 + r.points).toInt().coerceIn(4, 10))
                             Text(
                                 if (r.benefit) "−%.1f".format(r.points) else "+%.1f".format(r.points),
                                 Modifier.width(44.dp),
@@ -143,12 +143,9 @@ fun ConditionCard(s: ConditionScore, startOpen: Boolean = false) {
                                 color = c,
                             )
                             Column(Modifier.weight(1f)) {
-                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.Center) {
                                     Text(r.text.replaceFirstChar(Char::uppercase), style = MaterialTheme.typography.bodyMedium)
-                                    if (r.hidden) {
-                                        Spacer(Modifier.width(6.dp))
-                                        Tag("hidden", scoreColor(7))
-                                    }
+                                    if (r.hidden) Tag("hidden", scoreColor(7), Modifier.align(Alignment.CenterVertically))
                                 }
                                 if (r.detail.isNotEmpty()) {
                                     Text(r.detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
