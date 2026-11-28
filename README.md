@@ -83,8 +83,8 @@ Six tabs, and a swipe sideways moves between them:
   your caffeine drops sharply.
 * **Check**: type a meal the way you'd say it ("2 slices whole wheat toast
   with butter and a large coffee"; amounts are optional), **scan a barcode**
-  (looked up on [Open Food Facts](https://world.openfoodfacts.org); only the
-  barcode is sent, and products are kept on the phone) or **photograph a
+  (read live from the camera as soon as it's in view, then looked up on
+  [Open Food Facts](https://world.openfoodfacts.org); only the barcode is sent, and products are kept on the phone) or **photograph a
   label** (its ingredients and nutrition panel are read on the phone, and
   can be corrected). Packaged foods are estimated from the ingredient order
   and the nutrition panel, per serving. Then **Log it**.

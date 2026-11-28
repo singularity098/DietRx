@@ -62,6 +62,8 @@ class Store(private val context: Context) {
     val draftFromPhoto = MutableStateFlow(false)
     /** Something slow under way ("Reading the label…"), or null. */
     val busy = MutableStateFlow<String?>(null)
+    /** The live barcode scanner is open. */
+    val scanning = MutableStateFlow(false)
     /** Open Settings on the conditions page (from the welcome, or a prompt elsewhere). */
     val wantConditions = MutableStateFlow(false)
     /** A barcode that wasn't found: offer to photograph the label instead. */

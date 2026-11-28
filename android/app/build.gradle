@@ -115,4 +115,9 @@ dependencies {
     // are bundled: no Google Play services needed, nothing leaves the phone).
     implementation "com.google.mlkit:barcode-scanning:17.3.0"
     implementation "com.google.mlkit:text-recognition:16.0.1"
+    // The live barcode scanner's camera view.
+    def cameraxVersion = "1.4.1"
+    implementation "androidx.camera:camera-camera2:$cameraxVersion"
+    implementation "androidx.camera:camera-lifecycle:$cameraxVersion"
+    implementation "androidx.camera:camera-view:$cameraxVersion"
 }

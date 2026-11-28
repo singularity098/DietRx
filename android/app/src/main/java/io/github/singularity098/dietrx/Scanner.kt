@@ -24,15 +24,20 @@ object Scanner {
         addOnCanceledListener { c.cancel() }
     }
 
+    /** The kinds of barcode products carry (EAN, UPC, and Code 128 on some packs). */
+    val productBarcodes: BarcodeScannerOptions = BarcodeScannerOptions.Builder()
+        .setBarcodeFormats(Barcode.FORMAT_EAN_13, Barcode.FORMAT_EAN_8, Barcode.FORMAT_UPC_A, Barcode.FORMAT_UPC_E, Barcode.FORMAT_CODE_128)
+        .build()
+
+    /** The first product code among the barcodes found, digits only, or null. */
+    fun productCode(found: List<Barcode>): String? =
+        found.mapNotNull { it.rawValue?.filter(Char::isDigit) }.firstOrNull { it.length >= 6 }
+
     /** The product barcode in a photo (EAN, UPC), or null. */
     suspend fun barcode(context: Context, uri: Uri): String? {
-        val options = BarcodeScannerOptions.Builder()
-            .setBarcodeFormats(Barcode.FORMAT_EAN_13, Barcode.FORMAT_EAN_8, Barcode.FORMAT_UPC_A, Barcode.FORMAT_UPC_E, Barcode.FORMAT_CODE_128)
-            .build()
-        val client = BarcodeScanning.getClient(options)
+        val client = BarcodeScanning.getClient(productBarcodes)
         try {
-            val found = client.process(InputImage.fromFilePath(context, uri)).await()
-            return found.mapNotNull { it.rawValue?.filter(Char::isDigit) }.firstOrNull { it.length >= 6 }
+            return productCode(client.process(InputImage.fromFilePath(context, uri)).await())
         } finally {
             client.close()
         }

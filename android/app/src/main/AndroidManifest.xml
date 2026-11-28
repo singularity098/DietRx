@@ -4,8 +4,9 @@
     <!-- Looking products up by barcode on Open Food Facts. -->
     <uses-permission android:name="android.permission.INTERNET" />
 
-    <!-- The camera app takes the photos (of barcodes and labels): the app
-         itself never needs the camera permission. -->
+    <!-- The live barcode scanner reads the camera's view itself (asked for
+         the first time it opens). Label photos are taken by the camera app. -->
+    <uses-permission android:name="android.permission.CAMERA" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
     <queries>
         <intent>

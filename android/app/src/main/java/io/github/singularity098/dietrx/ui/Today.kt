@@ -70,7 +70,7 @@ fun TodayScreen(store: Store, host: Host, onLogSymptom: () -> Unit) {
                     }
                 }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    ActionButton(AppIcons.Barcode, "Scan a barcode", Modifier.fillMaxWidth()) { host.takePhoto(PhotoFor.Barcode) }
+                    ActionButton(AppIcons.Barcode, "Scan a barcode", Modifier.fillMaxWidth()) { store.scanning.value = true }
                     ActionButton(AppIcons.Heart, "How do you feel?", Modifier.fillMaxWidth(), onLogSymptom)
                 }
             }

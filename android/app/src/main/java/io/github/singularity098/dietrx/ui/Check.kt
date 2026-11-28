@@ -99,7 +99,7 @@ fun CheckScreen(store: Store, host: Host) {
                 } else null,
             )
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                ActionButton(AppIcons.Barcode, "Barcode", Modifier.weight(1f)) { host.takePhoto(PhotoFor.Barcode) }
+                ActionButton(AppIcons.Barcode, "Barcode", Modifier.weight(1f)) { store.scanning.value = true }
                 ActionButton(AppIcons.Camera, "Label", Modifier.weight(1f)) { host.takePhoto(PhotoFor.Label) }
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -238,7 +238,7 @@ private fun LabelCard(store: Store, host: Host, label: LabelInput, fromPhoto: Bo
 }
 
 @Composable
-private fun BarcodeDialog(onDismiss: () -> Unit, onLookUp: (String) -> Unit) {
+internal fun BarcodeDialog(onDismiss: () -> Unit, onLookUp: (String) -> Unit) {
     var code by remember { mutableStateOf("") }
     AlertDialog(
         onDismissRequest = onDismiss,

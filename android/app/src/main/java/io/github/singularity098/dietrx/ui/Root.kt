@@ -86,6 +86,8 @@ fun DietRxRoot(store: Store, host: Host) {
         val snackbar = remember { SnackbarHostState() }
         val busy by store.busy.collectAsStateWithLifecycle()
         val notFound by store.notFound.collectAsStateWithLifecycle()
+        val scanning by store.scanning.collectAsStateWithLifecycle()
+        var typeBarcode by rememberSaveable { mutableStateOf(false) }
 
         LaunchedEffect(tab) {
             val i = pages.indexOf(tab)
@@ -195,6 +197,15 @@ fun DietRxRoot(store: Store, host: Host) {
             }
         }
         if (logSymptom) SymptomDialog(store, onDismiss = { logSymptom = false })
+        if (scanning) {
+            BarcodeScanner(
+                onCode = { store.scanning.value = false; store.lookUpBarcode(it) },
+                onPhoto = { store.scanning.value = false; host.takePhoto(PhotoFor.Barcode) },
+                onType = { store.scanning.value = false; typeBarcode = true },
+                onClose = { store.scanning.value = false },
+            )
+        }
+        if (typeBarcode) BarcodeDialog(onDismiss = { typeBarcode = false }, onLookUp = { store.lookUpBarcode(it); typeBarcode = false })
         notFound?.let { code ->
             AlertDialog(
                 onDismissRequest = { store.notFound.value = null },

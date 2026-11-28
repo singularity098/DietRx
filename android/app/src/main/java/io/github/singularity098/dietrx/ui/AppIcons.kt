@@ -210,6 +210,14 @@ object AppIcons {
             weight = 1.7f,
         )
     }
+    /** A lightning bolt: the camera's light. */
+    val Flash: ImageVector by lazy {
+        icon(
+            "Flash",
+            line = "M 13.5 3 L 5.5 13.5 L 11.5 13.5 L 10.5 21 L 18.5 10.5 L 12.5 10.5 Z",
+            weight = 1.7f,
+        )
+    }
     /** Lines with bullets: an ingredient list. */
     val List: ImageVector by lazy {
         icon(
