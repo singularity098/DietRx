@@ -1,0 +1,969 @@
+<title>DietRx Icon Concepts</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500&display=swap">
+<style>
+/* Layout: wordmark header, then a dense grid of 30 concept cards: large tile, launcher sizes, name. */
+:root {
+  --bg: #070D1A; --panel: #0D1830; --line: #1A2B4D; --fg: #E8F2FF; --muted: #8296BD; --accent: #5AB0FF;
+  --display: "Space Grotesk", system-ui, sans-serif; --body: Inter, system-ui, sans-serif;
+  color-scheme: dark;
+}
+body { background: var(--bg); color: var(--fg); font-family: var(--body); margin: 0;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 40px 56px; }
+.wrap { max-width: 1100px; margin: 0 auto; }
+header { display: flex; flex-direction: column; gap: 10px; margin-bottom: 32px; }
+.mark { font-family: var(--display); font-weight: 700; font-size: 15px; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
+h1 { font-family: var(--display); font-weight: 700; font-size: clamp(28px, 5vw, 44px); line-height: 1.05; margin: 0; text-wrap: balance; }
+header p { margin: 0; color: var(--muted); max-width: 62ch; line-height: 1.55; font-size: 15px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 14px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.stage { display: flex; justify-content: center; }
+.sq { border-radius: 22%; overflow: hidden; line-height: 0; box-shadow: 0 6px 20px rgba(0,0,0,.45), inset 0 0 0 1px rgba(120,170,255,.22); }
+.stage .sq { width: 112px; height: 112px; }
+.sq svg, .ci svg { width: 100%; height: 100%; display: block; }
+.sizes { display: flex; align-items: center; justify-content: center; gap: 12px; }
+.s48 { width: 48px; height: 48px; } .s32 { width: 32px; height: 32px; }
+.ci { border-radius: 50%; overflow: hidden; line-height: 0; }
+h2 { font-family: var(--display); font-weight: 500; font-size: 14px; margin: 0; display: flex; gap: 8px; align-items: baseline; }
+.n { color: var(--accent); font-weight: 700; font-variant-numeric: tabular-nums; }
+</style>
+<div class="wrap">
+<header>
+<span class="mark">DietRx</span>
+<h1>30 app icon concepts</h1>
+<p>Each tile is shown at launcher size, as a circle mask, and at 32 px so you can judge how it holds up small. Pick a few numbers and say what to keep or change.</p>
+</header>
+<section class="grid">
+<article class="card">
+<div class="stage">
+<div class="sq"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Leaf"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gDark)"/><g><path d="M50 17C76 30 82 60 50 84C18 60 24 30 50 17Z" fill="url(#gB)"/><path d="M50 32V84M50 56L36 44M50 66L64 52" stroke="#0A1224" stroke-width="3.5" stroke-linecap="round" fill="none"/></g></svg></div>
+</div>
+<div class="sizes"><div class="sq s48"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Leaf"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gDark)"/><g><path d="M50 17C76 30 82 60 50 84C18 60 24 30 50 17Z" fill="url(#gB)"/><path d="M50 32V84M50 56L36 44M50 66L64 52" stroke="#0A1224" stroke-width="3.5" stroke-linecap="round" fill="none"/></g></svg></div><div class="ci s48"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Leaf"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gDark)"/><g><path d="M50 17C76 30 82 60 50 84C18 60 24 30 50 17Z" fill="url(#gB)"/><path d="M50 32V84M50 56L36 44M50 66L64 52" stroke="#0A1224" stroke-width="3.5" stroke-linecap="round" fill="none"/></g></svg></div><div class="sq s32"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Leaf"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gDark)"/><g><path d="M50 17C76 30 82 60 50 84C18 60 24 30 50 17Z" fill="url(#gB)"/><path d="M50 32V84M50 56L36 44M50 66L64 52" stroke="#0A1224" stroke-width="3.5" stroke-linecap="round" fill="none"/></g></svg></div></div>
+<h2><span class="n">01</span>Leaf</h2>
+</article>
+<article class="card">
+<div class="stage">
+<div class="sq"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Apple Check"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gBlue)"/><g><path d="M50 34C40 26 24 32 24 52C24 70 36 84 46 82C49 81.5 51 81.5 54 82C64 84 76 70 76 52C76 32 60 26 50 34Z" fill="url(#gB)"/><path d="M50 32C50 22 56 16 64 15C64 24 58 31 50 32Z" fill="#38D5F5"/><path d="M38 56L47 65L63 47" stroke="#0B1F5C" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g></svg></div>
+</div>
+<div class="sizes"><div class="sq s48"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Apple Check"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gBlue)"/><g><path d="M50 34C40 26 24 32 24 52C24 70 36 84 46 82C49 81.5 51 81.5 54 82C64 84 76 70 76 52C76 32 60 26 50 34Z" fill="url(#gB)"/><path d="M50 32C50 22 56 16 64 15C64 24 58 31 50 32Z" fill="#38D5F5"/><path d="M38 56L47 65L63 47" stroke="#0B1F5C" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g></svg></div><div class="ci s48"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Apple Check"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gBlue)"/><g><path d="M50 34C40 26 24 32 24 52C24 70 36 84 46 82C49 81.5 51 81.5 54 82C64 84 76 70 76 52C76 32 60 26 50 34Z" fill="url(#gB)"/><path d="M50 32C50 22 56 16 64 15C64 24 58 31 50 32Z" fill="#38D5F5"/><path d="M38 56L47 65L63 47" stroke="#0B1F5C" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g></svg></div><div class="sq s32"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Apple Check"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gBlue)"/><g><path d="M50 34C40 26 24 32 24 52C24 70 36 84 46 82C49 81.5 51 81.5 54 82C64 84 76 70 76 52C76 32 60 26 50 34Z" fill="url(#gB)"/><path d="M50 32C50 22 56 16 64 15C64 24 58 31 50 32Z" fill="#38D5F5"/><path d="M38 56L47 65L63 47" stroke="#0B1F5C" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g></svg></div></div>
+<h2><span class="n">02</span>Apple Check</h2>
+</article>
+<article class="card">
+<div class="stage">
+<div class="sq"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Fork &amp; Spoon"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gDark)"/><g><g transform="rotate(-32 50 50)"><g stroke="url(#gB)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M40 16V34Q40 44 50 44Q60 44 60 34V16M50 16V44M50 44V86"/></g></g><g transform="rotate(32 50 50)"><ellipse cx="50" cy="29" rx="10" ry="14" fill="url(#gB)"/><rect x="47" y="40" width="6" height="46" rx="3" fill="url(#gB)"/></g></g></svg></div>
+</div>
+<div class="sizes"><div class="sq s48"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Fork &amp; Spoon"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gDark)"/><g><g transform="rotate(-32 50 50)"><g stroke="url(#gB)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M40 16V34Q40 44 50 44Q60 44 60 34V16M50 16V44M50 44V86"/></g></g><g transform="rotate(32 50 50)"><ellipse cx="50" cy="29" rx="10" ry="14" fill="url(#gB)"/><rect x="47" y="40" width="6" height="46" rx="3" fill="url(#gB)"/></g></g></svg></div><div class="ci s48"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Fork &amp; Spoon"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gDark)"/><g><g transform="rotate(-32 50 50)"><g stroke="url(#gB)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M40 16V34Q40 44 50 44Q60 44 60 34V16M50 16V44M50 44V86"/></g></g><g transform="rotate(32 50 50)"><ellipse cx="50" cy="29" rx="10" ry="14" fill="url(#gB)"/><rect x="47" y="40" width="6" height="46" rx="3" fill="url(#gB)"/></g></g></svg></div><div class="sq s32"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Fork &amp; Spoon"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gDark)"/><g><g transform="rotate(-32 50 50)"><g stroke="url(#gB)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M40 16V34Q40 44 50 44Q60 44 60 34V16M50 16V44M50 44V86"/></g></g><g transform="rotate(32 50 50)"><ellipse cx="50" cy="29" rx="10" ry="14" fill="url(#gB)"/><rect x="47" y="40" width="6" height="46" rx="3" fill="url(#gB)"/></g></g></svg></div></div>
+<h2><span class="n">03</span>Fork &amp; Spoon</h2>
+</article>
+<article class="card">
+<div class="stage">
+<div class="sq"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Place Setting"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gDark)"/><g><circle cx="50" cy="50" r="23" stroke="url(#gB)" stroke-width="5" fill="none"/><circle cx="50" cy="50" r="12" fill="#0F1D3A"/><g stroke="#8ACDFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M13 26V40Q13 46 18 46Q23 46 23 40V26M18 26V74"/><path d="M87 26C95 36 93 46 87 52V74"/></g></g></svg></div>
+</div>
+<div class="sizes"><div class="sq s48"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Place Setting"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gDark)"/><g><circle cx="50" cy="50" r="23" stroke="url(#gB)" stroke-width="5" fill="none"/><circle cx="50" cy="50" r="12" fill="#0F1D3A"/><g stroke="#8ACDFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M13 26V40Q13 46 18 46Q23 46 23 40V26M18 26V74"/><path d="M87 26C95 36 93 46 87 52V74"/></g></g></svg></div><div class="ci s48"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Place Setting"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gDark)"/><g><circle cx="50" cy="50" r="23" stroke="url(#gB)" stroke-width="5" fill="none"/><circle cx="50" cy="50" r="12" fill="#0F1D3A"/><g stroke="#8ACDFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M13 26V40Q13 46 18 46Q23 46 23 40V26M18 26V74"/><path d="M87 26C95 36 93 46 87 52V74"/></g></g></svg></div><div class="sq s32"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Place Setting"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gDark)"/><g><circle cx="50" cy="50" r="23" stroke="url(#gB)" stroke-width="5" fill="none"/><circle cx="50" cy="50" r="12" fill="#0F1D3A"/><g stroke="#8ACDFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M13 26V40Q13 46 18 46Q23 46 23 40V26M18 26V74"/><path d="M87 26C95 36 93 46 87 52V74"/></g></g></svg></div></div>
+<h2><span class="n">04</span>Place Setting</h2>
+</article>
+<article class="card">
+<div class="stage">
+<div class="sq"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Leaf Shield"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gDark)"/><g><path d="M50 14L80 25V50C80 68 66 80 50 87C34 80 20 68 20 50V25Z" fill="url(#gB)"/><path d="M50 33C65 40 67 57 50 70C33 57 35 40 50 33Z" fill="#0A1224"/><path d="M50 40V70" stroke="#5AB0FF" stroke-width="2.8" stroke-linecap="round"/></g></svg></div>
+</div>
+<div class="sizes"><div class="sq s48"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Leaf Shield"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gDark)"/><g><path d="M50 14L80 25V50C80 68 66 80 50 87C34 80 20 68 20 50V25Z" fill="url(#gB)"/><path d="M50 33C65 40 67 57 50 70C33 57 35 40 50 33Z" fill="#0A1224"/><path d="M50 40V70" stroke="#5AB0FF" stroke-width="2.8" stroke-linecap="round"/></g></svg></div><div class="ci s48"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Leaf Shield"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gDark)"/><g><path d="M50 14L80 25V50C80 68 66 80 50 87C34 80 20 68 20 50V25Z" fill="url(#gB)"/><path d="M50 33C65 40 67 57 50 70C33 57 35 40 50 33Z" fill="#0A1224"/><path d="M50 40V70" stroke="#5AB0FF" stroke-width="2.8" stroke-linecap="round"/></g></svg></div><div class="sq s32"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Leaf Shield"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gDark)"/><g><path d="M50 14L80 25V50C80 68 66 80 50 87C34 80 20 68 20 50V25Z" fill="url(#gB)"/><path d="M50 33C65 40 67 57 50 70C33 57 35 40 50 33Z" fill="#0A1224"/><path d="M50 40V70" stroke="#5AB0FF" stroke-width="2.8" stroke-linecap="round"/></g></svg></div></div>
+<h2><span class="n">05</span>Leaf Shield</h2>
+</article>
+<article class="card">
+<div class="stage">
+<div class="sq"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Check Shield"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gInk)"/><g><path d="M50 14L80 25V50C80 68 66 80 50 87C34 80 20 68 20 50V25Z" stroke="url(#gB)" stroke-width="5.5" stroke-linejoin="round" fill="#0E1A33"/><path d="M36 51L46 61L65 40" stroke="#38D5F5" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g></svg></div>
+</div>
+<div class="sizes"><div class="sq s48"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Check Shield"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gInk)"/><g><path d="M50 14L80 25V50C80 68 66 80 50 87C34 80 20 68 20 50V25Z" stroke="url(#gB)" stroke-width="5.5" stroke-linejoin="round" fill="#0E1A33"/><path d="M36 51L46 61L65 40" stroke="#38D5F5" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g></svg></div><div class="ci s48"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Check Shield"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gInk)"/><g><path d="M50 14L80 25V50C80 68 66 80 50 87C34 80 20 68 20 50V25Z" stroke="url(#gB)" stroke-width="5.5" stroke-linejoin="round" fill="#0E1A33"/><path d="M36 51L46 61L65 40" stroke="#38D5F5" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g></svg></div><div class="sq s32"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Check Shield"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gInk)"/><g><path d="M50 14L80 25V50C80 68 66 80 50 87C34 80 20 68 20 50V25Z" stroke="url(#gB)" stroke-width="5.5" stroke-linejoin="round" fill="#0E1A33"/><path d="M36 51L46 61L65 40" stroke="#38D5F5" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g></svg></div></div>
+<h2><span class="n">06</span>Check Shield</h2>
+</article>
+<article class="card">
+<div class="stage">
+<div class="sq"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Heartbeat"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gDark)"/><g><path d="M50 83C18 62 16 36 33 27C42 23 48 27 50 33C52 27 58 23 67 27C84 36 82 62 50 83Z" fill="url(#gB)"/><path d="M20 53H38L45 40L55 64L62 53H80" stroke="#E8F2FF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g></svg></div>
+</div>
+<div class="sizes"><div class="sq s48"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Heartbeat"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gDark)"/><g><path d="M50 83C18 62 16 36 33 27C42 23 48 27 50 33C52 27 58 23 67 27C84 36 82 62 50 83Z" fill="url(#gB)"/><path d="M20 53H38L45 40L55 64L62 53H80" stroke="#E8F2FF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g></svg></div><div class="ci s48"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Heartbeat"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gDark)"/><g><path d="M50 83C18 62 16 36 33 27C42 23 48 27 50 33C52 27 58 23 67 27C84 36 82 62 50 83Z" fill="url(#gB)"/><path d="M20 53H38L45 40L55 64L62 53H80" stroke="#E8F2FF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g></svg></div><div class="sq s32"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Heartbeat"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gDark)"/><g><path d="M50 83C18 62 16 36 33 27C42 23 48 27 50 33C52 27 58 23 67 27C84 36 82 62 50 83Z" fill="url(#gB)"/><path d="M20 53H38L45 40L55 64L62 53H80" stroke="#E8F2FF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g></svg></div></div>
+<h2><span class="n">07</span>Heartbeat</h2>
+</article>
+<article class="card">
+<div class="stage">
+<div class="sq"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Rx Leaf"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gBlue)"/><g><g stroke="url(#gB)" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M27 76V24H48Q65 24 65 38Q65 52 48 52H27M48 52L64 77"/></g><path d="M67 82C67 70 74 63 84 63C84 75 77 82 67 82Z" fill="#38D5F5"/></g></svg></div>
+</div>
+<div class="sizes"><div class="sq s48"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Rx Leaf"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gBlue)"/><g><g stroke="url(#gB)" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M27 76V24H48Q65 24 65 38Q65 52 48 52H27M48 52L64 77"/></g><path d="M67 82C67 70 74 63 84 63C84 75 77 82 67 82Z" fill="#38D5F5"/></g></svg></div><div class="ci s48"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Rx Leaf"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gBlue)"/><g><g stroke="url(#gB)" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M27 76V24H48Q65 24 65 38Q65 52 48 52H27M48 52L64 77"/></g><path d="M67 82C67 70 74 63 84 63C84 75 77 82 67 82Z" fill="#38D5F5"/></g></svg></div><div class="sq s32"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Rx Leaf"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gBlue)"/><g><g stroke="url(#gB)" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M27 76V24H48Q65 24 65 38Q65 52 48 52H27M48 52L64 77"/></g><path d="M67 82C67 70 74 63 84 63C84 75 77 82 67 82Z" fill="#38D5F5"/></g></svg></div></div>
+<h2><span class="n">08</span>Rx Leaf</h2>
+</article>
+<article class="card">
+<div class="stage">
+<div class="sq"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Capsule"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gDark)"/><g><g transform="rotate(-40 50 50)"><rect x="20" y="36" width="60" height="28" rx="14" fill="#D6E6FF"/><path d="M50 36H34A14 14 0 0 0 34 64H50Z" fill="url(#gB)"/><path d="M60 52C60 44 65 40 73 40C73 48 68 52 60 52Z" fill="#2F6BFF"/></g></g></svg></div>
+</div>
+<div class="sizes"><div class="sq s48"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Capsule"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gDark)"/><g><g transform="rotate(-40 50 50)"><rect x="20" y="36" width="60" height="28" rx="14" fill="#D6E6FF"/><path d="M50 36H34A14 14 0 0 0 34 64H50Z" fill="url(#gB)"/><path d="M60 52C60 44 65 40 73 40C73 48 68 52 60 52Z" fill="#2F6BFF"/></g></g></svg></div><div class="ci s48"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Capsule"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gDark)"/><g><g transform="rotate(-40 50 50)"><rect x="20" y="36" width="60" height="28" rx="14" fill="#D6E6FF"/><path d="M50 36H34A14 14 0 0 0 34 64H50Z" fill="url(#gB)"/><path d="M60 52C60 44 65 40 73 40C73 48 68 52 60 52Z" fill="#2F6BFF"/></g></g></svg></div><div class="sq s32"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Capsule"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gDark)"/><g><g transform="rotate(-40 50 50)"><rect x="20" y="36" width="60" height="28" rx="14" fill="#D6E6FF"/><path d="M50 36H34A14 14 0 0 0 34 64H50Z" fill="url(#gB)"/><path d="M60 52C60 44 65 40 73 40C73 48 68 52 60 52Z" fill="#2F6BFF"/></g></g></svg></div></div>
+<h2><span class="n">09</span>Capsule</h2>
+</article>
+<article class="card">
+<div class="stage">
+<div class="sq"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Drop &amp; Fork"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gDark)"/><g><path d="M50 14C50 14 23 45 23 62A27 27 0 0 0 77 62C77 45 50 14 50 14Z" fill="url(#gB)"/><g stroke="#0A1224" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M42 48V58Q42 63 50 63Q58 63 58 58V48M50 48V77"/></g></g></svg></div>
+</div>
+<div class="sizes"><div class="sq s48"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Drop &amp; Fork"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gDark)"/><g><path d="M50 14C50 14 23 45 23 62A27 27 0 0 0 77 62C77 45 50 14 50 14Z" fill="url(#gB)"/><g stroke="#0A1224" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M42 48V58Q42 63 50 63Q58 63 58 58V48M50 48V77"/></g></g></svg></div><div class="ci s48"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Drop &amp; Fork"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gDark)"/><g><path d="M50 14C50 14 23 45 23 62A27 27 0 0 0 77 62C77 45 50 14 50 14Z" fill="url(#gB)"/><g stroke="#0A1224" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M42 48V58Q42 63 50 63Q58 63 58 58V48M50 48V77"/></g></g></svg></div><div class="sq s32"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Drop &amp; Fork"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gDark)"/><g><path d="M50 14C50 14 23 45 23 62A27 27 0 0 0 77 62C77 45 50 14 50 14Z" fill="url(#gB)"/><g stroke="#0A1224" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M42 48V58Q42 63 50 63Q58 63 58 58V48M50 48V77"/></g></g></svg></div></div>
+<h2><span class="n">10</span>Drop &amp; Fork</h2>
+</article>
+<article class="card">
+<div class="stage">
+<div class="sq"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Progress Ring"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gBlue)"/><g><circle cx="50" cy="50" r="30" stroke="#17305E" stroke-width="9" fill="none"/><circle cx="50" cy="50" r="30" stroke="url(#gB)" stroke-width="9" stroke-linecap="round" fill="none" stroke-dasharray="135.7 188.5" transform="rotate(-90 50 50)"/><path d="M50 35C63 41 63 59 50 67C37 59 37 41 50 35Z" fill="#38D5F5"/></g></svg></div>
+</div>
+<div class="sizes"><div class="sq s48"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Progress Ring"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gBlue)"/><g><circle cx="50" cy="50" r="30" stroke="#17305E" stroke-width="9" fill="none"/><circle cx="50" cy="50" r="30" stroke="url(#gB)" stroke-width="9" stroke-linecap="round" fill="none" stroke-dasharray="135.7 188.5" transform="rotate(-90 50 50)"/><path d="M50 35C63 41 63 59 50 67C37 59 37 41 50 35Z" fill="#38D5F5"/></g></svg></div><div class="ci s48"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Progress Ring"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gBlue)"/><g><circle cx="50" cy="50" r="30" stroke="#17305E" stroke-width="9" fill="none"/><circle cx="50" cy="50" r="30" stroke="url(#gB)" stroke-width="9" stroke-linecap="round" fill="none" stroke-dasharray="135.7 188.5" transform="rotate(-90 50 50)"/><path d="M50 35C63 41 63 59 50 67C37 59 37 41 50 35Z" fill="#38D5F5"/></g></svg></div><div class="sq s32"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Progress Ring"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gBlue)"/><g><circle cx="50" cy="50" r="30" stroke="#17305E" stroke-width="9" fill="none"/><circle cx="50" cy="50" r="30" stroke="url(#gB)" stroke-width="9" stroke-linecap="round" fill="none" stroke-dasharray="135.7 188.5" transform="rotate(-90 50 50)"/><path d="M50 35C63 41 63 59 50 67C37 59 37 41 50 35Z" fill="#38D5F5"/></g></svg></div></div>
+<h2><span class="n">11</span>Progress Ring</h2>
+</article>
+<article class="card">
+<div class="stage">
+<div class="sq"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Sprout Bowl"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gDark)"/><g><path d="M16 54H84C84 72 69 84 50 84C31 84 16 72 16 54Z" fill="url(#gB)"/><path d="M50 54V36" stroke="#38D5F5" stroke-width="4" stroke-linecap="round"/><path d="M50 42C50 31 40 27 31 29C31 40 40 44 50 42Z" fill="#38D5F5"/><path d="M50 38C50 27 60 23 69 25C69 36 60 40 50 38Z" fill="#E8F2FF"/></g></svg></div>
+</div>
+<div class="sizes"><div class="sq s48"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Sprout Bowl"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gDark)"/><g><path d="M16 54H84C84 72 69 84 50 84C31 84 16 72 16 54Z" fill="url(#gB)"/><path d="M50 54V36" stroke="#38D5F5" stroke-width="4" stroke-linecap="round"/><path d="M50 42C50 31 40 27 31 29C31 40 40 44 50 42Z" fill="#38D5F5"/><path d="M50 38C50 27 60 23 69 25C69 36 60 40 50 38Z" fill="#E8F2FF"/></g></svg></div><div class="ci s48"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Sprout Bowl"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gDark)"/><g><path d="M16 54H84C84 72 69 84 50 84C31 84 16 72 16 54Z" fill="url(#gB)"/><path d="M50 54V36" stroke="#38D5F5" stroke-width="4" stroke-linecap="round"/><path d="M50 42C50 31 40 27 31 29C31 40 40 44 50 42Z" fill="#38D5F5"/><path d="M50 38C50 27 60 23 69 25C69 36 60 40 50 38Z" fill="#E8F2FF"/></g></svg></div><div class="sq s32"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Sprout Bowl"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gDark)"/><g><path d="M16 54H84C84 72 69 84 50 84C31 84 16 72 16 54Z" fill="url(#gB)"/><path d="M50 54V36" stroke="#38D5F5" stroke-width="4" stroke-linecap="round"/><path d="M50 42C50 31 40 27 31 29C31 40 40 44 50 42Z" fill="#38D5F5"/><path d="M50 38C50 27 60 23 69 25C69 36 60 40 50 38Z" fill="#E8F2FF"/></g></svg></div></div>
+<h2><span class="n">12</span>Sprout Bowl</h2>
+</article>
+<article class="card">
+<div class="stage">
+<div class="sq"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Gluten-Free"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gInk)"/><g><path d="M50 84V32" stroke="url(#gB)" stroke-width="4" stroke-linecap="round"/><ellipse cx="42" cy="38" rx="5" ry="8" transform="rotate(-30 42 38)" fill="url(#gB)"/><ellipse cx="58" cy="38" rx="5" ry="8" transform="rotate(30 58 38)" fill="url(#gB)"/><ellipse cx="42" cy="50" rx="5" ry="8" transform="rotate(-30 42 50)" fill="url(#gB)"/><ellipse cx="58" cy="50" rx="5" ry="8" transform="rotate(30 58 50)" fill="url(#gB)"/><ellipse cx="42" cy="62" rx="5" ry="8" transform="rotate(-30 42 62)" fill="url(#gB)"/><ellipse cx="58" cy="62" rx="5" ry="8" transform="rotate(30 58 62)" fill="url(#gB)"/><ellipse cx="50" cy="24" rx="5" ry="9" fill="url(#gB)"/><circle cx="50" cy="50" r="35" stroke="#38D5F5" stroke-width="5" fill="none"/><path d="M25 25L75 75" stroke="#38D5F5" stroke-width="5" stroke-linecap="round"/></g></svg></div>
+</div>
+<div class="sizes"><div class="sq s48"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Gluten-Free"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gInk)"/><g><path d="M50 84V32" stroke="url(#gB)" stroke-width="4" stroke-linecap="round"/><ellipse cx="42" cy="38" rx="5" ry="8" transform="rotate(-30 42 38)" fill="url(#gB)"/><ellipse cx="58" cy="38" rx="5" ry="8" transform="rotate(30 58 38)" fill="url(#gB)"/><ellipse cx="42" cy="50" rx="5" ry="8" transform="rotate(-30 42 50)" fill="url(#gB)"/><ellipse cx="58" cy="50" rx="5" ry="8" transform="rotate(30 58 50)" fill="url(#gB)"/><ellipse cx="42" cy="62" rx="5" ry="8" transform="rotate(-30 42 62)" fill="url(#gB)"/><ellipse cx="58" cy="62" rx="5" ry="8" transform="rotate(30 58 62)" fill="url(#gB)"/><ellipse cx="50" cy="24" rx="5" ry="9" fill="url(#gB)"/><circle cx="50" cy="50" r="35" stroke="#38D5F5" stroke-width="5" fill="none"/><path d="M25 25L75 75" stroke="#38D5F5" stroke-width="5" stroke-linecap="round"/></g></svg></div><div class="ci s48"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Gluten-Free"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gInk)"/><g><path d="M50 84V32" stroke="url(#gB)" stroke-width="4" stroke-linecap="round"/><ellipse cx="42" cy="38" rx="5" ry="8" transform="rotate(-30 42 38)" fill="url(#gB)"/><ellipse cx="58" cy="38" rx="5" ry="8" transform="rotate(30 58 38)" fill="url(#gB)"/><ellipse cx="42" cy="50" rx="5" ry="8" transform="rotate(-30 42 50)" fill="url(#gB)"/><ellipse cx="58" cy="50" rx="5" ry="8" transform="rotate(30 58 50)" fill="url(#gB)"/><ellipse cx="42" cy="62" rx="5" ry="8" transform="rotate(-30 42 62)" fill="url(#gB)"/><ellipse cx="58" cy="62" rx="5" ry="8" transform="rotate(30 58 62)" fill="url(#gB)"/><ellipse cx="50" cy="24" rx="5" ry="9" fill="url(#gB)"/><circle cx="50" cy="50" r="35" stroke="#38D5F5" stroke-width="5" fill="none"/><path d="M25 25L75 75" stroke="#38D5F5" stroke-width="5" stroke-linecap="round"/></g></svg></div><div class="sq s32"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Gluten-Free"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gInk)"/><g><path d="M50 84V32" stroke="url(#gB)" stroke-width="4" stroke-linecap="round"/><ellipse cx="42" cy="38" rx="5" ry="8" transform="rotate(-30 42 38)" fill="url(#gB)"/><ellipse cx="58" cy="38" rx="5" ry="8" transform="rotate(30 58 38)" fill="url(#gB)"/><ellipse cx="42" cy="50" rx="5" ry="8" transform="rotate(-30 42 50)" fill="url(#gB)"/><ellipse cx="58" cy="50" rx="5" ry="8" transform="rotate(30 58 50)" fill="url(#gB)"/><ellipse cx="42" cy="62" rx="5" ry="8" transform="rotate(-30 42 62)" fill="url(#gB)"/><ellipse cx="58" cy="62" rx="5" ry="8" transform="rotate(30 58 62)" fill="url(#gB)"/><ellipse cx="50" cy="24" rx="5" ry="9" fill="url(#gB)"/><circle cx="50" cy="50" r="35" stroke="#38D5F5" stroke-width="5" fill="none"/><path d="M25 25L75 75" stroke="#38D5F5" stroke-width="5" stroke-linecap="round"/></g></svg></div></div>
+<h2><span class="n">13</span>Gluten-Free</h2>
+</article>
+<article class="card">
+<div class="stage">
+<div class="sq"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Ingredient Lens"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gDark)"/><g><circle cx="44" cy="44" r="26" stroke="url(#gB)" stroke-width="7.5" fill="#0F1D3A"/><path d="M63 63L82 82" stroke="url(#gB)" stroke-width="9.5" stroke-linecap="round"/><path d="M44 29C57 35 59 50 44 60C29 50 31 35 44 29Z" fill="#38D5F5"/></g></svg></div>
+</div>
+<div class="sizes"><div class="sq s48"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Ingredient Lens"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gDark)"/><g><circle cx="44" cy="44" r="26" stroke="url(#gB)" stroke-width="7.5" fill="#0F1D3A"/><path d="M63 63L82 82" stroke="url(#gB)" stroke-width="9.5" stroke-linecap="round"/><path d="M44 29C57 35 59 50 44 60C29 50 31 35 44 29Z" fill="#38D5F5"/></g></svg></div><div class="ci s48"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Ingredient Lens"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gDark)"/><g><circle cx="44" cy="44" r="26" stroke="url(#gB)" stroke-width="7.5" fill="#0F1D3A"/><path d="M63 63L82 82" stroke="url(#gB)" stroke-width="9.5" stroke-linecap="round"/><path d="M44 29C57 35 59 50 44 60C29 50 31 35 44 29Z" fill="#38D5F5"/></g></svg></div><div class="sq s32"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Ingredient Lens"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gDark)"/><g><circle cx="44" cy="44" r="26" stroke="url(#gB)" stroke-width="7.5" fill="#0F1D3A"/><path d="M63 63L82 82" stroke="url(#gB)" stroke-width="9.5" stroke-linecap="round"/><path d="M44 29C57 35 59 50 44 60C29 50 31 35 44 29Z" fill="#38D5F5"/></g></svg></div></div>
+<h2><span class="n">14</span>Ingredient Lens</h2>
+</article>
+<article class="card">
+<div class="stage">
+<div class="sq"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Scan Label"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gDark)"/><g><g stroke="url(#gB)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M20 36V26Q20 20 26 20H36M64 20H74Q80 20 80 26V36M80 64V74Q80 80 74 80H64M36 80H26Q20 80 20 74V64"/></g><rect x="32" y="36" width="3" height="28" rx="1.2" fill="#E8F2FF"/><rect x="38" y="36" width="5" height="28" rx="1.2" fill="#E8F2FF"/><rect x="46" y="36" width="2.5" height="28" rx="1.2" fill="#E8F2FF"/><rect x="51" y="36" width="4" height="28" rx="1.2" fill="#E8F2FF"/><rect x="58" y="36" width="2.5" height="28" rx="1.2" fill="#E8F2FF"/><rect x="63" y="36" width="5" height="28" rx="1.2" fill="#E8F2FF"/><rect x="26" y="48" width="48" height="3.5" rx="1.75" fill="#38D5F5"/></g></svg></div>
+</div>
+<div class="sizes"><div class="sq s48"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Scan Label"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gDark)"/><g><g stroke="url(#gB)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M20 36V26Q20 20 26 20H36M64 20H74Q80 20 80 26V36M80 64V74Q80 80 74 80H64M36 80H26Q20 80 20 74V64"/></g><rect x="32" y="36" width="3" height="28" rx="1.2" fill="#E8F2FF"/><rect x="38" y="36" width="5" height="28" rx="1.2" fill="#E8F2FF"/><rect x="46" y="36" width="2.5" height="28" rx="1.2" fill="#E8F2FF"/><rect x="51" y="36" width="4" height="28" rx="1.2" fill="#E8F2FF"/><rect x="58" y="36" width="2.5" height="28" rx="1.2" fill="#E8F2FF"/><rect x="63" y="36" width="5" height="28" rx="1.2" fill="#E8F2FF"/><rect x="26" y="48" width="48" height="3.5" rx="1.75" fill="#38D5F5"/></g></svg></div><div class="ci s48"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Scan Label"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gDark)"/><g><g stroke="url(#gB)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M20 36V26Q20 20 26 20H36M64 20H74Q80 20 80 26V36M80 64V74Q80 80 74 80H64M36 80H26Q20 80 20 74V64"/></g><rect x="32" y="36" width="3" height="28" rx="1.2" fill="#E8F2FF"/><rect x="38" y="36" width="5" height="28" rx="1.2" fill="#E8F2FF"/><rect x="46" y="36" width="2.5" height="28" rx="1.2" fill="#E8F2FF"/><rect x="51" y="36" width="4" height="28" rx="1.2" fill="#E8F2FF"/><rect x="58" y="36" width="2.5" height="28" rx="1.2" fill="#E8F2FF"/><rect x="63" y="36" width="5" height="28" rx="1.2" fill="#E8F2FF"/><rect x="26" y="48" width="48" height="3.5" rx="1.75" fill="#38D5F5"/></g></svg></div><div class="sq s32"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Scan Label"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gDark)"/><g><g stroke="url(#gB)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M20 36V26Q20 20 26 20H36M64 20H74Q80 20 80 26V36M80 64V74Q80 80 74 80H64M36 80H26Q20 80 20 74V64"/></g><rect x="32" y="36" width="3" height="28" rx="1.2" fill="#E8F2FF"/><rect x="38" y="36" width="5" height="28" rx="1.2" fill="#E8F2FF"/><rect x="46" y="36" width="2.5" height="28" rx="1.2" fill="#E8F2FF"/><rect x="51" y="36" width="4" height="28" rx="1.2" fill="#E8F2FF"/><rect x="58" y="36" width="2.5" height="28" rx="1.2" fill="#E8F2FF"/><rect x="63" y="36" width="5" height="28" rx="1.2" fill="#E8F2FF"/><rect x="26" y="48" width="48" height="3.5" rx="1.75" fill="#38D5F5"/></g></svg></div></div>
+<h2><span class="n">15</span>Scan Label</h2>
+</article>
+<article class="card">
+<div class="stage">
+<div class="sq"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Macro Donut"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gDark)"/><g><circle cx="50" cy="50" r="38" stroke="#17305E" stroke-width="2.5" fill="none"/><circle cx="50" cy="50" r="15" fill="none" stroke="#2F6BFF" stroke-width="30" stroke-dasharray="45.24 94.25" stroke-dashoffset="-0.00" transform="rotate(-90 50 50)"/><circle cx="50" cy="50" r="15" fill="none" stroke="#5AB0FF" stroke-width="30" stroke-dasharray="28.27 94.25" stroke-dashoffset="-47.12" transform="rotate(-90 50 50)"/><circle cx="50" cy="50" r="15" fill="none" stroke="#38D5F5" stroke-width="30" stroke-dasharray="16.96 94.25" stroke-dashoffset="-77.28" transform="rotate(-90 50 50)"/><circle cx="50" cy="50" r="10" fill="#0A1224"/></g></svg></div>
+</div>
+<div class="sizes"><div class="sq s48"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Macro Donut"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gDark)"/><g><circle cx="50" cy="50" r="38" stroke="#17305E" stroke-width="2.5" fill="none"/><circle cx="50" cy="50" r="15" fill="none" stroke="#2F6BFF" stroke-width="30" stroke-dasharray="45.24 94.25" stroke-dashoffset="-0.00" transform="rotate(-90 50 50)"/><circle cx="50" cy="50" r="15" fill="none" stroke="#5AB0FF" stroke-width="30" stroke-dasharray="28.27 94.25" stroke-dashoffset="-47.12" transform="rotate(-90 50 50)"/><circle cx="50" cy="50" r="15" fill="none" stroke="#38D5F5" stroke-width="30" stroke-dasharray="16.96 94.25" stroke-dashoffset="-77.28" transform="rotate(-90 50 50)"/><circle cx="50" cy="50" r="10" fill="#0A1224"/></g></svg></div><div class="ci s48"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Macro Donut"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gDark)"/><g><circle cx="50" cy="50" r="38" stroke="#17305E" stroke-width="2.5" fill="none"/><circle cx="50" cy="50" r="15" fill="none" stroke="#2F6BFF" stroke-width="30" stroke-dasharray="45.24 94.25" stroke-dashoffset="-0.00" transform="rotate(-90 50 50)"/><circle cx="50" cy="50" r="15" fill="none" stroke="#5AB0FF" stroke-width="30" stroke-dasharray="28.27 94.25" stroke-dashoffset="-47.12" transform="rotate(-90 50 50)"/><circle cx="50" cy="50" r="15" fill="none" stroke="#38D5F5" stroke-width="30" stroke-dasharray="16.96 94.25" stroke-dashoffset="-77.28" transform="rotate(-90 50 50)"/><circle cx="50" cy="50" r="10" fill="#0A1224"/></g></svg></div><div class="sq s32"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Macro Donut"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gDark)"/><g><circle cx="50" cy="50" r="38" stroke="#17305E" stroke-width="2.5" fill="none"/><circle cx="50" cy="50" r="15" fill="none" stroke="#2F6BFF" stroke-width="30" stroke-dasharray="45.24 94.25" stroke-dashoffset="-0.00" transform="rotate(-90 50 50)"/><circle cx="50" cy="50" r="15" fill="none" stroke="#5AB0FF" stroke-width="30" stroke-dasharray="28.27 94.25" stroke-dashoffset="-47.12" transform="rotate(-90 50 50)"/><circle cx="50" cy="50" r="15" fill="none" stroke="#38D5F5" stroke-width="30" stroke-dasharray="16.96 94.25" stroke-dashoffset="-77.28" transform="rotate(-90 50 50)"/><circle cx="50" cy="50" r="10" fill="#0A1224"/></g></svg></div></div>
+<h2><span class="n">16</span>Macro Donut</h2>
+</article>
+<article class="card">
+<div class="stage">
+<div class="sq"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Carrot"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gBlue)"/><g><g transform="rotate(35 50 50)"><path d="M41 36H59Q57 62 50 86Q43 62 41 36Z" fill="url(#gB)" stroke="url(#gB)" stroke-width="4" stroke-linejoin="round"/><path d="M45 48H51M49 58H55M47 68H51" stroke="#0B1F5C" stroke-width="3" stroke-linecap="round"/><ellipse cx="50" cy="22" rx="4.5" ry="13" fill="#38D5F5"/><ellipse cx="41" cy="25" rx="4" ry="11" transform="rotate(-28 41 25)" fill="#38D5F5"/><ellipse cx="59" cy="25" rx="4" ry="11" transform="rotate(28 59 25)" fill="#38D5F5"/></g></g></svg></div>
+</div>
+<div class="sizes"><div class="sq s48"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Carrot"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gBlue)"/><g><g transform="rotate(35 50 50)"><path d="M41 36H59Q57 62 50 86Q43 62 41 36Z" fill="url(#gB)" stroke="url(#gB)" stroke-width="4" stroke-linejoin="round"/><path d="M45 48H51M49 58H55M47 68H51" stroke="#0B1F5C" stroke-width="3" stroke-linecap="round"/><ellipse cx="50" cy="22" rx="4.5" ry="13" fill="#38D5F5"/><ellipse cx="41" cy="25" rx="4" ry="11" transform="rotate(-28 41 25)" fill="#38D5F5"/><ellipse cx="59" cy="25" rx="4" ry="11" transform="rotate(28 59 25)" fill="#38D5F5"/></g></g></svg></div><div class="ci s48"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Carrot"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gBlue)"/><g><g transform="rotate(35 50 50)"><path d="M41 36H59Q57 62 50 86Q43 62 41 36Z" fill="url(#gB)" stroke="url(#gB)" stroke-width="4" stroke-linejoin="round"/><path d="M45 48H51M49 58H55M47 68H51" stroke="#0B1F5C" stroke-width="3" stroke-linecap="round"/><ellipse cx="50" cy="22" rx="4.5" ry="13" fill="#38D5F5"/><ellipse cx="41" cy="25" rx="4" ry="11" transform="rotate(-28 41 25)" fill="#38D5F5"/><ellipse cx="59" cy="25" rx="4" ry="11" transform="rotate(28 59 25)" fill="#38D5F5"/></g></g></svg></div><div class="sq s32"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Carrot"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gBlue)"/><g><g transform="rotate(35 50 50)"><path d="M41 36H59Q57 62 50 86Q43 62 41 36Z" fill="url(#gB)" stroke="url(#gB)" stroke-width="4" stroke-linejoin="round"/><path d="M45 48H51M49 58H55M47 68H51" stroke="#0B1F5C" stroke-width="3" stroke-linecap="round"/><ellipse cx="50" cy="22" rx="4.5" ry="13" fill="#38D5F5"/><ellipse cx="41" cy="25" rx="4" ry="11" transform="rotate(-28 41 25)" fill="#38D5F5"/><ellipse cx="59" cy="25" rx="4" ry="11" transform="rotate(28 59 25)" fill="#38D5F5"/></g></g></svg></div></div>
+<h2><span class="n">17</span>Carrot</h2>
+</article>
+<article class="card">
+<div class="stage">
+<div class="sq"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Molecule"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gInk)"/><g><path d="M50 22L73.4 36L73.4 64L50 78L26.6 64L26.6 36Z" stroke="url(#gB)" stroke-width="4" stroke-linejoin="round" fill="none"/><path d="M50 22L50 78M26.6 36L73.4 64" stroke="#17305E" stroke-width="2.5"/><circle cx="50" cy="22" r="5.5" fill="#E8F2FF"/><circle cx="73.4" cy="36" r="5.5" fill="#5AB0FF"/><circle cx="73.4" cy="64" r="5.5" fill="#5AB0FF"/><circle cx="50" cy="78" r="5.5" fill="#E8F2FF"/><circle cx="26.6" cy="64" r="5.5" fill="#5AB0FF"/><circle cx="26.6" cy="36" r="5.5" fill="#5AB0FF"/><circle cx="50" cy="50" r="9" fill="#38D5F5"/></g></svg></div>
+</div>
+<div class="sizes"><div class="sq s48"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Molecule"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gInk)"/><g><path d="M50 22L73.4 36L73.4 64L50 78L26.6 64L26.6 36Z" stroke="url(#gB)" stroke-width="4" stroke-linejoin="round" fill="none"/><path d="M50 22L50 78M26.6 36L73.4 64" stroke="#17305E" stroke-width="2.5"/><circle cx="50" cy="22" r="5.5" fill="#E8F2FF"/><circle cx="73.4" cy="36" r="5.5" fill="#5AB0FF"/><circle cx="73.4" cy="64" r="5.5" fill="#5AB0FF"/><circle cx="50" cy="78" r="5.5" fill="#E8F2FF"/><circle cx="26.6" cy="64" r="5.5" fill="#5AB0FF"/><circle cx="26.6" cy="36" r="5.5" fill="#5AB0FF"/><circle cx="50" cy="50" r="9" fill="#38D5F5"/></g></svg></div><div class="ci s48"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Molecule"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gInk)"/><g><path d="M50 22L73.4 36L73.4 64L50 78L26.6 64L26.6 36Z" stroke="url(#gB)" stroke-width="4" stroke-linejoin="round" fill="none"/><path d="M50 22L50 78M26.6 36L73.4 64" stroke="#17305E" stroke-width="2.5"/><circle cx="50" cy="22" r="5.5" fill="#E8F2FF"/><circle cx="73.4" cy="36" r="5.5" fill="#5AB0FF"/><circle cx="73.4" cy="64" r="5.5" fill="#5AB0FF"/><circle cx="50" cy="78" r="5.5" fill="#E8F2FF"/><circle cx="26.6" cy="64" r="5.5" fill="#5AB0FF"/><circle cx="26.6" cy="36" r="5.5" fill="#5AB0FF"/><circle cx="50" cy="50" r="9" fill="#38D5F5"/></g></svg></div><div class="sq s32"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Molecule"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gInk)"/><g><path d="M50 22L73.4 36L73.4 64L50 78L26.6 64L26.6 36Z" stroke="url(#gB)" stroke-width="4" stroke-linejoin="round" fill="none"/><path d="M50 22L50 78M26.6 36L73.4 64" stroke="#17305E" stroke-width="2.5"/><circle cx="50" cy="22" r="5.5" fill="#E8F2FF"/><circle cx="73.4" cy="36" r="5.5" fill="#5AB0FF"/><circle cx="73.4" cy="64" r="5.5" fill="#5AB0FF"/><circle cx="50" cy="78" r="5.5" fill="#E8F2FF"/><circle cx="26.6" cy="64" r="5.5" fill="#5AB0FF"/><circle cx="26.6" cy="36" r="5.5" fill="#5AB0FF"/><circle cx="50" cy="50" r="9" fill="#38D5F5"/></g></svg></div></div>
+<h2><span class="n">18</span>Molecule</h2>
+</article>
+<article class="card">
+<div class="stage">
+<div class="sq"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Sprout Seal"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gDark)"/><g><circle cx="50" cy="50" r="35" fill="#12254A" stroke="url(#gB)" stroke-width="3.5"/><path d="M50 72V46" stroke="#E8F2FF" stroke-width="4" stroke-linecap="round"/><path d="M50 54C50 42 40 38 31 40C31 51 40 56 50 54Z" fill="#38D5F5"/><path d="M50 47C50 35 60 31 69 33C69 44 60 49 50 47Z" fill="#5AB0FF"/><path d="M35 72H65" stroke="#E8F2FF" stroke-width="4" stroke-linecap="round"/></g></svg></div>
+</div>
+<div class="sizes"><div class="sq s48"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Sprout Seal"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gDark)"/><g><circle cx="50" cy="50" r="35" fill="#12254A" stroke="url(#gB)" stroke-width="3.5"/><path d="M50 72V46" stroke="#E8F2FF" stroke-width="4" stroke-linecap="round"/><path d="M50 54C50 42 40 38 31 40C31 51 40 56 50 54Z" fill="#38D5F5"/><path d="M50 47C50 35 60 31 69 33C69 44 60 49 50 47Z" fill="#5AB0FF"/><path d="M35 72H65" stroke="#E8F2FF" stroke-width="4" stroke-linecap="round"/></g></svg></div><div class="ci s48"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Sprout Seal"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gDark)"/><g><circle cx="50" cy="50" r="35" fill="#12254A" stroke="url(#gB)" stroke-width="3.5"/><path d="M50 72V46" stroke="#E8F2FF" stroke-width="4" stroke-linecap="round"/><path d="M50 54C50 42 40 38 31 40C31 51 40 56 50 54Z" fill="#38D5F5"/><path d="M50 47C50 35 60 31 69 33C69 44 60 49 50 47Z" fill="#5AB0FF"/><path d="M35 72H65" stroke="#E8F2FF" stroke-width="4" stroke-linecap="round"/></g></svg></div><div class="sq s32"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Sprout Seal"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gDark)"/><g><circle cx="50" cy="50" r="35" fill="#12254A" stroke="url(#gB)" stroke-width="3.5"/><path d="M50 72V46" stroke="#E8F2FF" stroke-width="4" stroke-linecap="round"/><path d="M50 54C50 42 40 38 31 40C31 51 40 56 50 54Z" fill="#38D5F5"/><path d="M50 47C50 35 60 31 69 33C69 44 60 49 50 47Z" fill="#5AB0FF"/><path d="M35 72H65" stroke="#E8F2FF" stroke-width="4" stroke-linecap="round"/></g></svg></div></div>
+<h2><span class="n">19</span>Sprout Seal</h2>
+</article>
+<article class="card">
+<div class="stage">
+<div class="sq"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Leaf Spoon"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gDark)"/><g><g transform="rotate(22 50 50)"><path d="M50 12C69 21 71 44 50 56C29 44 31 21 50 12Z" fill="url(#gB)"/><rect x="47" y="54" width="6" height="34" rx="3" fill="url(#gB)"/><path d="M50 22V50" stroke="#0A1224" stroke-width="2.6" stroke-linecap="round"/></g></g></svg></div>
+</div>
+<div class="sizes"><div class="sq s48"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Leaf Spoon"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gDark)"/><g><g transform="rotate(22 50 50)"><path d="M50 12C69 21 71 44 50 56C29 44 31 21 50 12Z" fill="url(#gB)"/><rect x="47" y="54" width="6" height="34" rx="3" fill="url(#gB)"/><path d="M50 22V50" stroke="#0A1224" stroke-width="2.6" stroke-linecap="round"/></g></g></svg></div><div class="ci s48"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Leaf Spoon"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gDark)"/><g><g transform="rotate(22 50 50)"><path d="M50 12C69 21 71 44 50 56C29 44 31 21 50 12Z" fill="url(#gB)"/><rect x="47" y="54" width="6" height="34" rx="3" fill="url(#gB)"/><path d="M50 22V50" stroke="#0A1224" stroke-width="2.6" stroke-linecap="round"/></g></g></svg></div><div class="sq s32"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Leaf Spoon"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gDark)"/><g><g transform="rotate(22 50 50)"><path d="M50 12C69 21 71 44 50 56C29 44 31 21 50 12Z" fill="url(#gB)"/><rect x="47" y="54" width="6" height="34" rx="3" fill="url(#gB)"/><path d="M50 22V50" stroke="#0A1224" stroke-width="2.6" stroke-linecap="round"/></g></g></svg></div></div>
+<h2><span class="n">20</span>Leaf Spoon</h2>
+</article>
+<article class="card">
+<div class="stage">
+<div class="sq"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="D Leaf"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gBlue)"/><g><path d="M26 20H46C69 20 80 34 80 50C80 66 69 80 46 80H26Z" fill="url(#gB)"/><path d="M40 68C38 52 47 39 65 37C67 55 57 66 40 68Z" fill="#0B1F5C"/><path d="M40 68L58 44" stroke="#5AB0FF" stroke-width="2.6" stroke-linecap="round"/></g></svg></div>
+</div>
+<div class="sizes"><div class="sq s48"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="D Leaf"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gBlue)"/><g><path d="M26 20H46C69 20 80 34 80 50C80 66 69 80 46 80H26Z" fill="url(#gB)"/><path d="M40 68C38 52 47 39 65 37C67 55 57 66 40 68Z" fill="#0B1F5C"/><path d="M40 68L58 44" stroke="#5AB0FF" stroke-width="2.6" stroke-linecap="round"/></g></svg></div><div class="ci s48"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="D Leaf"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gBlue)"/><g><path d="M26 20H46C69 20 80 34 80 50C80 66 69 80 46 80H26Z" fill="url(#gB)"/><path d="M40 68C38 52 47 39 65 37C67 55 57 66 40 68Z" fill="#0B1F5C"/><path d="M40 68L58 44" stroke="#5AB0FF" stroke-width="2.6" stroke-linecap="round"/></g></svg></div><div class="sq s32"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="D Leaf"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gBlue)"/><g><path d="M26 20H46C69 20 80 34 80 50C80 66 69 80 46 80H26Z" fill="url(#gB)"/><path d="M40 68C38 52 47 39 65 37C67 55 57 66 40 68Z" fill="#0B1F5C"/><path d="M40 68L58 44" stroke="#5AB0FF" stroke-width="2.6" stroke-linecap="round"/></g></svg></div></div>
+<h2><span class="n">21</span>D Leaf</h2>
+</article>
+<article class="card">
+<div class="stage">
+<div class="sq"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Growth Bars"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gDark)"/><g><rect x="22" y="58" width="15" height="22" rx="4.5" fill="#1E4FBF"/><rect x="42.5" y="46" width="15" height="34" rx="4.5" fill="#2F6BFF"/><rect x="63" y="32" width="15" height="48" rx="4.5" fill="url(#gB)"/><path d="M63 25C63 17 69 13 77 13C77 21 71 25 63 25Z" fill="#38D5F5"/></g></svg></div>
+</div>
+<div class="sizes"><div class="sq s48"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Growth Bars"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gDark)"/><g><rect x="22" y="58" width="15" height="22" rx="4.5" fill="#1E4FBF"/><rect x="42.5" y="46" width="15" height="34" rx="4.5" fill="#2F6BFF"/><rect x="63" y="32" width="15" height="48" rx="4.5" fill="url(#gB)"/><path d="M63 25C63 17 69 13 77 13C77 21 71 25 63 25Z" fill="#38D5F5"/></g></svg></div><div class="ci s48"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Growth Bars"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gDark)"/><g><rect x="22" y="58" width="15" height="22" rx="4.5" fill="#1E4FBF"/><rect x="42.5" y="46" width="15" height="34" rx="4.5" fill="#2F6BFF"/><rect x="63" y="32" width="15" height="48" rx="4.5" fill="url(#gB)"/><path d="M63 25C63 17 69 13 77 13C77 21 71 25 63 25Z" fill="#38D5F5"/></g></svg></div><div class="sq s32"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Growth Bars"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gDark)"/><g><rect x="22" y="58" width="15" height="22" rx="4.5" fill="#1E4FBF"/><rect x="42.5" y="46" width="15" height="34" rx="4.5" fill="#2F6BFF"/><rect x="63" y="32" width="15" height="48" rx="4.5" fill="url(#gB)"/><path d="M63 25C63 17 69 13 77 13C77 21 71 25 63 25Z" fill="#38D5F5"/></g></svg></div></div>
+<h2><span class="n">22</span>Growth Bars</h2>
+</article>
+<article class="card">
+<div class="stage">
+<div class="sq"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Nutrition Label"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gDark)"/><g><rect x="26" y="15" width="48" height="70" rx="9" stroke="url(#gB)" stroke-width="4.5" fill="#0F1D3A"/><rect x="34" y="25" width="32" height="7" rx="3.5" fill="#E8F2FF"/><rect x="34" y="40" width="32" height="3.5" rx="1.75" fill="#2F6BFF"/><rect x="34" y="48" width="32" height="3.5" rx="1.75" fill="#2F6BFF"/><rect x="34" y="56" width="20" height="3.5" rx="1.75" fill="#2F6BFF"/><path d="M40 70L47 77L61 63" stroke="#38D5F5" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g></svg></div>
+</div>
+<div class="sizes"><div class="sq s48"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Nutrition Label"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gDark)"/><g><rect x="26" y="15" width="48" height="70" rx="9" stroke="url(#gB)" stroke-width="4.5" fill="#0F1D3A"/><rect x="34" y="25" width="32" height="7" rx="3.5" fill="#E8F2FF"/><rect x="34" y="40" width="32" height="3.5" rx="1.75" fill="#2F6BFF"/><rect x="34" y="48" width="32" height="3.5" rx="1.75" fill="#2F6BFF"/><rect x="34" y="56" width="20" height="3.5" rx="1.75" fill="#2F6BFF"/><path d="M40 70L47 77L61 63" stroke="#38D5F5" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g></svg></div><div class="ci s48"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Nutrition Label"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gDark)"/><g><rect x="26" y="15" width="48" height="70" rx="9" stroke="url(#gB)" stroke-width="4.5" fill="#0F1D3A"/><rect x="34" y="25" width="32" height="7" rx="3.5" fill="#E8F2FF"/><rect x="34" y="40" width="32" height="3.5" rx="1.75" fill="#2F6BFF"/><rect x="34" y="48" width="32" height="3.5" rx="1.75" fill="#2F6BFF"/><rect x="34" y="56" width="20" height="3.5" rx="1.75" fill="#2F6BFF"/><path d="M40 70L47 77L61 63" stroke="#38D5F5" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g></svg></div><div class="sq s32"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Nutrition Label"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gDark)"/><g><rect x="26" y="15" width="48" height="70" rx="9" stroke="url(#gB)" stroke-width="4.5" fill="#0F1D3A"/><rect x="34" y="25" width="32" height="7" rx="3.5" fill="#E8F2FF"/><rect x="34" y="40" width="32" height="3.5" rx="1.75" fill="#2F6BFF"/><rect x="34" y="48" width="32" height="3.5" rx="1.75" fill="#2F6BFF"/><rect x="34" y="56" width="20" height="3.5" rx="1.75" fill="#2F6BFF"/><path d="M40 70L47 77L61 63" stroke="#38D5F5" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g></svg></div></div>
+<h2><span class="n">23</span>Nutrition Label</h2>
+</article>
+<article class="card">
+<div class="stage">
+<div class="sq"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Allergen Alert"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gInk)"/><g><path d="M50 15L87 79H13Z" stroke="url(#gB)" stroke-width="6" stroke-linejoin="round" fill="#0E1A33"/><path d="M50 41C61 47 63 59 50 69C37 59 39 47 50 41Z" fill="#38D5F5"/></g></svg></div>
+</div>
+<div class="sizes"><div class="sq s48"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Allergen Alert"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gInk)"/><g><path d="M50 15L87 79H13Z" stroke="url(#gB)" stroke-width="6" stroke-linejoin="round" fill="#0E1A33"/><path d="M50 41C61 47 63 59 50 69C37 59 39 47 50 41Z" fill="#38D5F5"/></g></svg></div><div class="ci s48"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Allergen Alert"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gInk)"/><g><path d="M50 15L87 79H13Z" stroke="url(#gB)" stroke-width="6" stroke-linejoin="round" fill="#0E1A33"/><path d="M50 41C61 47 63 59 50 69C37 59 39 47 50 41Z" fill="#38D5F5"/></g></svg></div><div class="sq s32"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Allergen Alert"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gInk)"/><g><path d="M50 15L87 79H13Z" stroke="url(#gB)" stroke-width="6" stroke-linejoin="round" fill="#0E1A33"/><path d="M50 41C61 47 63 59 50 69C37 59 39 47 50 41Z" fill="#38D5F5"/></g></svg></div></div>
+<h2><span class="n">24</span>Allergen Alert</h2>
+</article>
+<article class="card">
+<div class="stage">
+<div class="sq"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Blueberries"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gDark)"/><g><circle cx="35" cy="62" r="17" fill="#2F6BFF"/><circle cx="35" cy="54.35" r="3.4" fill="none" stroke="#0A1224" stroke-width="2.2" opacity=".75"/><ellipse cx="28.2" cy="65.4" rx="2.4" ry="4" transform="rotate(25 28.2 65.4)" fill="#E8F2FF" opacity=".35"/><circle cx="65" cy="62" r="17" fill="#4F8CFF"/><circle cx="65" cy="54.35" r="3.4" fill="none" stroke="#0A1224" stroke-width="2.2" opacity=".75"/><ellipse cx="58.2" cy="65.4" rx="2.4" ry="4" transform="rotate(25 58.2 65.4)" fill="#E8F2FF" opacity=".35"/><circle cx="50" cy="40" r="17" fill="#6FB4FF"/><circle cx="50" cy="32.35" r="3.4" fill="none" stroke="#0A1224" stroke-width="2.2" opacity=".75"/><ellipse cx="43.2" cy="43.4" rx="2.4" ry="4" transform="rotate(25 43.2 43.4)" fill="#E8F2FF" opacity=".35"/><path d="M52 24C54 16 60 13 67 14C65 21 59 25 52 24Z" fill="#38D5F5"/></g></svg></div>
+</div>
+<div class="sizes"><div class="sq s48"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Blueberries"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gDark)"/><g><circle cx="35" cy="62" r="17" fill="#2F6BFF"/><circle cx="35" cy="54.35" r="3.4" fill="none" stroke="#0A1224" stroke-width="2.2" opacity=".75"/><ellipse cx="28.2" cy="65.4" rx="2.4" ry="4" transform="rotate(25 28.2 65.4)" fill="#E8F2FF" opacity=".35"/><circle cx="65" cy="62" r="17" fill="#4F8CFF"/><circle cx="65" cy="54.35" r="3.4" fill="none" stroke="#0A1224" stroke-width="2.2" opacity=".75"/><ellipse cx="58.2" cy="65.4" rx="2.4" ry="4" transform="rotate(25 58.2 65.4)" fill="#E8F2FF" opacity=".35"/><circle cx="50" cy="40" r="17" fill="#6FB4FF"/><circle cx="50" cy="32.35" r="3.4" fill="none" stroke="#0A1224" stroke-width="2.2" opacity=".75"/><ellipse cx="43.2" cy="43.4" rx="2.4" ry="4" transform="rotate(25 43.2 43.4)" fill="#E8F2FF" opacity=".35"/><path d="M52 24C54 16 60 13 67 14C65 21 59 25 52 24Z" fill="#38D5F5"/></g></svg></div><div class="ci s48"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Blueberries"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gDark)"/><g><circle cx="35" cy="62" r="17" fill="#2F6BFF"/><circle cx="35" cy="54.35" r="3.4" fill="none" stroke="#0A1224" stroke-width="2.2" opacity=".75"/><ellipse cx="28.2" cy="65.4" rx="2.4" ry="4" transform="rotate(25 28.2 65.4)" fill="#E8F2FF" opacity=".35"/><circle cx="65" cy="62" r="17" fill="#4F8CFF"/><circle cx="65" cy="54.35" r="3.4" fill="none" stroke="#0A1224" stroke-width="2.2" opacity=".75"/><ellipse cx="58.2" cy="65.4" rx="2.4" ry="4" transform="rotate(25 58.2 65.4)" fill="#E8F2FF" opacity=".35"/><circle cx="50" cy="40" r="17" fill="#6FB4FF"/><circle cx="50" cy="32.35" r="3.4" fill="none" stroke="#0A1224" stroke-width="2.2" opacity=".75"/><ellipse cx="43.2" cy="43.4" rx="2.4" ry="4" transform="rotate(25 43.2 43.4)" fill="#E8F2FF" opacity=".35"/><path d="M52 24C54 16 60 13 67 14C65 21 59 25 52 24Z" fill="#38D5F5"/></g></svg></div><div class="sq s32"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Blueberries"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gDark)"/><g><circle cx="35" cy="62" r="17" fill="#2F6BFF"/><circle cx="35" cy="54.35" r="3.4" fill="none" stroke="#0A1224" stroke-width="2.2" opacity=".75"/><ellipse cx="28.2" cy="65.4" rx="2.4" ry="4" transform="rotate(25 28.2 65.4)" fill="#E8F2FF" opacity=".35"/><circle cx="65" cy="62" r="17" fill="#4F8CFF"/><circle cx="65" cy="54.35" r="3.4" fill="none" stroke="#0A1224" stroke-width="2.2" opacity=".75"/><ellipse cx="58.2" cy="65.4" rx="2.4" ry="4" transform="rotate(25 58.2 65.4)" fill="#E8F2FF" opacity=".35"/><circle cx="50" cy="40" r="17" fill="#6FB4FF"/><circle cx="50" cy="32.35" r="3.4" fill="none" stroke="#0A1224" stroke-width="2.2" opacity=".75"/><ellipse cx="43.2" cy="43.4" rx="2.4" ry="4" transform="rotate(25 43.2 43.4)" fill="#E8F2FF" opacity=".35"/><path d="M52 24C54 16 60 13 67 14C65 21 59 25 52 24Z" fill="#38D5F5"/></g></svg></div></div>
+<h2><span class="n">25</span>Blueberries</h2>
+</article>
+<article class="card">
+<div class="stage">
+<div class="sq"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Filter"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gBlue)"/><g><path d="M16 22H84L58 52V76L42 84V52Z" fill="url(#gB)" stroke="url(#gB)" stroke-width="4" stroke-linejoin="round"/><path d="M50 27C59 31 60 38 50 45C40 38 41 31 50 27Z" fill="#0B1F5C"/></g></svg></div>
+</div>
+<div class="sizes"><div class="sq s48"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Filter"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gBlue)"/><g><path d="M16 22H84L58 52V76L42 84V52Z" fill="url(#gB)" stroke="url(#gB)" stroke-width="4" stroke-linejoin="round"/><path d="M50 27C59 31 60 38 50 45C40 38 41 31 50 27Z" fill="#0B1F5C"/></g></svg></div><div class="ci s48"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Filter"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gBlue)"/><g><path d="M16 22H84L58 52V76L42 84V52Z" fill="url(#gB)" stroke="url(#gB)" stroke-width="4" stroke-linejoin="round"/><path d="M50 27C59 31 60 38 50 45C40 38 41 31 50 27Z" fill="#0B1F5C"/></g></svg></div><div class="sq s32"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Filter"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gBlue)"/><g><path d="M16 22H84L58 52V76L42 84V52Z" fill="url(#gB)" stroke="url(#gB)" stroke-width="4" stroke-linejoin="round"/><path d="M50 27C59 31 60 38 50 45C40 38 41 31 50 27Z" fill="#0B1F5C"/></g></svg></div></div>
+<h2><span class="n">26</span>Filter</h2>
+</article>
+<article class="card">
+<div class="stage">
+<div class="sq"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Water Glass"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gDark)"/><g><path d="M28 18H72L66 82H34Z" stroke="url(#gB)" stroke-width="5" stroke-linejoin="round" fill="none"/><path d="M31.5 46Q40 40 50 46T68.5 46L65 78Q65 80 63 80H37Q35 80 35 78Z" fill="url(#gB)"/><circle cx="46" cy="62" r="3" fill="#E8F2FF" opacity=".7"/><circle cx="56" cy="68" r="2" fill="#E8F2FF" opacity=".7"/></g></svg></div>
+</div>
+<div class="sizes"><div class="sq s48"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Water Glass"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gDark)"/><g><path d="M28 18H72L66 82H34Z" stroke="url(#gB)" stroke-width="5" stroke-linejoin="round" fill="none"/><path d="M31.5 46Q40 40 50 46T68.5 46L65 78Q65 80 63 80H37Q35 80 35 78Z" fill="url(#gB)"/><circle cx="46" cy="62" r="3" fill="#E8F2FF" opacity=".7"/><circle cx="56" cy="68" r="2" fill="#E8F2FF" opacity=".7"/></g></svg></div><div class="ci s48"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Water Glass"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gDark)"/><g><path d="M28 18H72L66 82H34Z" stroke="url(#gB)" stroke-width="5" stroke-linejoin="round" fill="none"/><path d="M31.5 46Q40 40 50 46T68.5 46L65 78Q65 80 63 80H37Q35 80 35 78Z" fill="url(#gB)"/><circle cx="46" cy="62" r="3" fill="#E8F2FF" opacity=".7"/><circle cx="56" cy="68" r="2" fill="#E8F2FF" opacity=".7"/></g></svg></div><div class="sq s32"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Water Glass"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gDark)"/><g><path d="M28 18H72L66 82H34Z" stroke="url(#gB)" stroke-width="5" stroke-linejoin="round" fill="none"/><path d="M31.5 46Q40 40 50 46T68.5 46L65 78Q65 80 63 80H37Q35 80 35 78Z" fill="url(#gB)"/><circle cx="46" cy="62" r="3" fill="#E8F2FF" opacity=".7"/><circle cx="56" cy="68" r="2" fill="#E8F2FF" opacity=".7"/></g></svg></div></div>
+<h2><span class="n">27</span>Water Glass</h2>
+</article>
+<article class="card">
+<div class="stage">
+<div class="sq"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Fish"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gInk)"/><g><path d="M14 50C28 28 56 26 72 50C56 74 28 72 14 50Z" fill="url(#gB)"/><path d="M68 50L88 32V68Z" fill="#2F6BFF" stroke="#2F6BFF" stroke-width="3" stroke-linejoin="round"/><circle cx="32" cy="46" r="3.4" fill="#060B18"/><path d="M46 37Q39 50 46 63" stroke="#060B18" stroke-width="3" stroke-linecap="round" fill="none"/></g></svg></div>
+</div>
+<div class="sizes"><div class="sq s48"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Fish"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gInk)"/><g><path d="M14 50C28 28 56 26 72 50C56 74 28 72 14 50Z" fill="url(#gB)"/><path d="M68 50L88 32V68Z" fill="#2F6BFF" stroke="#2F6BFF" stroke-width="3" stroke-linejoin="round"/><circle cx="32" cy="46" r="3.4" fill="#060B18"/><path d="M46 37Q39 50 46 63" stroke="#060B18" stroke-width="3" stroke-linecap="round" fill="none"/></g></svg></div><div class="ci s48"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Fish"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gInk)"/><g><path d="M14 50C28 28 56 26 72 50C56 74 28 72 14 50Z" fill="url(#gB)"/><path d="M68 50L88 32V68Z" fill="#2F6BFF" stroke="#2F6BFF" stroke-width="3" stroke-linejoin="round"/><circle cx="32" cy="46" r="3.4" fill="#060B18"/><path d="M46 37Q39 50 46 63" stroke="#060B18" stroke-width="3" stroke-linecap="round" fill="none"/></g></svg></div><div class="sq s32"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Fish"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gInk)"/><g><path d="M14 50C28 28 56 26 72 50C56 74 28 72 14 50Z" fill="url(#gB)"/><path d="M68 50L88 32V68Z" fill="#2F6BFF" stroke="#2F6BFF" stroke-width="3" stroke-linejoin="round"/><circle cx="32" cy="46" r="3.4" fill="#060B18"/><path d="M46 37Q39 50 46 63" stroke="#060B18" stroke-width="3" stroke-linecap="round" fill="none"/></g></svg></div></div>
+<h2><span class="n">28</span>Fish</h2>
+</article>
+<article class="card">
+<div class="stage">
+<div class="sq"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Plate Target"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gBlue)"/><g><circle cx="50" cy="50" r="36" stroke="#17305E" stroke-width="4.5" fill="none"/><circle cx="50" cy="50" r="24" stroke="url(#gB)" stroke-width="5.5" fill="none"/><circle cx="50" cy="50" r="11" fill="url(#gB)"/><path d="M52 48L82 18M82 18V29M82 18H71" stroke="#38D5F5" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g></svg></div>
+</div>
+<div class="sizes"><div class="sq s48"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Plate Target"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gBlue)"/><g><circle cx="50" cy="50" r="36" stroke="#17305E" stroke-width="4.5" fill="none"/><circle cx="50" cy="50" r="24" stroke="url(#gB)" stroke-width="5.5" fill="none"/><circle cx="50" cy="50" r="11" fill="url(#gB)"/><path d="M52 48L82 18M82 18V29M82 18H71" stroke="#38D5F5" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g></svg></div><div class="ci s48"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Plate Target"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gBlue)"/><g><circle cx="50" cy="50" r="36" stroke="#17305E" stroke-width="4.5" fill="none"/><circle cx="50" cy="50" r="24" stroke="url(#gB)" stroke-width="5.5" fill="none"/><circle cx="50" cy="50" r="11" fill="url(#gB)"/><path d="M52 48L82 18M82 18V29M82 18H71" stroke="#38D5F5" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g></svg></div><div class="sq s32"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Plate Target"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gBlue)"/><g><circle cx="50" cy="50" r="36" stroke="#17305E" stroke-width="4.5" fill="none"/><circle cx="50" cy="50" r="24" stroke="url(#gB)" stroke-width="5.5" fill="none"/><circle cx="50" cy="50" r="11" fill="url(#gB)"/><path d="M52 48L82 18M82 18V29M82 18H71" stroke="#38D5F5" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g></svg></div></div>
+<h2><span class="n">29</span>Plate Target</h2>
+</article>
+<article class="card">
+<div class="stage">
+<div class="sq"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Meal Calendar"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gDark)"/><g><rect x="20" y="22" width="60" height="62" rx="10" fill="#0F1D3A" stroke="url(#gB)" stroke-width="4"/><path d="M20 42V32A10 10 0 0 1 30 22H70A10 10 0 0 1 80 32V42Z" fill="url(#gB)"/><rect x="33" y="14" width="5.5" height="14" rx="2.75" fill="#E8F2FF"/><rect x="61.5" y="14" width="5.5" height="14" rx="2.75" fill="#E8F2FF"/><circle cx="34" cy="54" r="3.3" fill="#38D5F5"/><circle cx="50" cy="54" r="3.3" fill="#38D5F5"/><circle cx="66" cy="54" r="3.3" fill="#2F6BFF"/><circle cx="34" cy="65" r="3.3" fill="#38D5F5"/><circle cx="50" cy="65" r="3.3" fill="#2F6BFF"/><circle cx="66" cy="65" r="3.3" fill="#38D5F5"/><circle cx="34" cy="76" r="3.3" fill="#2F6BFF"/><circle cx="50" cy="76" r="3.3" fill="#38D5F5"/><circle cx="66" cy="76" r="3.3" fill="#2F6BFF"/></g></svg></div>
+</div>
+<div class="sizes"><div class="sq s48"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Meal Calendar"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gDark)"/><g><rect x="20" y="22" width="60" height="62" rx="10" fill="#0F1D3A" stroke="url(#gB)" stroke-width="4"/><path d="M20 42V32A10 10 0 0 1 30 22H70A10 10 0 0 1 80 32V42Z" fill="url(#gB)"/><rect x="33" y="14" width="5.5" height="14" rx="2.75" fill="#E8F2FF"/><rect x="61.5" y="14" width="5.5" height="14" rx="2.75" fill="#E8F2FF"/><circle cx="34" cy="54" r="3.3" fill="#38D5F5"/><circle cx="50" cy="54" r="3.3" fill="#38D5F5"/><circle cx="66" cy="54" r="3.3" fill="#2F6BFF"/><circle cx="34" cy="65" r="3.3" fill="#38D5F5"/><circle cx="50" cy="65" r="3.3" fill="#2F6BFF"/><circle cx="66" cy="65" r="3.3" fill="#38D5F5"/><circle cx="34" cy="76" r="3.3" fill="#2F6BFF"/><circle cx="50" cy="76" r="3.3" fill="#38D5F5"/><circle cx="66" cy="76" r="3.3" fill="#2F6BFF"/></g></svg></div><div class="ci s48"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Meal Calendar"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gDark)"/><g><rect x="20" y="22" width="60" height="62" rx="10" fill="#0F1D3A" stroke="url(#gB)" stroke-width="4"/><path d="M20 42V32A10 10 0 0 1 30 22H70A10 10 0 0 1 80 32V42Z" fill="url(#gB)"/><rect x="33" y="14" width="5.5" height="14" rx="2.75" fill="#E8F2FF"/><rect x="61.5" y="14" width="5.5" height="14" rx="2.75" fill="#E8F2FF"/><circle cx="34" cy="54" r="3.3" fill="#38D5F5"/><circle cx="50" cy="54" r="3.3" fill="#38D5F5"/><circle cx="66" cy="54" r="3.3" fill="#2F6BFF"/><circle cx="34" cy="65" r="3.3" fill="#38D5F5"/><circle cx="50" cy="65" r="3.3" fill="#2F6BFF"/><circle cx="66" cy="65" r="3.3" fill="#38D5F5"/><circle cx="34" cy="76" r="3.3" fill="#2F6BFF"/><circle cx="50" cy="76" r="3.3" fill="#38D5F5"/><circle cx="66" cy="76" r="3.3" fill="#2F6BFF"/></g></svg></div><div class="sq s32"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Meal Calendar"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gDark)"/><g><rect x="20" y="22" width="60" height="62" rx="10" fill="#0F1D3A" stroke="url(#gB)" stroke-width="4"/><path d="M20 42V32A10 10 0 0 1 30 22H70A10 10 0 0 1 80 32V42Z" fill="url(#gB)"/><rect x="33" y="14" width="5.5" height="14" rx="2.75" fill="#E8F2FF"/><rect x="61.5" y="14" width="5.5" height="14" rx="2.75" fill="#E8F2FF"/><circle cx="34" cy="54" r="3.3" fill="#38D5F5"/><circle cx="50" cy="54" r="3.3" fill="#38D5F5"/><circle cx="66" cy="54" r="3.3" fill="#2F6BFF"/><circle cx="34" cy="65" r="3.3" fill="#38D5F5"/><circle cx="50" cy="65" r="3.3" fill="#2F6BFF"/><circle cx="66" cy="65" r="3.3" fill="#38D5F5"/><circle cx="34" cy="76" r="3.3" fill="#2F6BFF"/><circle cx="50" cy="76" r="3.3" fill="#38D5F5"/><circle cx="66" cy="76" r="3.3" fill="#2F6BFF"/></g></svg></div></div>
+<h2><span class="n">30</span>Meal Calendar</h2>
+</article>
+</section>
+</div>

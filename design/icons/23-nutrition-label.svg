@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Nutrition Label"><defs>
+<linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#8ACDFF"/><stop offset="1" stop-color="#2F6BFF"/></linearGradient>
+<linearGradient id="gC" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="86" y2="86"><stop offset="0" stop-color="#5CE8F7"/><stop offset="1" stop-color="#2F8BFF"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14264A"/><stop offset="1" stop-color="#070E1D"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2150C8"/><stop offset="1" stop-color="#0A1D56"/></linearGradient>
+<linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1A33"/><stop offset="1" stop-color="#050A16"/></linearGradient>
+</defs><rect width="100" height="100" fill="url(#gDark)"/><g><rect x="26" y="15" width="48" height="70" rx="9" stroke="url(#gB)" stroke-width="4.5" fill="#0F1D3A"/><rect x="34" y="25" width="32" height="7" rx="3.5" fill="#E8F2FF"/><rect x="34" y="40" width="32" height="3.5" rx="1.75" fill="#2F6BFF"/><rect x="34" y="48" width="32" height="3.5" rx="1.75" fill="#2F6BFF"/><rect x="34" y="56" width="20" height="3.5" rx="1.75" fill="#2F6BFF"/><path d="M40 70L47 77L61 63" stroke="#38D5F5" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g></svg>
