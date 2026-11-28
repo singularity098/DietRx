@@ -218,6 +218,14 @@ object AppIcons {
             weight = 1.7f,
         )
     }
+    /** A fork and a knife: a restaurant menu. */
+    val Menu: ImageVector by lazy {
+        icon(
+            "Menu",
+            line = "M 5 3 L 5 8 A 2.5 2.5 0 0 0 10 8 L 10 3 M 7.5 3 L 7.5 21 M 17.5 21 L 17.5 3 C 15 4.5 14.5 9 14.5 12.5 L 17.5 12.5",
+            weight = 1.7f,
+        )
+    }
     /** Lines with bullets: an ingredient list. */
     val List: ImageVector by lazy {
         icon(

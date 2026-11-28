@@ -68,6 +68,10 @@ class Store(private val context: Context) {
     val wantConditions = MutableStateFlow(false)
     /** A barcode that wasn't found: offer to photograph the label instead. */
     val notFound = MutableStateFlow<String?>(null)
+    /** The menu scanner is open on the Check tab. */
+    val menuOpen = MutableStateFlow(false)
+    /** The text of each menu page photographed so far, in order. */
+    val menuPages = MutableStateFlow<List<String>>(emptyList())
 
     private fun openEngine(): Engine {
         val dir = context.filesDir.absolutePath
@@ -263,6 +267,32 @@ class Store(private val context: Context) {
             draftFromPhoto.value = true
             showTab.tryEmit(Tab.Check)
             if (!parsed.foundIngredients) say("Found the nutrition panel; add a photo of the ingredients too")
+        }
+    }
+
+    // ------------------------------------------------------------ menus
+
+    /** Photos of a menu's pages: each one's text read on the phone and added as a page. */
+    fun menuPhotos(uris: List<Uri>) {
+        if (uris.isEmpty()) return
+        scope.launch {
+            menuOpen.value = true
+            showTab.tryEmit(Tab.Check)
+            var empty = 0
+            uris.forEachIndexed { i, uri ->
+                busy.value = if (uris.size == 1) "Reading the menu…" else "Reading page ${i + 1} of ${uris.size}…"
+                val text = try {
+                    Scanner.menuText(context, uri)
+                } catch (t: Throwable) {
+                    Log.w("dietrx", "menu ocr failed", t)
+                    ""
+                }
+                if (text.isBlank()) empty++ else menuPages.value = menuPages.value + text
+            }
+            busy.value = null
+            if (empty > 0) {
+                say(if (uris.size == 1) "No text found: try again with the page flat and in good light" else "No text found on $empty of the photos")
+            }
         }
     }
 

@@ -6,6 +6,7 @@
 //! * `conditions`: each condition's rules
 //! * `analyze`: meal text → foods → scores and reasons
 //! * `label`: ingredient lists, nutrition panels, Open Food Facts
+//! * `menu`: restaurant menus, read from photos, every dish scored
 //! * `symptoms`: symptoms, suspects and patterns
 //!
 //! Everything is kept in one JSON file, `data.json`, written at once on
@@ -24,11 +25,13 @@ pub mod analyze;
 pub mod conditions;
 pub mod kb;
 pub mod label;
+pub mod menu;
 pub mod model;
 pub mod symptoms;
 pub mod triggers;
 
 pub use label::ParsedLabel;
+pub use menu::{Coverage, MenuAnalysis, MenuItem, OcrLine};
 pub use model::*;
 pub use symptoms::{Pattern, PatternKind, Suspect};
 
@@ -320,6 +323,13 @@ impl Engine {
         label::analyze_label(&label, &chosen)
     }
 
+    /// A restaurant menu's pages (their text, one per photo): every dish on
+    /// it, least concern first.
+    pub fn analyze_menu(&self, pages: Vec<String>) -> MenuAnalysis {
+        let chosen = self.lock().db.settings.conditions.clone();
+        menu::analyze_menu(&pages, &chosen)
+    }
+
     // -------------------------------------------------------- meals
 
     pub fn log_meal(&self, input: MealInput) -> Result<String> {
@@ -606,6 +616,12 @@ pub fn parse_off_product(json: String, barcode: String, now_ms: i64) -> Option<P
 #[uniffi::export]
 pub fn label_from_product(product: Product, servings: f64) -> LabelInput {
     label::label_from_product(&product, servings)
+}
+
+/// A menu page's text in reading order, from the lines read off its photo.
+#[uniffi::export]
+pub fn menu_page_text(lines: Vec<OcrLine>) -> String {
+    menu::page_text(&lines)
 }
 
 #[uniffi::export]

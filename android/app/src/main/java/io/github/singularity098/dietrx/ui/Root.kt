@@ -61,12 +61,14 @@ enum class Tab(val label: String, val icon: ImageVector) {
     Settings("Settings", AppIcons.Gear),
 }
 
-enum class PhotoFor { Barcode, Label, AddToLabel }
+enum class PhotoFor { Barcode, Label, AddToLabel, MenuPage }
 
 /** What only the activity can do. */
 interface Host {
     fun takePhoto(purpose: PhotoFor)
     fun choosePhoto(purpose: PhotoFor)
+    /** Several photos at once (a menu's pages). */
+    fun chooseMenuPhotos()
     fun pickExportFolder()
     fun pickImport(replace: Boolean)
     fun openLink(url: String)

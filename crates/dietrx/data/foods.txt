@@ -28,6 +28,8 @@
 
 # ---------------------------------------------------------------- breads & grains
 white bread | white toast, toast, bread, sandwich bread, white roll, dinner roll, roll, bun, hamburger bun, hot dog bun, sub roll, baguette, french bread, ciabatta, italian bread, breadcrumbs, crouton, pizza dough, pizza crust | slice=30 | kcal=80 carbs=15 fiber=0.8 sugar=1.5 added=1 sucrose=0.5 fat=1 protein=2.7 sodium=150 gi=75 gluten=2400 fructan=0.35 | swap: Gluten-free bread, or spelt sourdough (low FODMAP, but still gluten)
+# brioche: a typical 60 g commercial brioche bun's label, USDA FoodData Central egg bread for the rest.
+brioche | brioche bun, brioche bread, brioche roll, challah, egg bread | bun=60 slice=35 | kcal=190 carbs=31 fiber=1.2 sugar=5 added=4 sucrose=2.5 fat=5 protein=6 sodium=290 gi=70 gluten=4500 fructan=0.6 egg=0.5 dairy=1 lactose=0.5 | note: Brioche and challah are enriched with egg (and brioche with butter and milk): not dairy- or egg-free.
 whole wheat bread | whole wheat toast, wholemeal bread, whole grain bread, wheat bread, wheat toast, multigrain bread, multigrain toast, brown bread, whole grain toast, seeded bread | slice=32 | kcal=82 carbs=14 fiber=2 sugar=1.5 added=1 sucrose=0.6 fat=1.1 protein=4 sodium=145 potassium=80 gi=70 gluten=2800 fructan=0.5 | swap: Gluten-free bread, or spelt sourdough (low FODMAP, but still gluten)
 sourdough bread | sourdough, sourdough toast, wheat sourdough | slice=40 | kcal=105 carbs=20 fiber=1 sugar=0.8 fat=0.7 protein=4 sodium=230 gi=54 gluten=3000 fructan=0.12 histamine=0.2 | note: Long fermentation breaks down most of the wheat's fructans, so two slices of wheat sourdough are low FODMAP. It still contains gluten.
 spelt sourdough | spelt bread, spelt sourdough bread | slice=40 | kcal=100 carbs=19 fiber=1.5 sugar=0.5 fat=0.7 protein=4 sodium=220 gi=54 gluten=2800 fructan=0.08 histamine=0.2
@@ -70,7 +72,7 @@ waffle | waffles, belgian waffle, eggo | waffle=75 | kcal=220 carbs=25 fiber=0.8
 muffin | muffins, blueberry muffin, bran muffin, cupcake | muffin=113 | kcal=425 carbs=60 fiber=1.5 sugar=32 added=28 sucrose=24 fat=18 protein=6 sodium=400 gi=59 gluten=4500 fructan=0.6 dairy=1 lactose=1.5 egg=0.6
 donut | doughnut, donuts, glazed donut, cruller | donut=60 | kcal=250 carbs=30 fiber=0.8 sugar=13 added=12 sucrose=10 fat=14 protein=3 sodium=230 gi=76 gluten=3500 fructan=0.4 dairy=0.5 lactose=0.5 egg=0.3
 cake | birthday cake, sponge cake, layer cake, cake slice, pound cake, carrot cake | slice=80 | kcal=320 carbs=45 fiber=0.8 sugar=32 added=30 sucrose=26 fat=14 protein=3 sodium=290 gi=60 gluten=3000 fructan=0.35 dairy=1 lactose=1.5 egg=0.6
-chocolate cake | devil's food cake, chocolate cupcake | slice=95 | kcal=350 carbs=50 fiber=2 sugar=36 added=34 sucrose=30 fat=16 protein=4 sodium=300 gi=38 gluten=2800 fructan=0.3 dairy=1 lactose=1.5 egg=0.6 cocoa=1 caffeine=6 oxalate=40 liberator=0.5
+chocolate cake | devil's food cake, chocolate cupcake, lava cake, chocolate lava cake, molten chocolate cake, molten lava cake | slice=95 | kcal=350 carbs=50 fiber=2 sugar=36 added=34 sucrose=30 fat=16 protein=4 sodium=300 gi=38 gluten=2800 fructan=0.3 dairy=1 lactose=1.5 egg=0.6 cocoa=1 caffeine=6 oxalate=40 liberator=0.5
 cookie | cookies, chocolate chip cookie, oatmeal cookie, biscuit, biscuits, shortbread | cookie=30 | kcal=145 carbs=19 fiber=0.6 sugar=10 added=10 sucrose=9 fat=7 protein=1.5 sodium=105 gi=60 gluten=1600 fructan=0.2 dairy=0.6 lactose=0.3 egg=0.3 cocoa=0.3
 brownie | brownies, fudge | brownie=56 | kcal=240 carbs=34 fiber=1.5 sugar=22 added=21 sucrose=19 fat=11 protein=3 sodium=150 gi=60 gluten=1500 fructan=0.2 cocoa=1 caffeine=5 egg=0.5 dairy=0.5 lactose=0.3 oxalate=30 liberator=0.5
 pie | apple pie, cherry pie, fruit pie | slice=125 | kcal=300 carbs=43 fiber=2 sugar=20 added=15 sucrose=12 fructose=1.5 sorbitol=0.5 fat=14 protein=2.4 sodium=250 gi=41 gluten=2500 fructan=0.3 dairy=0.5 lactose=0.3
@@ -102,7 +104,7 @@ buckwheat | buckwheat flour, kasha, buckwheat groats | serving=30 | kcal=100 car
 sorghum | sorghum flour, millet, millet flour, teff, amaranth | serving=30 | kcal=100 carbs=22 fiber=2 protein=3 gi=62 goitrogen=0.4 oxalate=10 | note: Millet contains goitrogens (flavonoids) that can slow thyroid hormone production when eaten as a staple.
 
 # ---------------------------------------------------------------- meat & poultry
-chicken | chicken breast, grilled chicken, roast chicken, baked chicken, chicken meat, rotisserie chicken, poultry, shredded chicken, chicken strips | serving=120 oz=28 breast=170 | kcal=198 fat=4.3 protein=37 sodium=88 potassium=300 meat=1 sulfur=1 purine=190 selenium=30
+chicken | pollo, chicken breast, grilled chicken, roast chicken, baked chicken, chicken meat, rotisserie chicken, poultry, shredded chicken, chicken strips | serving=120 oz=28 breast=170 | kcal=198 fat=4.3 protein=37 sodium=88 potassium=300 meat=1 sulfur=1 purine=190 selenium=30
 chicken thigh | dark meat chicken, chicken thighs, chicken leg, chicken drumstick, drumsticks, chicken wing meat | serving=120 thigh=110 | kcal=250 fat=13 protein=31 sodium=100 potassium=270 meat=1 sulfur=1 purine=180 selenium=28
 chicken nuggets | nuggets, chicken tenders, chicken fingers, popcorn chicken, chicken strips breaded | serving=96 piece=16 | kcal=290 carbs=16 fiber=1 fat=18 protein=15 sodium=540 gi=46 gluten=1500 fructan=0.2 meat=1 sulfur=0.5 purine=90 glutamate=100 allium=0.2
 turkey | roast turkey, turkey breast, ground turkey, turkey burger patty | serving=120 oz=28 | kcal=170 fat=3 protein=34 sodium=80 potassium=310 meat=1 sulfur=1 purine=180 selenium=35
@@ -112,7 +114,7 @@ bacon | bacon strips, streaky bacon, rashers, pancetta, turkey bacon | serving=2
 sausage | breakfast sausage, pork sausage, bratwurst, italian sausage, sausages, banger, kielbasa, andouille, sausage patty, sausage link | link=75 | kcal=230 fat=19 protein=13 sodium=600 meat=1 nitrite=0.5 histamine=0.6 tyramine=0.5 glutamate=120 nightshade=0.3 allium=0.3 fructan=0.1 purine=80 sulfur=0.5 | note: Sausages often contain garlic, onion, paprika, dextrose and sometimes wheat rusk or MSG.
 frankfurter | wiener, frank, hot dog sausage, weiner | frank=50 | kcal=150 carbs=1.5 sugar=1 added=1 fat=13 protein=5.5 sodium=500 meat=1 nitrite=1.2 histamine=0.5 glutamate=100 purine=50 sulfur=0.3 allium=0.2 nightshade=0.2
 salami | pepperoni, chorizo, prosciutto, cured meat, soppressata, coppa, bresaola, jerky, beef jerky, summer sausage, mortadella, capicola, cured sausage | serving=28 slice=5 | kcal=110 fat=9 protein=6 sodium=500 meat=1 nitrite=1 histamine=2 tyramine=8 nightshade=0.5 purine=60 sulfur=0.4 glutamate=150 | note: Dry-cured, fermented sausages are among the richest sources of tyramine and histamine.
-beef | steak, ground beef, hamburger patty, roast beef, beef mince, sirloin, ribeye, filet mignon, brisket, beef stew meat, minced beef, burger patty, veal, venison, bison | serving=120 oz=28 patty=110 | kcal=290 fat=19 protein=30 sodium=75 potassium=380 meat=1 sulfur=1.2 purine=150 selenium=25
+beef | steak, carne asada, asada, ground beef, hamburger patty, roast beef, beef mince, sirloin, ribeye, filet mignon, brisket, beef stew meat, minced beef, burger patty, veal, venison, bison | serving=120 oz=28 patty=110 | kcal=290 fat=19 protein=30 sodium=75 potassium=380 meat=1 sulfur=1.2 purine=150 selenium=25
 pork | pork chop, pork loin, pork tenderloin, pork shoulder, pork belly, ground pork | serving=120 chop=150 | kcal=250 fat=14 protein=31 sodium=70 potassium=420 meat=1 sulfur=1 purine=160 selenium=45
 lamb | lamb chop, leg of lamb, ground lamb, mutton, goat meat | serving=120 | kcal=320 fat=25 protein=30 sodium=85 potassium=360 meat=1 sulfur=1.1 purine=170
 liver | chicken liver, beef liver, organ meat, pate, pâté, liverwurst, kidney, offal, sweetbreads, foie gras | serving=100 | kcal=170 fat=5 protein=26 sodium=80 meat=1 purine=400 histamine=0.5 tyramine=1 sulfur=1 selenium=40 | note: Organ meats are the richest food source of purines.
@@ -130,6 +132,8 @@ anchovies | anchovy, anchovy fillets, boquerones | serving=20 fillet=4 | kcal=42
 mackerel | herring, bluefish, mahi mahi, swordfish | serving=100 | kcal=260 fat=18 protein=24 sodium=90 fish=1 histamine=1.5 omega3=2.5 purine=190 selenium=45
 white fish | cod, tilapia, haddock, halibut, sole, fish fillet, pollock, catfish, sea bass, snapper, flounder, grouper, fish | serving=120 fillet=150 | kcal=110 fat=1 protein=24 sodium=90 potassium=400 fish=1 purine=130 iodine=120 sulfur=0.6 omega3=0.2 selenium=40
 fish sticks | fish fingers, breaded fish, battered fish, fish fillet sandwich | serving=100 stick=25 | kcal=230 carbs=20 fat=11 protein=11 sodium=400 gi=38 fish=1 gluten=1500 fructan=0.2 purine=80
+# batter: a coating on a serving of fish or chicken, mostly flour and egg (recipe proportions).
+batter | beer batter, beer battered, battered, breaded, breading, tempura batter, tempura, panko crusted, panko, crumbed | serving=30 | = wheat flour 20, egg 5, oil 5
 shrimp | prawns, prawn, shrimps, scampi, shrimp cocktail | serving=85 | kcal=85 protein=20 sodium=600 shellfish=1 purine=120 iodine=35 sulfur=0.5 sulfite=0.3 histamine=0.5 | note: Shrimp is often treated with sulfites to keep it from darkening.
 crab | crab legs, lobster, scallops, shellfish, clams, mussels, oysters, crawfish, crayfish, squid, calamari, octopus | serving=85 | kcal=85 fat=1 protein=17 sodium=500 shellfish=1 purine=150 iodine=50 sulfur=0.5 histamine=0.5
 imitation crab | surimi, crab sticks, kani, crabstick, seafood sticks | serving=85 | kcal=80 carbs=13 sugar=5 added=4 sucrose=3 sodium=450 gi=50 fish=1 gluten=500 egg=0.3 glutamate=200 glu_added=0.5 sorbitol=0.5 | note: Imitation crab is fish paste with wheat starch, sugar, sorbitol and often MSG — and sometimes egg white.
@@ -163,7 +167,7 @@ flavored yogurt | fruit yogurt, vanilla yogurt, strawberry yogurt, yogurt cup, g
 lactose free yogurt | lactose-free yogurt | container=170 | kcal=140 carbs=18 sugar=14 added=8 sucrose=6 fat=3 protein=7 gi=40 lactose=0.2 dairy=1 histamine=0.6
 kefir | milk kefir | cup=243 | kcal=140 carbs=12 sugar=12 fat=5 protein=9 sodium=100 potassium=380 gi=36 lactose=3 dairy=1 histamine=1.5 tyramine=0.5
 ice cream | gelato, frozen custard, soft serve, frozen yogurt, froyo | cup=66 scoop=66 | kcal=140 carbs=16 sugar=14 added=10 sucrose=8 fat=7 protein=2.5 sodium=55 gi=51 lactose=4 dairy=1 egg=0.2
-sour cream | soured cream | tbsp=12 side=24 | kcal=24 carbs=0.5 sugar=0.3 fat=2.3 protein=0.3 lactose=0.4 dairy=1 histamine=0.2
+sour cream | soured cream, crema, mexican crema | tbsp=12 side=24 | kcal=24 carbs=0.5 sugar=0.3 fat=2.3 protein=0.3 lactose=0.4 dairy=1 histamine=0.2
 buttermilk | | cup=245 | kcal=100 carbs=12 sugar=12 fat=2 protein=8 sodium=260 lactose=11 dairy=1 histamine=0.5
 condensed milk | sweetened condensed milk, evaporated milk, dulce de leche | serving=38 | kcal=120 carbs=21 sugar=20 added=13 sucrose=13 fat=3 protein=3 gi=61 lactose=6 dairy=1
 pudding | custard, flan, creme brulee, crème brûlée, rice pudding | cup=130 | kcal=150 carbs=24 sugar=18 added=14 sucrose=12 fat=4 protein=4 gi=45 lactose=5 dairy=1 egg=0.6
@@ -185,6 +189,7 @@ oat milk | oatly, oat beverage | cup=240 side=30 | kcal=120 carbs=16 sugar=7 fat
 soy milk | soya milk, soymilk, soy beverage | cup=240 side=30 | kcal=100 carbs=8 sugar=6 added=3 sucrose=2 fat=4 protein=7 sodium=100 potassium=300 gi=34 soy=1 gos=0.6 goitrogen=0.5 oxalate=15 | note: Soy milk made from soy protein isolate is low FODMAP; made from whole soybeans it is high in GOS.
 coconut milk | coconut cream, canned coconut milk, coconut beverage | cup=60 side=30 | kcal=120 carbs=2 fat=13 protein=1 sodium=8 sorbitol=0.1
 rice milk | rice beverage, rice dream | cup=240 side=30 | kcal=115 carbs=22 sugar=13 fat=2.4 protein=0.7 sodium=95 gi=86
+horchata | horchata de arroz | cup=240 | = rice milk 200, sugar 20, cinnamon 1
 cashew milk | hazelnut milk, macadamia milk | cup=240 side=30 | kcal=40 carbs=2 fat=3.5 protein=1 sodium=160 treenut=1 oxalate=5
 
 # ---------------------------------------------------------------- plant proteins & legumes
@@ -254,10 +259,10 @@ bell pepper | red pepper, green pepper, capsicum, sweet pepper, yellow pepper, b
 chili pepper | jalapeno, jalapeño, chilli, hot pepper, chilies, chillies, serrano, habanero, thai chili, chipotle, poblano, anaheim pepper, scotch bonnet, green chile | pepper=14 | kcal=4 carbs=0.9 nightshade=1 capsaicin=1.5
 paprika | smoked paprika, sweet paprika, pimenton | tsp=2 cap=2 | kcal=6 nightshade=1 capsaicin=0.1 histamine=0.2 | hidden: Paprika is ground peppers — a nightshade often listed under "spices" or "colour".
 chili powder | cayenne pepper, cayenne, red pepper flakes, crushed red pepper, chili flakes, chilli powder, gochugaru, ancho chili powder, chipotle powder, chili seasoning | tsp=2.5 cap=3 | kcal=8 nightshade=1 capsaicin=1.2 allium=0.2 fructan=0.05
-hot sauce | tabasco, buffalo sauce, frank's red hot, louisiana hot sauce, chili sauce, piri piri, peri peri, harissa, cholula, valentina | tsp=5 side=10 | kcal=1 sodium=120 nightshade=0.5 capsaicin=1 acidic=0.5 histamine=0.4
+hot sauce | tabasco, buffalo sauce, buffalo, frank's red hot, louisiana hot sauce, chili sauce, piri piri, peri peri, harissa, cholula, valentina | tsp=5 side=10 | kcal=1 sodium=120 nightshade=0.5 capsaicin=1 acidic=0.5 histamine=0.4
 sriracha | sriracha sauce, chili garlic sauce, sambal, sambal oelek | tsp=5 side=10 | kcal=5 sugar=1 added=1 sucrose=1 sodium=100 nightshade=0.5 capsaicin=0.8 allium=0.5 fructan=0.1 histamine=0.3
 potato | potatoes, baked potato, boiled potato, roasted potatoes, white potato, red potatoes, jacket potato, new potatoes, russet potato, yukon gold | medium=173 cup=150 | kcal=160 carbs=37 fiber=4 sugar=2 sucrose=0.5 protein=4.3 sodium=17 potassium=925 gi=85 nightshade=1 oxalate=50 | note: Potatoes are low FODMAP and gluten-free but a nightshade, and raise blood sugar quickly.
-french fries | fries, hash browns, tater tots, potato wedges, home fries, chips and fries, curly fries, steak fries | serving=117 | kcal=365 carbs=48 fiber=4 fat=17 protein=4 sodium=250 potassium=700 gi=75 nightshade=1 oxalate=50 | note: Fries are often cooked in fryers shared with breaded foods: a cross-contact risk for coeliacs.
+french fries | fries, frites, pommes frites, hash browns, tater tots, potato wedges, home fries, chips and fries, curly fries, steak fries | serving=117 | kcal=365 carbs=48 fiber=4 fat=17 protein=4 sodium=250 potassium=700 gi=75 nightshade=1 oxalate=50 | note: Fries are often cooked in fryers shared with breaded foods: a cross-contact risk for coeliacs.
 sweet potato | yam, sweet potatoes, yams, sweet potato fries, kumara | cup=100 medium=130 | kcal=90 carbs=21 fiber=3.3 sugar=6.5 sucrose=3 protein=2 sodium=36 potassium=475 gi=63 mannitol=0.3 oxalate=30
 carrot | carrots, baby carrots, shredded carrot, carrot sticks, cooked carrots | medium=61 cup=128 | kcal=25 carbs=6 fiber=1.7 sugar=2.9 sucrose=2.2 potassium=195 gi=39 oxalate=9 | note: Carrots are low FODMAP but carry a fair amount of sucrose.
 corn | sweet corn, corn on the cob, corn kernels, creamed corn, elote | ear=90 cup=145 | kcal=88 carbs=19 fiber=2 sugar=6 sucrose=4 protein=3 potassium=240 gi=52 sorbitol=0.4
@@ -310,6 +315,7 @@ strawberries | strawberry, sliced strawberries | cup=150 strawberry=12 | kcal=48
 blueberries | blueberry, wild blueberries, huckleberries | cup=148 | kcal=84 carbs=21 fiber=3.6 sugar=15 sucrose=0.2 potassium=114 gi=53 fructose=0.15 oxalate=4
 raspberries | raspberry | cup=123 | kcal=64 carbs=15 fiber=8 sugar=5.4 sucrose=0.2 potassium=186 gi=32 liberator=0.5 oxalate=48
 blackberries | blackberry, boysenberries, mulberries | cup=144 | kcal=62 carbs=14 fiber=7.6 sugar=7 sucrose=0.1 potassium=233 gi=25 sorbitol=1.2 oxalate=20
+mixed berries | berries, fresh berries, seasonal berries, berry medley, mixed berry | cup=150 | = strawberries 50, blueberries 50, raspberries 50
 grapes | grape, red grapes, green grapes, seedless grapes | cup=151 grape=5 | kcal=104 carbs=27 fiber=1.4 sugar=23 sucrose=0.2 potassium=288 gi=53 fructose=0.3
 watermelon | | cup=152 | kcal=46 carbs=11.5 fiber=0.6 sugar=9.4 sucrose=1.8 potassium=170 gi=72 fructose=2 mannitol=0.5 fructan=0.3 fluid=140
 cantaloupe | melon, honeydew, rockmelon, muskmelon | cup=160 | kcal=54 carbs=13 fiber=1.4 sugar=12.6 sucrose=7 potassium=427 gi=65 fluid=140
@@ -561,6 +567,7 @@ scrambled eggs | scrambled egg, egg scramble with milk | serving=120 | = egg 100
 eggs benedict | eggs royale, eggs florentine | serving=250 | = english muffin 57, ham 30, egg 120, butter 28, lemon 5
 french toast | | serving=130 slice=65 | = white bread 60, egg 50, milk 30, butter 7, cinnamon 1
 avocado toast | avo toast | slice=110 | = sourdough bread 50, avocado 50, lemon 5, salt 0.5
+fruit salad | fruit cup, fresh fruit, fruit bowl, fresh fruit bowl, mixed fruit, fruit plate, fresh fruit salad | cup=150 | = cantaloupe 50, strawberries 40, grapes 30, pineapple 30
 yogurt parfait | parfait, yogurt bowl, acai bowl, açaí bowl, smoothie bowl | serving=250 | = flavored yogurt 150, granola 40, strawberries 50
 smoothie | fruit smoothie, berry smoothie, banana smoothie, strawberry banana smoothie, smoothies | cup=450 | = banana 100, strawberries 100, blueberries 50, yogurt 100, apple juice 100
 green smoothie | green juice smoothie, spinach smoothie, kale smoothie | cup=450 | = spinach 30, kale 20, banana 100, mango 80, almond milk 200, chia seeds 10

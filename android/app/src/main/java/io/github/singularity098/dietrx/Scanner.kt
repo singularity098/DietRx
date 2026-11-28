@@ -9,6 +9,8 @@ import com.google.mlkit.vision.barcode.common.Barcode
 import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.text.TextRecognition
 import com.google.mlkit.vision.text.latin.TextRecognizerOptions
+import io.github.singularity098.dietrx.core.OcrLine
+import io.github.singularity098.dietrx.core.menuPageText
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
@@ -49,6 +51,26 @@ object Scanner {
         try {
             val result = client.process(InputImage.fromFilePath(context, uri)).await()
             return result.textBlocks.joinToString("\n") { b -> b.lines.joinToString("\n") { it.text } }
+        } finally {
+            client.close()
+        }
+    }
+
+    /**
+     * A menu page's text in reading order: every line with where it was, put
+     * in order by the engine (columns, prices in a column of their own).
+     */
+    suspend fun menuText(context: Context, uri: Uri): String {
+        val client = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
+        try {
+            val result = client.process(InputImage.fromFilePath(context, uri)).await()
+            val lines = result.textBlocks.flatMapIndexed { b, block ->
+                block.lines.map { line ->
+                    val box = line.boundingBox
+                    OcrLine(line.text, b.toUInt(), box?.left ?: 0, box?.top ?: 0, box?.right ?: 0, box?.bottom ?: 0)
+                }
+            }
+            return menuPageText(lines)
         } finally {
             client.close()
         }

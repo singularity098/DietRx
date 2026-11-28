@@ -55,6 +55,11 @@ import kotlinx.coroutines.launch
  */
 @Composable
 fun CheckScreen(store: Store, host: Host) {
+    val menuOpen by store.menuOpen.collectAsStateWithLifecycle()
+    if (menuOpen) {
+        MenuScreen(store, host)
+        return
+    }
     val text by store.draftText.collectAsStateWithLifecycle()
     val label by store.draftLabel.collectAsStateWithLifecycle()
     val fromPhoto by store.draftFromPhoto.collectAsStateWithLifecycle()
@@ -101,6 +106,7 @@ fun CheckScreen(store: Store, host: Host) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 ActionButton(AppIcons.Barcode, "Barcode", Modifier.weight(1f)) { store.scanning.value = true }
                 ActionButton(AppIcons.Camera, "Label", Modifier.weight(1f)) { host.takePhoto(PhotoFor.Label) }
+                ActionButton(AppIcons.Menu, "Menu", Modifier.weight(1f)) { store.menuOpen.value = true }
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlineAction(AppIcons.Edit, "Type barcode", Modifier.weight(1f)) { typeBarcode = true }
@@ -121,7 +127,8 @@ fun CheckScreen(store: Store, host: Host) {
             if (text.isBlank()) {
                 Hint(
                     "Type it the way you'd say it: amounts are optional (\"a small amount of garlic\", \"2 eggs\", \"a large latte\"). " +
-                        "Scanning a barcode looks the product up on Open Food Facts; photographing the label reads its ingredients and nutrition panel on the phone.",
+                        "Scanning a barcode looks the product up on Open Food Facts; photographing the label reads its ingredients and nutrition panel on the phone. " +
+                        "At a restaurant, Menu reads every page of the menu and sorts its dishes from least to most concern.",
                     Modifier.padding(horizontal = 0.dp),
                 )
             }

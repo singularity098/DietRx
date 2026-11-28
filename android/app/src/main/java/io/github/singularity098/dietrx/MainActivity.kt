@@ -37,6 +37,10 @@ class MainActivity : ComponentActivity(), Host {
         if (uri != null) handlePhoto(uri)
     }
 
+    private val pickMenuPhotos = registerForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(MENU_PAGES)) { uris ->
+        store.menuPhotos(uris)
+    }
+
     private val pickFolder = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
         if (uri == null) return@registerForActivityResult
         try {
@@ -91,6 +95,7 @@ class MainActivity : ComponentActivity(), Host {
             PhotoFor.Barcode -> store.barcodePhoto(uri)
             PhotoFor.Label -> store.labelPhoto(uri, keepProduct = false)
             PhotoFor.AddToLabel -> store.labelPhoto(uri, keepProduct = true)
+            PhotoFor.MenuPage -> store.menuPhotos(listOf(uri))
         }
     }
 
@@ -121,6 +126,14 @@ class MainActivity : ComponentActivity(), Host {
         }
     }
 
+    override fun chooseMenuPhotos() {
+        try {
+            pickMenuPhotos.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+        } catch (_: Exception) {
+            Toast.makeText(this, "The photo picker could not be shown", Toast.LENGTH_LONG).show()
+        }
+    }
+
     override fun pickExportFolder() {
         try {
             pickFolder.launch(store.settings.value.exportUri.takeIf { it.isNotEmpty() }?.let(Uri::parse))
@@ -145,3 +158,6 @@ class MainActivity : ComponentActivity(), Host {
         }
     }
 }
+
+/** The most menu pages chosen at once. */
+private const val MENU_PAGES = 20

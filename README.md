@@ -89,6 +89,16 @@ Six tabs, and a swipe sideways moves between them:
   ingredients and nutrition panel are read on the phone, and can be
   corrected). Packaged foods are estimated from the ingredient order
   and the nutrition panel, per serving. Then **Log it**.
+* **Menu** (on Check): at a restaurant, **photograph each page of the
+  menu** (or choose the photos). DietRx reads them on the phone, finds the
+  dishes (name, description, price), and lists every one from least to most
+  concern for your conditions, with what flags it. Tap a dish for its full
+  analysis, or log it. A description describes its dish rather than adding
+  to it ("chicken tikka masala: chicken in a creamy tomato sauce" is one
+  curry), and a dish DietRx doesn't know is scored from its description.
+  Dishes with words DietRx didn't recognise say so, and those it couldn't
+  read at all come last: restaurants' recipes vary and menus leave things
+  out, so it's a guide to what to ask about, never a guarantee.
 * **Journal**: every meal and symptom, a day at a time. A meal shows its
   full analysis (edit, delete, log again); a symptom shows its likely
   triggers: the meals in the hours before it that carried the triggers known
@@ -117,6 +127,7 @@ bindings; the Compose app is in `android/`.
 ```bash
 cargo test
 cargo run -p dietrx --example explore -- "pho" "a small amount of garlic"
+cargo run -p dietrx --example menu -- crates/dietrx/tests/menus/bistro.txt -c gluten_free,low_fodmap
 ```
 
 ```bash

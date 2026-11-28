@@ -22,6 +22,8 @@ Jost type, painted highlights, panels and icon style. `cargo test` tests the eng
   SIGHI, tyramine/purine/oxalate tables) — say where in a comment when it isn't obvious.
 - After changing foods or rules, run `cargo test` and look at real meals with
   `cargo run -p dietrx --example explore -- "pho" "2 slices whole wheat toast"`.
+- Menus (`menu.rs`): sample pages are in `crates/dietrx/tests/menus/`; see how one is
+  read and ranked with `cargo run -p dietrx --example menu -- <page.txt>... -c <condition ids>`.
 - The database is JSON and doubles as the export format: only ever add fields (with serde
   defaults), never rename them.
 - The APK is signed with the release key from the repository secrets
