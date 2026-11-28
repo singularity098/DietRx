@@ -1,0 +1,51 @@
+package io.github.singularity098.dietrx
+
+import android.content.Context
+import android.net.Uri
+import com.google.android.gms.tasks.Task
+import com.google.mlkit.vision.barcode.BarcodeScannerOptions
+import com.google.mlkit.vision.barcode.BarcodeScanning
+import com.google.mlkit.vision.barcode.common.Barcode
+import com.google.mlkit.vision.common.InputImage
+import com.google.mlkit.vision.text.TextRecognition
+import com.google.mlkit.vision.text.latin.TextRecognizerOptions
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlin.coroutines.resume
+import kotlin.coroutines.resumeWithException
+
+/**
+ * Barcodes and label text from photos, with ML Kit's on-device models
+ * (bundled in the app: nothing is sent anywhere).
+ */
+object Scanner {
+    private suspend fun <T> Task<T>.await(): T = suspendCancellableCoroutine { c ->
+        addOnSuccessListener { c.resume(it) }
+        addOnFailureListener { c.resumeWithException(it) }
+        addOnCanceledListener { c.cancel() }
+    }
+
+    /** The product barcode in a photo (EAN, UPC), or null. */
+    suspend fun barcode(context: Context, uri: Uri): String? {
+        val options = BarcodeScannerOptions.Builder()
+            .setBarcodeFormats(Barcode.FORMAT_EAN_13, Barcode.FORMAT_EAN_8, Barcode.FORMAT_UPC_A, Barcode.FORMAT_UPC_E, Barcode.FORMAT_CODE_128)
+            .build()
+        val client = BarcodeScanning.getClient(options)
+        try {
+            val found = client.process(InputImage.fromFilePath(context, uri)).await()
+            return found.mapNotNull { it.rawValue?.filter(Char::isDigit) }.firstOrNull { it.length >= 6 }
+        } finally {
+            client.close()
+        }
+    }
+
+    /** All the text in a photo, line by line. */
+    suspend fun text(context: Context, uri: Uri): String {
+        val client = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
+        try {
+            val result = client.process(InputImage.fromFilePath(context, uri)).await()
+            return result.textBlocks.joinToString("\n") { b -> b.lines.joinToString("\n") { it.text } }
+        } finally {
+            client.close()
+        }
+    }
+}

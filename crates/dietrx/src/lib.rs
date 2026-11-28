@@ -1,0 +1,675 @@
+//! DietRx's engine. The Android app (Jetpack Compose) drives it through the
+//! [Engine] object, which UniFFI exposes to Kotlin.
+//!
+//! * `kb`: the food knowledge base (`data/foods.txt`) and word matching
+//! * `triggers`: what foods are made of, as far as the conditions care
+//! * `conditions`: each condition's rules
+//! * `analyze`: meal text → foods → scores and reasons
+//! * `label`: ingredient lists, nutrition panels, Open Food Facts
+//! * `symptoms`: symptoms, suspects and patterns
+//!
+//! Everything is kept in one JSON file, `data.json`, written at once on
+//! every change (to a temporary file, then renamed).
+
+use std::fs;
+use std::io::Write;
+use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::{Arc, Mutex, MutexGuard};
+use std::time::{SystemTime, UNIX_EPOCH};
+
+use serde::{Deserialize, Serialize};
+
+pub mod analyze;
+pub mod conditions;
+pub mod kb;
+pub mod label;
+pub mod model;
+pub mod symptoms;
+pub mod triggers;
+
+pub use label::ParsedLabel;
+pub use model::*;
+pub use symptoms::{Pattern, PatternKind, Suspect};
+
+uniffi::setup_scaffolding!();
+
+#[derive(Debug, thiserror::Error, uniffi::Error)]
+pub enum DietError {
+    #[error("{msg}")]
+    Io { msg: String },
+    #[error("{msg}")]
+    BadData { msg: String },
+    #[error("{msg}")]
+    NotFound { msg: String },
+}
+
+impl From<std::io::Error> for DietError {
+    fn from(e: std::io::Error) -> Self {
+        DietError::Io { msg: e.to_string() }
+    }
+}
+
+impl From<serde_json::Error> for DietError {
+    fn from(e: serde_json::Error) -> Self {
+        DietError::BadData { msg: e.to_string() }
+    }
+}
+
+type Result<T> = std::result::Result<T, DietError>;
+
+fn now_ms() -> i64 {
+    SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_millis() as i64).unwrap_or(0)
+}
+
+static ID_COUNTER: AtomicU64 = AtomicU64::new(0);
+
+pub fn new_id() -> String {
+    let nanos = SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.subsec_nanos()).unwrap_or(0);
+    let n = ID_COUNTER.fetch_add(1, Ordering::Relaxed);
+    format!("{:x}-{:x}{:x}", now_ms(), nanos & 0xffff, n & 0xfff)
+}
+
+fn write_atomic(path: &Path, bytes: &[u8]) -> Result<()> {
+    if let Some(parent) = path.parent() {
+        fs::create_dir_all(parent)?;
+    }
+    let tmp = path.with_extension("tmp");
+    {
+        let mut f = fs::File::create(&tmp)?;
+        f.write_all(bytes)?;
+        f.sync_all()?;
+    }
+    fs::rename(&tmp, path)?;
+    Ok(())
+}
+
+// ------------------------------------------------------------------ records
+
+#[derive(Debug, Clone, PartialEq, uniffi::Record)]
+pub struct ConditionInfo {
+    pub id: String,
+    pub name: String,
+    pub group: String,
+    pub about: String,
+}
+
+#[derive(Debug, Clone, PartialEq, uniffi::Record)]
+pub struct SymptomInfo {
+    pub id: String,
+    pub name: String,
+}
+
+#[derive(Debug, Clone, PartialEq, uniffi::Record)]
+pub struct ScoreChip {
+    pub id: String,
+    pub name: String,
+    pub score: u8,
+}
+
+#[derive(Debug, Clone, PartialEq, uniffi::Record)]
+pub struct MealSummary {
+    pub id: String,
+    pub eaten_at_ms: i64,
+    pub kind: MealKind,
+    pub name: String,
+    pub text: String,
+    pub from_label: bool,
+    pub overall: u8,
+    /// The conditions scoring 4 or more, worst first.
+    pub flagged: Vec<ScoreChip>,
+    pub totals: Totals,
+}
+
+#[derive(Debug, Clone, PartialEq, uniffi::Record)]
+pub struct DayTotals {
+    pub totals: Totals,
+    pub meals: u32,
+    pub worst: u8,
+}
+
+#[derive(Debug, Clone, PartialEq, uniffi::Record)]
+pub struct RecentMeal {
+    pub name: String,
+    pub text: String,
+    pub label: Option<LabelInput>,
+    pub kind: MealKind,
+    pub times: u32,
+    pub overall: u8,
+}
+
+#[derive(Debug, Clone, PartialEq, uniffi::Record)]
+pub struct ImportResult {
+    pub meals: u32,
+    pub symptoms: u32,
+    pub products: u32,
+}
+
+#[derive(Debug, Clone, PartialEq, uniffi::Record)]
+pub struct Counts {
+    pub meals: u32,
+    pub symptoms: u32,
+    pub products: u32,
+}
+
+#[derive(Debug, Clone, PartialEq, uniffi::Record)]
+pub struct GuideFood {
+    pub name: String,
+    pub score: u8,
+    pub why: String,
+}
+
+#[derive(Debug, Clone, PartialEq, uniffi::Record)]
+pub struct HiddenName {
+    pub name: String,
+    /// Other names it goes by on labels.
+    pub also: Vec<String>,
+    pub why: String,
+}
+
+#[derive(Debug, Clone, PartialEq, uniffi::Record)]
+pub struct ConditionGuide {
+    pub id: String,
+    pub name: String,
+    pub about: String,
+    /// Typical servings scoring 7–10.
+    pub avoid: Vec<GuideFood>,
+    /// 4–6.
+    pub caution: Vec<GuideFood>,
+    /// Foods that score 1 and actively help.
+    pub helpful: Vec<GuideFood>,
+    /// Label names that hide something this condition cares about.
+    pub hidden: Vec<HiddenName>,
+}
+
+/// An export: the database, marked as DietRx's.
+#[derive(Debug, Serialize, Deserialize)]
+struct ExportFile {
+    app: String,
+    exported_at_ms: i64,
+    #[serde(flatten)]
+    db: Database,
+}
+
+// ------------------------------------------------------------------ engine
+
+struct Inner {
+    dir: PathBuf,
+    db: Database,
+}
+
+impl Inner {
+    fn path(&self) -> PathBuf {
+        self.dir.join("data.json")
+    }
+    fn save(&self) -> Result<()> {
+        write_atomic(&self.path(), &serde_json::to_vec(&self.db)?)
+    }
+}
+
+#[derive(uniffi::Object)]
+pub struct Engine {
+    inner: Mutex<Inner>,
+}
+
+fn analysis_of(meal: &Meal, chosen: &[ChosenCondition]) -> MealAnalysis {
+    let mut a = match &meal.label {
+        Some(l) => label::analyze_label(l, chosen),
+        None => analyze::analyze_text(&meal.text, chosen),
+    };
+    if !meal.name.trim().is_empty() {
+        a.title = meal.name.trim().to_string();
+    }
+    a
+}
+
+fn summary_of(meal: &Meal, chosen: &[ChosenCondition]) -> MealSummary {
+    let a = analysis_of(meal, chosen);
+    MealSummary {
+        id: meal.id.clone(),
+        eaten_at_ms: meal.eaten_at_ms,
+        kind: meal.kind,
+        name: if a.title.is_empty() { meal.text.clone() } else { a.title.clone() },
+        text: meal.text.clone(),
+        from_label: meal.label.is_some(),
+        overall: a.overall,
+        flagged: a.scores.iter().filter(|s| s.score >= 4).map(|s| ScoreChip { id: s.id.clone(), name: s.name.clone(), score: s.score }).collect(),
+        totals: a.totals,
+    }
+}
+
+fn meal_comps(meals: &[Meal]) -> Vec<symptoms::MealComp<'_>> {
+    let kb = kb::kb();
+    meals
+        .iter()
+        .map(|m| {
+            let (mut items, leftovers, panel) = match &m.label {
+                Some(l) => (label::label_items(l).0, false, label::scaled_panel(l)),
+                None => {
+                    let (items, _, lo) = analyze::parse_meal(&m.text);
+                    (items, lo, None)
+                }
+            };
+            let (total, comps) = analyze::meal_comp(&mut items, panel.as_ref(), leftovers);
+            let parts = items
+                .iter()
+                .zip(comps)
+                .filter_map(|(it, c)| it.food.map(|f| (kb.food(f).name.clone(), c)))
+                .collect();
+            let name = if !m.name.is_empty() {
+                m.name.clone()
+            } else if let Some(l) = &m.label {
+                l.product_name.clone()
+            } else {
+                m.text.clone()
+            };
+            symptoms::MealComp { meal: m, name, total, parts }
+        })
+        .collect()
+}
+
+impl Engine {
+    fn lock(&self) -> MutexGuard<'_, Inner> {
+        self.inner.lock().unwrap_or_else(|e| e.into_inner())
+    }
+}
+
+#[uniffi::export]
+impl Engine {
+    /// Opens (or starts) the data in `dir`.
+    #[uniffi::constructor]
+    pub fn new(dir: String) -> Result<Arc<Self>> {
+        let dir = PathBuf::from(dir);
+        fs::create_dir_all(&dir)?;
+        let path = dir.join("data.json");
+        let db = match fs::read(&path) {
+            Ok(bytes) => match serde_json::from_slice::<Database>(&bytes) {
+                Ok(db) => db,
+                Err(e) => {
+                    // Keep the unreadable file rather than overwrite it.
+                    let _ = fs::copy(&path, dir.join(format!("data-unreadable-{}.json", now_ms())));
+                    return Err(DietError::BadData { msg: format!("The saved data couldn't be read: {e}") });
+                }
+            },
+            Err(_) => Database::default(),
+        };
+        // Warm the knowledge base up now rather than on the first keystroke.
+        let _ = kb::kb();
+        Ok(Arc::new(Engine { inner: Mutex::new(Inner { dir, db }) }))
+    }
+
+    pub fn settings(&self) -> Settings {
+        self.lock().db.settings.clone()
+    }
+
+    pub fn set_settings(&self, settings: Settings) -> Result<()> {
+        let mut g = self.lock();
+        g.db.settings = settings;
+        g.save()
+    }
+
+    // -------------------------------------------------------- analysis
+
+    pub fn analyze_text(&self, text: String) -> MealAnalysis {
+        let chosen = self.lock().db.settings.conditions.clone();
+        analyze::analyze_text(&text, &chosen)
+    }
+
+    pub fn analyze_label(&self, label: LabelInput) -> MealAnalysis {
+        let chosen = self.lock().db.settings.conditions.clone();
+        label::analyze_label(&label, &chosen)
+    }
+
+    // -------------------------------------------------------- meals
+
+    pub fn log_meal(&self, input: MealInput) -> Result<String> {
+        let mut g = self.lock();
+        let id = new_id();
+        g.db.meals.push(Meal {
+            id: id.clone(),
+            eaten_at_ms: input.eaten_at_ms,
+            kind: input.kind,
+            name: input.name,
+            text: input.text,
+            label: input.label,
+            notes: input.notes,
+        });
+        g.db.meals.sort_by_key(|m| m.eaten_at_ms);
+        g.save()?;
+        Ok(id)
+    }
+
+    pub fn update_meal(&self, id: String, input: MealInput) -> Result<()> {
+        let mut g = self.lock();
+        let m = g.db.meals.iter_mut().find(|m| m.id == id).ok_or(DietError::NotFound { msg: "That meal is gone".into() })?;
+        m.eaten_at_ms = input.eaten_at_ms;
+        m.kind = input.kind;
+        m.name = input.name;
+        m.text = input.text;
+        m.label = input.label;
+        m.notes = input.notes;
+        g.db.meals.sort_by_key(|m| m.eaten_at_ms);
+        g.save()
+    }
+
+    pub fn delete_meal(&self, id: String) -> Result<()> {
+        let mut g = self.lock();
+        g.db.meals.retain(|m| m.id != id);
+        g.save()
+    }
+
+    pub fn meal(&self, id: String) -> Option<Meal> {
+        self.lock().db.meals.iter().find(|m| m.id == id).cloned()
+    }
+
+    pub fn analyze_meal(&self, id: String) -> Option<MealAnalysis> {
+        let g = self.lock();
+        let m = g.db.meals.iter().find(|m| m.id == id)?;
+        Some(analysis_of(m, &g.db.settings.conditions))
+    }
+
+    /// Meals eaten in [from, to), oldest first.
+    pub fn meals_between(&self, from_ms: i64, to_ms: i64) -> Vec<MealSummary> {
+        let g = self.lock();
+        let chosen = &g.db.settings.conditions;
+        g.db.meals.iter().filter(|m| m.eaten_at_ms >= from_ms && m.eaten_at_ms < to_ms).map(|m| summary_of(m, chosen)).collect()
+    }
+
+    pub fn day_totals(&self, from_ms: i64, to_ms: i64) -> DayTotals {
+        let list = self.meals_between(from_ms, to_ms);
+        let mut t = Totals::default();
+        for m in &list {
+            let s = &m.totals;
+            t.kcal += s.kcal;
+            t.carbs_g += s.carbs_g;
+            t.sugar_g += s.sugar_g;
+            t.added_sugar_g += s.added_sugar_g;
+            t.sucrose_g += s.sucrose_g;
+            t.fiber_g += s.fiber_g;
+            t.fat_g += s.fat_g;
+            t.protein_g += s.protein_g;
+            t.sodium_mg += s.sodium_mg;
+            t.potassium_mg += s.potassium_mg;
+            t.caffeine_mg += s.caffeine_mg;
+            t.alcohol_g += s.alcohol_g;
+            t.glycemic_load += s.glycemic_load;
+            t.net_carbs_g += s.net_carbs_g;
+        }
+        DayTotals { totals: t, meals: list.len() as u32, worst: list.iter().map(|m| m.overall).max().unwrap_or(0) }
+    }
+
+    /// A warning when caffeine dropped sharply yesterday compared with the week before.
+    pub fn caffeine_note(&self, day_start_ms: i64) -> Option<String> {
+        let day = 86_400_000i64;
+        let caffeine = |from: i64, to: i64| self.day_totals(from, to).totals.caffeine_mg;
+        let yesterday = caffeine(day_start_ms - day, day_start_ms);
+        let usual = caffeine(day_start_ms - 8 * day, day_start_ms - day) / 7.0;
+        if usual >= 100.0 && yesterday < usual * 0.5 {
+            Some(format!(
+                "Your caffeine fell to {:.0} mg yesterday from about {:.0} mg a day the week before. Cutting back by more than about a quarter a week can bring withdrawal headaches, fatigue and, in some people, palpitations: taper gradually.",
+                yesterday, usual
+            ))
+        } else if usual >= 100.0 {
+            let today = caffeine(day_start_ms, day_start_ms + day);
+            (today > 400.0).then(|| format!("{:.0} mg of caffeine today: over the 400 mg a day most adults can safely have.", today))
+        } else {
+            None
+        }
+    }
+
+    /// Meals logged before, most often first (for logging them again).
+    pub fn recent_meals(&self, limit: u32) -> Vec<RecentMeal> {
+        let g = self.lock();
+        let chosen = &g.db.settings.conditions;
+        let mut out: Vec<(RecentMeal, i64)> = Vec::new();
+        for m in g.db.meals.iter().rev() {
+            let key = |r: &RecentMeal| r.text == m.text && r.label.as_ref().map(|l| &l.barcode) == m.label.as_ref().map(|l| &l.barcode) && r.label.as_ref().map(|l| &l.product_name) == m.label.as_ref().map(|l| &l.product_name);
+            if let Some(r) = out.iter_mut().find(|(r, _)| key(r)) {
+                r.0.times += 1;
+                continue;
+            }
+            if out.len() >= 60 {
+                continue;
+            }
+            let a = analysis_of(m, chosen);
+            out.push((
+                RecentMeal { name: a.title.clone(), text: m.text.clone(), label: m.label.clone(), kind: m.kind, times: 1, overall: a.overall },
+                m.eaten_at_ms,
+            ));
+        }
+        out.sort_by(|a, b| b.0.times.cmp(&a.0.times).then(b.1.cmp(&a.1)));
+        out.into_iter().take(limit as usize).map(|r| r.0).collect()
+    }
+
+    // -------------------------------------------------------- symptoms
+
+    pub fn log_symptom(&self, input: SymptomInput) -> Result<String> {
+        let mut g = self.lock();
+        let id = new_id();
+        g.db.symptoms.push(SymptomLog { id: id.clone(), at_ms: input.at_ms, symptom: input.symptom, severity: input.severity.min(10), notes: input.notes });
+        g.db.symptoms.sort_by_key(|s| s.at_ms);
+        g.save()?;
+        Ok(id)
+    }
+
+    pub fn update_symptom(&self, id: String, input: SymptomInput) -> Result<()> {
+        let mut g = self.lock();
+        let s = g.db.symptoms.iter_mut().find(|s| s.id == id).ok_or(DietError::NotFound { msg: "That entry is gone".into() })?;
+        s.at_ms = input.at_ms;
+        s.symptom = input.symptom;
+        s.severity = input.severity.min(10);
+        s.notes = input.notes;
+        g.db.symptoms.sort_by_key(|s| s.at_ms);
+        g.save()
+    }
+
+    pub fn delete_symptom(&self, id: String) -> Result<()> {
+        let mut g = self.lock();
+        g.db.symptoms.retain(|s| s.id != id);
+        g.save()
+    }
+
+    pub fn symptom(&self, id: String) -> Option<SymptomLog> {
+        self.lock().db.symptoms.iter().find(|s| s.id == id).cloned()
+    }
+
+    pub fn symptoms_between(&self, from_ms: i64, to_ms: i64) -> Vec<SymptomLog> {
+        self.lock().db.symptoms.iter().filter(|s| s.at_ms >= from_ms && s.at_ms < to_ms).cloned().collect()
+    }
+
+    /// The meals most likely to have set off a logged symptom.
+    pub fn suspects(&self, symptom_id: String) -> Vec<Suspect> {
+        let g = self.lock();
+        let Some(log) = g.db.symptoms.iter().find(|s| s.id == symptom_id) else { return Vec::new() };
+        let from = log.at_ms - 8 * 86_400_000;
+        let meals: Vec<Meal> = g.db.meals.iter().filter(|m| m.eaten_at_ms >= from && m.eaten_at_ms <= log.at_ms).cloned().collect();
+        let comps = meal_comps(&meals);
+        symptoms::suspects(log, &comps, &g.db.settings.conditions)
+    }
+
+    /// Triggers and foods that keep coming before a symptom.
+    pub fn patterns(&self) -> Vec<Pattern> {
+        let g = self.lock();
+        let comps = meal_comps(&g.db.meals);
+        symptoms::patterns(&g.db.symptoms, &comps)
+    }
+
+    // -------------------------------------------------------- products
+
+    pub fn product(&self, barcode: String) -> Option<Product> {
+        self.lock().db.products.iter().find(|p| p.barcode == barcode).cloned()
+    }
+
+    pub fn save_product(&self, product: Product) -> Result<()> {
+        let mut g = self.lock();
+        g.db.products.retain(|p| p.barcode != product.barcode || product.barcode.is_empty());
+        g.db.products.push(product);
+        g.save()
+    }
+
+    // -------------------------------------------------------- data
+
+    pub fn counts(&self) -> Counts {
+        let g = self.lock();
+        Counts { meals: g.db.meals.len() as u32, symptoms: g.db.symptoms.len() as u32, products: g.db.products.len() as u32 }
+    }
+
+    pub fn export_json(&self, now_ms: i64) -> Result<String> {
+        let g = self.lock();
+        let mut db = g.db.clone();
+        // The export folder belongs to this phone.
+        db.settings.export_uri = String::new();
+        Ok(serde_json::to_string(&ExportFile { app: "DietRx".into(), exported_at_ms: now_ms, db })?)
+    }
+
+    /// Adds what an export has that isn't here yet, or (with `replace`) swaps everything for it.
+    pub fn import_json(&self, text: String, replace: bool) -> Result<ImportResult> {
+        let file: ExportFile = serde_json::from_str(&text)?;
+        if file.app != "DietRx" {
+            return Err(DietError::BadData { msg: "That isn't a DietRx export".into() });
+        }
+        let mut g = self.lock();
+        let incoming = file.db;
+        let mut r = ImportResult { meals: 0, symptoms: 0, products: 0 };
+        if replace {
+            let uri = g.db.settings.export_uri.clone();
+            r = ImportResult { meals: incoming.meals.len() as u32, symptoms: incoming.symptoms.len() as u32, products: incoming.products.len() as u32 };
+            g.db = incoming;
+            g.db.settings.export_uri = uri;
+        } else {
+            for m in incoming.meals {
+                if !g.db.meals.iter().any(|x| x.id == m.id) {
+                    g.db.meals.push(m);
+                    r.meals += 1;
+                }
+            }
+            for s in incoming.symptoms {
+                if !g.db.symptoms.iter().any(|x| x.id == s.id) {
+                    g.db.symptoms.push(s);
+                    r.symptoms += 1;
+                }
+            }
+            for p in incoming.products {
+                if !g.db.products.iter().any(|x| x.barcode == p.barcode) {
+                    g.db.products.push(p);
+                    r.products += 1;
+                }
+            }
+            for c in incoming.settings.conditions {
+                if !g.db.settings.conditions.iter().any(|x| x.id == c.id) {
+                    g.db.settings.conditions.push(c);
+                }
+            }
+            g.db.meals.sort_by_key(|m| m.eaten_at_ms);
+            g.db.symptoms.sort_by_key(|s| s.at_ms);
+        }
+        g.save()?;
+        Ok(r)
+    }
+}
+
+// ------------------------------------------------------------------ free functions
+
+#[uniffi::export]
+pub fn condition_catalog() -> Vec<ConditionInfo> {
+    conditions::all()
+        .iter()
+        .map(|c| ConditionInfo { id: c.id.into(), name: c.name.into(), group: c.group.into(), about: c.about.into() })
+        .collect()
+}
+
+#[uniffi::export]
+pub fn condition_groups() -> Vec<String> {
+    conditions::GROUPS.iter().map(|g| g.to_string()).collect()
+}
+
+#[uniffi::export]
+pub fn symptom_catalog() -> Vec<SymptomInfo> {
+    symptoms::SYMPTOMS.iter().map(|s| SymptomInfo { id: s.id.into(), name: s.name.into() }).collect()
+}
+
+#[uniffi::export]
+pub fn symptom_name(id: String) -> String {
+    symptoms::by_id(&id).map(|s| s.name.to_string()).unwrap_or(id)
+}
+
+#[uniffi::export]
+pub fn parse_label_text(text: String) -> ParsedLabel {
+    label::parse_label_text(&text)
+}
+
+#[uniffi::export]
+pub fn parse_off_product(json: String, barcode: String, now_ms: i64) -> Option<Product> {
+    label::parse_off_product(&json, &barcode, now_ms)
+}
+
+#[uniffi::export]
+pub fn label_from_product(product: Product, servings: f64) -> LabelInput {
+    label::label_from_product(&product, servings)
+}
+
+#[uniffi::export]
+pub fn food_count() -> u32 {
+    kb::kb().foods.len() as u32
+}
+
+/// What to avoid, watch and look out for on labels, for one condition.
+#[uniffi::export]
+pub fn condition_guide(id: String) -> Option<ConditionGuide> {
+    let cond = conditions::by_id(&id)?;
+    let kb = kb::kb();
+    let chosen = [ChosenCondition { id: id.clone(), strictness: Strictness::Standard }];
+    let mut avoid = Vec::new();
+    let mut caution = Vec::new();
+    let mut helpful = Vec::new();
+    let mut hidden = Vec::new();
+    for (i, f) in kb.foods.iter().enumerate() {
+        let item = analyze::Item { food: Some(i), grams: f.serving_g(), phrase: String::new(), amount: String::new(), presence_only: false };
+        let a = analyze::score(vec![item], Vec::new(), &chosen, None, false);
+        let Some(s) = a.scores.first() else { continue };
+        let why = s.reasons.iter().filter(|r| !r.benefit).map(|r| r.text.clone()).next().unwrap_or_default();
+        let entry = GuideFood { name: f.name.clone(), score: s.score, why };
+        if let Some(h) = &f.hidden {
+            if s.score >= 3 {
+                hidden.push(HiddenName { name: f.name.clone(), also: f.aliases.iter().take(8).cloned().collect(), why: h.clone() });
+            }
+            continue;
+        }
+        if f.cap_pct < 100.0 && f.recipe.is_empty() {
+            // Additives and label-only ingredients: not foods to list.
+            continue;
+        }
+        match s.score {
+            7..=10 => avoid.push(entry),
+            4..=6 => caution.push(entry),
+            _ => {
+                if let Some(b) = s.reasons.iter().find(|r| r.benefit) {
+                    helpful.push(GuideFood { name: f.name.clone(), score: s.score, why: b.text.clone() });
+                }
+            }
+        }
+    }
+    avoid.sort_by(|a, b| b.score.cmp(&a.score).then(a.name.cmp(&b.name)));
+    caution.sort_by(|a, b| b.score.cmp(&a.score).then(a.name.cmp(&b.name)));
+    Some(ConditionGuide { id, name: cond.name.into(), about: cond.about.into(), avoid, caution, helpful, hidden })
+}
+
+/// "dietrx-backup-2026-11-28-1405.json"
+#[uniffi::export]
+pub fn export_file_name(kind: String, now_ms: i64, offset_min: i32) -> String {
+    let t = now_ms / 1000 + offset_min as i64 * 60;
+    let days = t.div_euclid(86_400);
+    let secs = t.rem_euclid(86_400);
+    // Civil date from days since 1970 (Howard Hinnant's algorithm).
+    let z = days + 719_468;
+    let era = z.div_euclid(146_097);
+    let doe = z.rem_euclid(146_097);
+    let yoe = (doe - doe / 1460 + doe / 36_524 - doe / 146_096) / 365;
+    let y = yoe + era * 400;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let d = doy - (153 * mp + 2) / 5 + 1;
+    let m = if mp < 10 { mp + 3 } else { mp - 9 };
+    let y = if m <= 2 { y + 1 } else { y };
+    format!("dietrx-{kind}-{y:04}-{m:02}-{d:02}-{:02}{:02}.json", secs / 3600, (secs % 3600) / 60)
+}

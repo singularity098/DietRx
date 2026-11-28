@@ -1,0 +1,587 @@
+# DietRx's food knowledge base.
+#
+# One food per line:
+#
+#   name | aliases | units | composition | notes
+#
+# * aliases: other names, comma-separated (plurals are matched for free).
+# * units: unit=grams, space-separated. The first is the default serving
+#   (what the composition is for). "side" is the amount used when the food
+#   comes after "with" ("toast with butter"). A unit the food doesn't define
+#   falls back to a generic size (cup = 240 g, tbsp = 15 g, ...).
+# * composition: trigger=amount per default serving (keys and units in
+#   src/triggers.rs). gi= is the glycemic index; cap= the most this can be
+#   of a packaged food, in percent (for estimating amounts from a label's
+#   ingredient list). Or a recipe: "= food grams, food grams, ..." made of
+#   other foods (by any of their names).
+# * notes, ";"-separated: "swap: ..." a better choice; "note: ..." something
+#   worth knowing; "hidden: ..." why this name on a label hides a trigger;
+#   "container" a label ingredient that is only a wrapper for what's in its
+#   brackets ("seasoning (salt, yeast extract, ...)").
+#
+# Sources for the amounts: USDA FoodData Central (nutrients), Monash
+# University FODMAP research (FODMAP content and cut-offs), the Swiss
+# Interest Group Histamine Intolerance (SIGHI) list, published tyramine
+# assays (McCabe-Sellers et al.), the Harvard oxalate table, the Lucas
+# (Siebecker) SIBO food guide and published purine tables. Amounts vary
+# between brands and recipes: they are typical values, not lab results.
+
+# ---------------------------------------------------------------- breads & grains
+white bread | white toast, toast, bread, sandwich bread, white roll, dinner roll, roll, bun, hamburger bun, hot dog bun, sub roll, baguette, french bread, ciabatta, italian bread, breadcrumbs, crouton, pizza dough, pizza crust | slice=30 | kcal=80 carbs=15 fiber=0.8 sugar=1.5 added=1 sucrose=0.5 fat=1 protein=2.7 sodium=150 gi=75 gluten=2400 fructan=0.35 | swap: Gluten-free bread, or spelt sourdough (low FODMAP, but still gluten)
+whole wheat bread | whole wheat toast, wholemeal bread, whole grain bread, wheat bread, wheat toast, multigrain bread, multigrain toast, brown bread, whole grain toast, seeded bread | slice=32 | kcal=82 carbs=14 fiber=2 sugar=1.5 added=1 sucrose=0.6 fat=1.1 protein=4 sodium=145 potassium=80 gi=70 gluten=2800 fructan=0.5 | swap: Gluten-free bread, or spelt sourdough (low FODMAP, but still gluten)
+sourdough bread | sourdough, sourdough toast, wheat sourdough | slice=40 | kcal=105 carbs=20 fiber=1 sugar=0.8 fat=0.7 protein=4 sodium=230 gi=54 gluten=3000 fructan=0.12 histamine=0.2 | note: Long fermentation breaks down most of the wheat's fructans, so two slices of wheat sourdough are low FODMAP. It still contains gluten.
+spelt sourdough | spelt bread, spelt sourdough bread | slice=40 | kcal=100 carbs=19 fiber=1.5 sugar=0.5 fat=0.7 protein=4 sodium=220 gi=54 gluten=2800 fructan=0.08 histamine=0.2
+rye bread | pumpernickel, rye toast, dark rye | slice=32 | kcal=83 carbs=15 fiber=1.9 sugar=1.2 added=0.8 sucrose=0.5 fat=1.1 protein=2.7 sodium=190 gi=58 gluten=1500 fructan=0.6
+gluten free bread | gf bread, gluten-free bread, gluten free toast, gf toast | slice=30 | kcal=75 carbs=14 fiber=1 sugar=1.5 added=1 sucrose=0.7 fat=1.5 protein=1 sodium=140 gi=72 egg=0.1 | note: Check for inulin, chicory root or apple fibre in gluten-free breads: common hidden FODMAPs.
+bagel | plain bagel, everything bagel | bagel=105 | kcal=275 carbs=54 fiber=2 sugar=6 added=5 sucrose=3 fat=1.5 protein=11 sodium=440 gi=72 gluten=9000 fructan=1.2
+english muffin | english muffins | muffin=57 | kcal=134 carbs=26 fiber=1.5 sugar=2 added=1.5 sucrose=0.8 fat=1 protein=4.5 sodium=240 gi=70 gluten=4500 fructan=0.6
+croissant | croissants, pain au chocolat, danish, pastry, puff pastry | croissant=57 | kcal=230 carbs=26 fiber=1.5 sugar=6 added=5 sucrose=4 fat=12 protein=4.7 sodium=270 gi=67 gluten=4000 fructan=0.5 lactose=0.3 dairy=1 egg=0.2
+flour tortilla | tortilla, wrap, wraps, tortilla wrap, burrito wrap | tortilla=45 | kcal=140 carbs=24 fiber=1.5 sugar=1 fat=3.5 protein=3.7 sodium=340 gi=30 gluten=3500 fructan=0.5
+corn tortilla | corn tortillas, taco shell, taco shells, tostada | tortilla=26 | kcal=57 carbs=12 fiber=1.5 fat=0.7 protein=1.5 sodium=12 gi=52 | note: Corn tortillas are naturally gluten-free and low FODMAP.
+pita | pita bread, pitta, flatbread | pita=60 | kcal=165 carbs=33 fiber=1.3 sugar=0.8 fat=0.7 protein=5.5 sodium=320 gi=68 gluten=5000 fructan=0.7
+naan | naan bread | naan=90 | kcal=262 carbs=45 fiber=2 sugar=3 added=2 sucrose=1 fat=5 protein=8.7 sodium=420 gi=71 gluten=7000 fructan=1 dairy=1 lactose=1
+crackers | cracker, saltines, saltine, ritz, water crackers, wheat thins, graham crackers | serving=15 cracker=3 | kcal=65 carbs=11 fiber=0.4 sugar=1 added=1 sucrose=0.5 fat=1.5 protein=1.3 sodium=140 gi=74 gluten=1200 fructan=0.18
+rice crackers | rice cracker, rice crisps | serving=15 | kcal=60 carbs=12 fat=0.5 protein=1 sodium=60 gi=85
+pasta | spaghetti, penne, macaroni, linguine, fettuccine, rigatoni, fusilli, noodles, orzo, angel hair, lasagna noodles, farfalle, wheat pasta | cup=140 | kcal=220 carbs=43 fiber=2.5 sugar=0.8 fat=1.3 protein=8 sodium=1 potassium=60 gi=50 gluten=6500 fructan=0.6 | swap: Gluten-free pasta (rice, corn or quinoa): low FODMAP too
+gluten free pasta | gf pasta, rice pasta, corn pasta, quinoa pasta, brown rice pasta, gluten-free pasta | cup=140 | kcal=230 carbs=50 fiber=1.5 fat=1 protein=4 gi=58
+legume pasta | chickpea pasta, lentil pasta, banza | cup=140 | kcal=240 carbs=35 fiber=8 protein=14 gi=35 gos=0.7 fructan=0.2
+egg noodles | egg noodle, fresh pasta, ramen noodles fresh, lo mein noodles | cup=160 | kcal=220 carbs=40 fiber=1.9 fat=3.3 protein=7.3 sodium=8 gi=40 gluten=6000 fructan=0.5 egg=0.5
+rice noodles | pho noodles, vermicelli, rice vermicelli, pad thai noodles, rice stick noodles, glass noodles, cellophane noodles | cup=175 | kcal=190 carbs=42 fiber=1.7 protein=1.6 sodium=30 gi=53
+instant ramen | instant noodles, cup noodles, ramen packet, top ramen, maruchan, cup of noodles | pack=85 | kcal=380 carbs=52 fiber=2 sugar=2 fat=14 protein=8 sodium=1600 gi=55 gluten=7000 fructan=0.9 glutamate=600 glu_added=1 nucleotide=1 allium=0.5 purine=40 | note: The seasoning packet is mostly salt, MSG and nucleotides.
+soba | soba noodles, buckwheat noodles | cup=115 | kcal=113 carbs=24 protein=5.8 sodium=70 gi=46 gluten=1500 fructan=0.2 | note: Most soba is part wheat; 100% buckwheat (juwari) soba is gluten-free.
+udon | udon noodles, ramen noodles | cup=200 | kcal=210 carbs=43 fiber=1.6 protein=5.5 sodium=400 gi=55 gluten=6000 fructan=0.6
+couscous | cous cous | cup=157 | kcal=176 carbs=36 fiber=2.2 protein=6 sodium=8 gi=65 gluten=6000 fructan=0.7
+bulgur | bulgur wheat, cracked wheat, tabbouleh, freekeh | cup=182 | kcal=151 carbs=34 fiber=8 protein=5.6 potassium=125 gi=46 gluten=5500 fructan=0.6
+quinoa | red quinoa | cup=185 | kcal=222 carbs=39 fiber=5 fat=3.5 protein=8 potassium=318 gi=53 oxalate=40
+white rice | rice, steamed rice, sushi rice, arborio rice, long grain rice, cooked rice | cup=158 | kcal=205 carbs=45 fiber=0.6 protein=4.3 sodium=2 potassium=55 gi=73 | note: White rice is low FODMAP and gluten-free; basmati raises blood sugar more slowly than jasmine.
+basmati rice | basmati | cup=158 | kcal=210 carbs=46 fiber=0.7 protein=4.4 gi=58
+jasmine rice | jasmine | cup=158 | kcal=205 carbs=45 fiber=0.6 protein=4.2 gi=89
+brown rice | wild rice | cup=195 | kcal=216 carbs=45 fiber=3.5 fat=1.8 protein=5 potassium=154 gi=68 oxalate=5
+oats | oatmeal, porridge, rolled oats, oat, steel cut oats, quick oats, overnight oats, oat porridge, instant oatmeal | cup=234 dry=40 | kcal=166 carbs=28 fiber=4 sugar=0.6 fat=3.6 protein=6 sodium=9 potassium=164 gi=55 gluten=4 fructan=0.2 gos=0.15 oxalate=10 | note: Oats are often cross-contaminated with wheat; choose certified gluten-free oats if you are coeliac. Half a cup of dry oats is low FODMAP; more adds fructans and GOS.
+gluten free oats | certified gluten free oats, gf oats, gluten-free oats | cup=234 | kcal=166 carbs=28 fiber=4 sugar=0.6 fat=3.6 protein=6 potassium=164 gi=55 fructan=0.2 gos=0.15 oxalate=10
+granola | muesli | cup=55 | kcal=250 carbs=36 fiber=3.5 sugar=13 added=11 sucrose=6 fructose=0.5 fat=10 protein=5 gi=55 gluten=4 honey=0.5 treenut=0.4 fructan=0.4 oxalate=20 | note: Many granolas are sweetened with honey and contain dried fruit and nuts.
+corn flakes | cornflakes, frosted flakes | cup=28 | kcal=100 carbs=24 sugar=3 added=3 sucrose=2 sodium=200 gi=81 gluten=15 | note: Corn flakes are flavoured with barley malt, so they contain gluten.
+rice krispies | rice cereal, puffed rice, crisped rice, rice bubbles | cup=28 | kcal=105 carbs=25 sugar=3 added=3 sucrose=2 sodium=190 gi=82 gluten=15 | note: Usually flavoured with barley malt: not gluten-free unless labelled.
+bran flakes | raisin bran, all bran, bran cereal, wheat bran, weetabix, shredded wheat | cup=40 | kcal=130 carbs=32 fiber=7 sugar=8 added=7 sucrose=5 sodium=210 potassium=250 gi=74 gluten=3000 fructan=1 oxalate=30
+cheerios | oat cereal, honey nut cheerios | cup=28 | kcal=100 carbs=20 fiber=3 sugar=1 added=1 sucrose=1 fat=2 protein=3 sodium=140 gi=74 gluten=4
+sugary cereal | froot loops, lucky charms, cocoa puffs, cinnamon toast crunch, frosted cereal, kids cereal, captain crunch | cup=37 | kcal=140 carbs=33 fiber=1.5 sugar=15 added=15 sucrose=12 fat=1.5 protein=2 sodium=180 gi=77 gluten=30 fructan=0.1 liberator=0.3
+pancakes | pancake, hotcakes, flapjacks, crepes, crepe | pancake=77 | kcal=175 carbs=22 fiber=0.7 sugar=4 added=3 sucrose=2 fat=7 protein=5 sodium=330 gi=66 gluten=2800 fructan=0.35 dairy=1 lactose=1 egg=0.5
+waffle | waffles, belgian waffle, eggo | waffle=75 | kcal=220 carbs=25 fiber=0.8 sugar=4 added=3 sucrose=2 fat=11 protein=6 sodium=380 gi=76 gluten=2800 fructan=0.35 dairy=1 lactose=1 egg=0.5
+muffin | muffins, blueberry muffin, bran muffin, cupcake | muffin=113 | kcal=425 carbs=60 fiber=1.5 sugar=32 added=28 sucrose=24 fat=18 protein=6 sodium=400 gi=59 gluten=4500 fructan=0.6 dairy=1 lactose=1.5 egg=0.6
+donut | doughnut, donuts, glazed donut, cruller | donut=60 | kcal=250 carbs=30 fiber=0.8 sugar=13 added=12 sucrose=10 fat=14 protein=3 sodium=230 gi=76 gluten=3500 fructan=0.4 dairy=0.5 lactose=0.5 egg=0.3
+cake | birthday cake, sponge cake, layer cake, cake slice, pound cake, carrot cake | slice=80 | kcal=320 carbs=45 fiber=0.8 sugar=32 added=30 sucrose=26 fat=14 protein=3 sodium=290 gi=60 gluten=3000 fructan=0.35 dairy=1 lactose=1.5 egg=0.6
+chocolate cake | devil's food cake, chocolate cupcake | slice=95 | kcal=350 carbs=50 fiber=2 sugar=36 added=34 sucrose=30 fat=16 protein=4 sodium=300 gi=38 gluten=2800 fructan=0.3 dairy=1 lactose=1.5 egg=0.6 cocoa=1 caffeine=6 oxalate=40 liberator=0.5
+cookie | cookies, chocolate chip cookie, oatmeal cookie, biscuit, biscuits, shortbread | cookie=30 | kcal=145 carbs=19 fiber=0.6 sugar=10 added=10 sucrose=9 fat=7 protein=1.5 sodium=105 gi=60 gluten=1600 fructan=0.2 dairy=0.6 lactose=0.3 egg=0.3 cocoa=0.3
+brownie | brownies, fudge | brownie=56 | kcal=240 carbs=34 fiber=1.5 sugar=22 added=21 sucrose=19 fat=11 protein=3 sodium=150 gi=60 gluten=1500 fructan=0.2 cocoa=1 caffeine=5 egg=0.5 dairy=0.5 lactose=0.3 oxalate=30 liberator=0.5
+pie | apple pie, cherry pie, fruit pie | slice=125 | kcal=300 carbs=43 fiber=2 sugar=20 added=15 sucrose=12 fructose=1.5 sorbitol=0.5 fat=14 protein=2.4 sodium=250 gi=41 gluten=2500 fructan=0.3 dairy=0.5 lactose=0.3
+pumpkin pie | pecan pie, sweet potato pie | slice=125 | kcal=320 carbs=41 fiber=2.5 sugar=24 added=20 sucrose=18 fat=14 protein=6 sodium=300 gi=50 gluten=2500 fructan=0.3 dairy=1 lactose=3 egg=0.8
+cheesecake | new york cheesecake | slice=100 | kcal=320 carbs=26 fiber=0.4 sugar=22 added=20 sucrose=18 fat=22 protein=6 sodium=250 gi=45 gluten=1000 fructan=0.1 dairy=1 lactose=3 egg=0.5
+pretzels | pretzel, soft pretzel | serving=28 | kcal=108 carbs=23 fiber=0.8 sugar=0.8 fat=0.8 protein=2.9 sodium=385 gi=83 gluten=3000 fructan=0.4
+popcorn | air popped popcorn | serving=24 | kcal=93 carbs=19 fiber=3.5 fat=1 protein=3 sodium=2 gi=65 | note: Plain popcorn is low FODMAP and gluten-free.
+movie popcorn | buttered popcorn, microwave popcorn, kettle corn | serving=40 | kcal=210 carbs=20 fiber=3.5 fat=14 protein=2.5 sodium=380 gi=65 dairy=0.2
+potato chips | chips, crisps, kettle chips, plain chips | serving=28 | kcal=150 carbs=15 fiber=1 fat=10 protein=2 sodium=150 potassium=350 gi=56 nightshade=1 oxalate=6
+flavored chips | doritos, cheetos, cheese puffs, bbq chips, sour cream and onion chips, flavoured crisps, nacho cheese chips, funyuns, takis | serving=28 | kcal=150 carbs=17 fiber=1 fat=8 protein=2 sodium=210 gi=60 glutamate=300 glu_added=1 nucleotide=1 dairy=0.5 lactose=0.5 allium=0.6 fructan=0.2 nightshade=0.5 liberator=0.3 | note: Flavoured snacks usually get their punch from MSG plus disodium inosinate and guanylate, onion and garlic powder.
+tortilla chips | corn chips, tortilla chip, fritos | serving=28 | kcal=140 carbs=18 fiber=1.5 fat=7 protein=2 sodium=120 gi=63
+rice cakes | rice cake | cake=9 | kcal=35 carbs=7.3 fiber=0.4 protein=0.7 sodium=26 gi=82
+
+# ---------------------------------------------------------------- flours & starches (mostly for labels)
+wheat flour | flour, enriched flour, all purpose flour, all-purpose flour, enriched wheat flour, white flour, bleached flour, unbleached flour, wheat, durum wheat, durum, semolina, whole wheat flour, whole grain wheat, whole grain wheat flour, spelt, spelt flour, kamut, farro, einkorn, emmer, triticale, graham flour, bread flour, cake flour, enriched bleached flour, wheat gluten, vital wheat gluten, wheat protein, malted wheat, wheat germ | serving=30 | kcal=110 carbs=23 fiber=0.8 protein=3 gi=70 gluten=3000 fructan=0.4 | swap: Rice, corn, buckwheat, sorghum or oat flour (certified gluten-free)
+wheat starch | codex wheat starch | serving=10 | kcal=35 carbs=9 gi=85 gluten=15 | hidden: Wheat starch can carry enough gluten to matter in coeliac disease unless it is specially purified (Codex wheat starch).
+barley | pearl barley, barley flour, barley flakes | serving=30 | kcal=105 carbs=23 fiber=4 protein=3 gi=28 gluten=2500 fructan=0.5 gos=0.1
+rye | rye flour, rye flakes, rye meal | serving=30 | kcal=100 carbs=22 fiber=4.5 protein=3 gi=58 gluten=2000 fructan=0.8
+malt | malt extract, barley malt, barley malt extract, malt syrup, barley malt syrup, malted barley, malted barley flour, malt flavoring, malt flavouring, malted milk, malt powder | serving=5 cap=3 | kcal=18 carbs=4 sugar=3 added=3 gi=105 gluten=40 | hidden: Malt is made from barley, which contains gluten — even a little "malt flavouring" makes a food unsafe for coeliacs.
+corn starch | cornstarch, corn flour, cornmeal, maize, maize starch, masa, masa harina, polenta, grits, corn masa flour, corn grits | serving=10 | kcal=36 carbs=9 gi=85
+modified food starch | modified starch, modified corn starch, food starch, starch, modified tapioca starch, pregelatinized starch | serving=10 cap=8 | kcal=36 carbs=9 gi=85 | hidden: In the US, "modified food starch" is corn or tapioca unless the label says wheat; elsewhere it can be wheat-based.
+rice flour | rice starch, brown rice flour, sweet rice flour, glutinous rice flour | serving=10 | kcal=36 carbs=8 gi=85
+potato starch | potato flour, potato flakes, dehydrated potato, potato protein | serving=10 cap=10 | kcal=33 carbs=8 gi=90 nightshade=1 | hidden: Potato starch and flakes come from a nightshade.
+tapioca | tapioca starch, tapioca flour, cassava, cassava flour, yuca, manioc, arrowroot | serving=10 | kcal=35 carbs=9 gi=85 goitrogen=0.3
+oat flour | oat fiber, oat fibre, oat bran, oat flakes | serving=10 | kcal=38 carbs=6.5 fiber=1 protein=1.5 gi=55 gluten=2 fructan=0.05
+almond flour | almond meal, ground almonds | serving=28 | kcal=160 carbs=6 fiber=3 fat=14 protein=6 treenut=1 gos=0.2 oxalate=120
+coconut flour | | serving=15 | kcal=60 carbs=9 fiber=6 fat=2 protein=3 sorbitol=0.2
+buckwheat | buckwheat flour, kasha, buckwheat groats | serving=30 | kcal=100 carbs=21 fiber=3 protein=4 gi=50 oxalate=40
+sorghum | sorghum flour, millet, millet flour, teff, amaranth | serving=30 | kcal=100 carbs=22 fiber=2 protein=3 gi=62 goitrogen=0.4 oxalate=10 | note: Millet contains goitrogens (flavonoids) that can slow thyroid hormone production when eaten as a staple.
+
+# ---------------------------------------------------------------- meat & poultry
+chicken | chicken breast, grilled chicken, roast chicken, baked chicken, chicken meat, rotisserie chicken, poultry, shredded chicken, chicken strips | serving=120 oz=28 breast=170 | kcal=198 fat=4.3 protein=37 sodium=88 potassium=300 meat=1 sulfur=1 purine=190 selenium=30
+chicken thigh | dark meat chicken, chicken thighs, chicken leg, chicken drumstick, drumsticks, chicken wing meat | serving=120 thigh=110 | kcal=250 fat=13 protein=31 sodium=100 potassium=270 meat=1 sulfur=1 purine=180 selenium=28
+chicken nuggets | nuggets, chicken tenders, chicken fingers, popcorn chicken, chicken strips breaded | serving=96 piece=16 | kcal=290 carbs=16 fiber=1 fat=18 protein=15 sodium=540 gi=46 gluten=1500 fructan=0.2 meat=1 sulfur=0.5 purine=90 glutamate=100 allium=0.2
+turkey | roast turkey, turkey breast, ground turkey, turkey burger patty | serving=120 oz=28 | kcal=170 fat=3 protein=34 sodium=80 potassium=310 meat=1 sulfur=1 purine=180 selenium=35
+deli turkey | sliced turkey, turkey slices, deli meat, lunch meat, cold cuts, luncheon meat, deli chicken, roast beef slices, deli roast beef | serving=56 slice=14 | kcal=60 carbs=2 sugar=1 added=1 sucrose=0.5 fat=1 protein=10 sodium=500 meat=1 nitrite=1 histamine=0.5 purine=70 sulfur=0.4 glutamate=30 | note: "Uncured" deli meats are cured with celery powder, which supplies the same nitrite.
+ham | deli ham, sliced ham, honey ham, gammon | serving=56 slice=14 | kcal=80 carbs=1.5 sugar=1 added=1 sucrose=0.6 fat=3 protein=10 sodium=700 meat=1 nitrite=1 histamine=0.7 tyramine=0.5 sulfur=0.4 purine=75
+bacon | bacon strips, streaky bacon, rashers, pancetta, turkey bacon | serving=24 strip=8 | kcal=130 fat=10 protein=9 sodium=550 meat=1 nitrite=1.2 histamine=0.6 tyramine=0.5 purine=50 sulfur=0.3
+sausage | breakfast sausage, pork sausage, bratwurst, italian sausage, sausages, banger, kielbasa, andouille, sausage patty, sausage link | link=75 | kcal=230 fat=19 protein=13 sodium=600 meat=1 nitrite=0.5 histamine=0.6 tyramine=0.5 glutamate=120 nightshade=0.3 allium=0.3 fructan=0.1 purine=80 sulfur=0.5 | note: Sausages often contain garlic, onion, paprika, dextrose and sometimes wheat rusk or MSG.
+frankfurter | wiener, frank, hot dog sausage, weiner | frank=50 | kcal=150 carbs=1.5 sugar=1 added=1 fat=13 protein=5.5 sodium=500 meat=1 nitrite=1.2 histamine=0.5 glutamate=100 purine=50 sulfur=0.3 allium=0.2 nightshade=0.2
+salami | pepperoni, chorizo, prosciutto, cured meat, soppressata, coppa, bresaola, jerky, beef jerky, summer sausage, mortadella, capicola, cured sausage | serving=28 slice=5 | kcal=110 fat=9 protein=6 sodium=500 meat=1 nitrite=1 histamine=2 tyramine=8 nightshade=0.5 purine=60 sulfur=0.4 glutamate=150 | note: Dry-cured, fermented sausages are among the richest sources of tyramine and histamine.
+beef | steak, ground beef, hamburger patty, roast beef, beef mince, sirloin, ribeye, filet mignon, brisket, beef stew meat, minced beef, burger patty, veal, venison, bison | serving=120 oz=28 patty=110 | kcal=290 fat=19 protein=30 sodium=75 potassium=380 meat=1 sulfur=1.2 purine=150 selenium=25
+pork | pork chop, pork loin, pork tenderloin, pork shoulder, pork belly, ground pork | serving=120 chop=150 | kcal=250 fat=14 protein=31 sodium=70 potassium=420 meat=1 sulfur=1 purine=160 selenium=45
+lamb | lamb chop, leg of lamb, ground lamb, mutton, goat meat | serving=120 | kcal=320 fat=25 protein=30 sodium=85 potassium=360 meat=1 sulfur=1.1 purine=170
+liver | chicken liver, beef liver, organ meat, pate, pâté, liverwurst, kidney, offal, sweetbreads, foie gras | serving=100 | kcal=170 fat=5 protein=26 sodium=80 meat=1 purine=400 histamine=0.5 tyramine=1 sulfur=1 selenium=40 | note: Organ meats are the richest food source of purines.
+bone broth | beef broth, chicken broth, stock, chicken stock, beef stock, broth, consomme, meat stock, bone stock, pho broth | cup=240 | kcal=40 protein=9 sodium=700 glutamate=400 glu_added=0.5 histamine=2 slaughter=1 purine=60 sulfur=0.4 allium=0.3 fructan=0.15 | note: Long-simmered broths build up histamine and free glutamate; store-bought ones often add yeast extract, onion and garlic.
+vegetable broth | veggie broth, vegetable stock, veggie stock | cup=240 | kcal=15 carbs=3 sugar=1.5 sodium=700 glutamate=250 glu_added=0.5 allium=0.6 fructan=0.4 nightshade=0.3 | note: Look for low-FODMAP stock without onion and garlic.
+bouillon | bouillon cube, stock cube, broth cube, bouillon powder, better than bouillon, oxo, knorr cube, stock powder | cube=4 cap=5 | kcal=10 carbs=1 sodium=900 glutamate=700 glu_added=1 nucleotide=1 allium=0.4 fructan=0.2 gluten=30 | hidden: Bouillon and stock cubes are mostly salt, MSG or yeast extract and nucleotides, often with onion, garlic and wheat.
+
+# ---------------------------------------------------------------- fish & shellfish
+salmon | salmon fillet, grilled salmon, baked salmon, trout, arctic char | serving=120 fillet=170 | kcal=240 fat=14 protein=27 sodium=70 potassium=450 fish=1 omega3=2.2 purine=170 sulfur=0.7 selenium=45 iodine=15 | note: Fresh, well-chilled fish is low in histamine; it rises quickly as fish ages.
+smoked salmon | lox, gravlax, smoked fish, smoked trout, kippers, smoked mackerel | serving=56 | kcal=66 fat=2.4 protein=10 sodium=600 fish=1 histamine=2 tyramine=1 omega3=0.5 purine=100 nitrite=0.2
+canned tuna | tuna, tuna fish, albacore, light tuna, tinned tuna | can=85 | kcal=100 fat=1 protein=22 sodium=280 potassium=200 fish=1 histamine=2 purine=200 omega3=0.25 sulfur=0.6 selenium=60 | note: Canned tuna, mackerel and sardines are classic high-histamine foods.
+tuna steak | ahi, ahi tuna, tuna sashimi, sashimi, raw tuna, seared tuna, yellowfin | serving=100 | kcal=130 fat=1 protein=29 sodium=45 fish=1 histamine=1 omega3=0.3 purine=230 selenium=90
+sardines | sardine, pilchards | can=92 | kcal=190 fat=10 protein=23 sodium=280 potassium=365 fish=1 histamine=2 purine=400 omega3=1.4 sulfur=0.6 selenium=48
+anchovies | anchovy, anchovy fillets, boquerones | serving=20 fillet=4 | kcal=42 fat=2 protein=6 sodium=730 fish=1 histamine=2.5 tyramine=1 glutamate=200 purine=82
+mackerel | herring, bluefish, mahi mahi, swordfish | serving=100 | kcal=260 fat=18 protein=24 sodium=90 fish=1 histamine=1.5 omega3=2.5 purine=190 selenium=45
+white fish | cod, tilapia, haddock, halibut, sole, fish fillet, pollock, catfish, sea bass, snapper, flounder, grouper, fish | serving=120 fillet=150 | kcal=110 fat=1 protein=24 sodium=90 potassium=400 fish=1 purine=130 iodine=120 sulfur=0.6 omega3=0.2 selenium=40
+fish sticks | fish fingers, breaded fish, battered fish, fish fillet sandwich | serving=100 stick=25 | kcal=230 carbs=20 fat=11 protein=11 sodium=400 gi=38 fish=1 gluten=1500 fructan=0.2 purine=80
+shrimp | prawns, prawn, shrimps, scampi, shrimp cocktail | serving=85 | kcal=85 protein=20 sodium=600 shellfish=1 purine=120 iodine=35 sulfur=0.5 sulfite=0.3 histamine=0.5 | note: Shrimp is often treated with sulfites to keep it from darkening.
+crab | crab legs, lobster, scallops, shellfish, clams, mussels, oysters, crawfish, crayfish, squid, calamari, octopus | serving=85 | kcal=85 fat=1 protein=17 sodium=500 shellfish=1 purine=150 iodine=50 sulfur=0.5 histamine=0.5
+imitation crab | surimi, crab sticks, kani, crabstick, seafood sticks | serving=85 | kcal=80 carbs=13 sugar=5 added=4 sucrose=3 sodium=450 gi=50 fish=1 gluten=500 egg=0.3 glutamate=200 glu_added=0.5 sorbitol=0.5 | note: Imitation crab is fish paste with wheat starch, sugar, sorbitol and often MSG — and sometimes egg white.
+
+# ---------------------------------------------------------------- eggs
+egg | eggs, boiled egg, fried egg, poached egg, hard boiled egg, soft boiled egg, egg yolk, egg yolks, whole egg, whole eggs, sunny side up, over easy | egg=50 | kcal=72 fat=5 protein=6.3 sodium=70 potassium=69 egg=1 sulfur=0.8 iodine=25 selenium=15 liberator=0.3 purine=2
+egg whites | egg white, liquid egg whites, egg beaters | white=33 | kcal=17 protein=3.6 sodium=55 egg=1 sulfur=0.6 liberator=0.5
+
+# ---------------------------------------------------------------- dairy
+milk | whole milk, 2% milk, skim milk, cow's milk, cows milk, glass of milk, low fat milk, semi skimmed milk, reduced fat milk, dairy milk, nonfat milk | cup=244 side=30 | kcal=150 carbs=12 sugar=12 fat=8 protein=8 sodium=105 potassium=320 gi=39 lactose=12 dairy=1 sulfur=0.5 iodine=85 | swap: Lactose-free milk (still dairy), or almond or rice milk
+lactose free milk | lactaid, lactose-free milk, fairlife | cup=244 side=30 | kcal=150 carbs=12 sugar=12 fat=8 protein=8 sodium=105 potassium=320 gi=45 lactose=0.1 dairy=1 sulfur=0.5 iodine=85
+cream | heavy cream, whipping cream, whipped cream, double cream, single cream, crème fraîche, creme fraiche, clotted cream | tbsp=15 side=15 | kcal=51 carbs=0.4 sugar=0.4 fat=5.5 protein=0.3 lactose=0.4 dairy=1
+half and half | half & half, light cream, coffee cream | tbsp=15 side=15 | kcal=20 carbs=0.6 sugar=0.6 fat=1.7 protein=0.5 lactose=0.6 dairy=1
+coffee creamer | non dairy creamer, nondairy creamer, non-dairy creamer, coffee mate, coffee whitener, flavored creamer, creamer | tbsp=15 side=15 | kcal=35 carbs=5 sugar=5 added=5 sucrose=4 fat=1.5 dairy=0.5 | hidden: Most "non-dairy" creamers contain sodium caseinate, a milk protein: not dairy-free, not vegan.
+butter | salted butter, unsalted butter, margarine | tbsp=14 side=7 pat=5 knob=10 | kcal=100 fat=11.5 sodium=90 lactose=0.01 dairy=0.3 | note: Butter is nearly lactose-free but still contains milk protein.
+ghee | clarified butter, brown butter | tbsp=13 side=7 | kcal=115 fat=13 dairy=0.15 | note: Ghee has only traces of milk protein; people with a milk allergy should still avoid it.
+cheddar | cheddar cheese, aged cheddar, sharp cheddar, cheese, mature cheddar, colby, monterey jack, pepper jack, shredded cheese, grated cheese, cheese cubes, mexican cheese blend | oz=28 slice=21 side=21 | kcal=115 fat=9.5 protein=7 sodium=180 lactose=0.1 dairy=1 tyramine=4 histamine=1.5 glutamate=50 iodine=12 | note: Hard cheeses are nearly lactose-free; the older the cheese, the more tyramine and histamine.
+american cheese | processed cheese, kraft singles, velveeta, cheese slice, cheese singles, cheese whiz, cheez whiz, cheese sauce, nacho cheese | slice=21 side=21 | kcal=70 carbs=1.5 sugar=1 fat=5 protein=3.5 sodium=280 lactose=1.5 dairy=1 tyramine=0.5 histamine=0.3
+mozzarella | fresh mozzarella, string cheese, burrata, bocconcini, provolone, halloumi, paneer | oz=28 side=28 | kcal=85 fat=6 protein=6 sodium=175 lactose=0.3 dairy=1 tyramine=0.2 histamine=0.3
+parmesan | parmigiano, parmigiano reggiano, grated parmesan, pecorino, romano, pecorino romano, grana padano, asiago | tbsp=5 oz=28 side=10 | kcal=21 fat=1.4 protein=1.9 sodium=76 dairy=1 tyramine=1 histamine=1 glutamate=60 slaughter=0.5 | note: Parmigiano-Reggiano and Pecorino Romano are always made with calf rennet, so they aren't vegetarian.
+blue cheese | gorgonzola, roquefort, stilton, danish blue, blue cheese dressing | oz=28 side=21 | kcal=100 fat=8 protein=6 sodium=395 lactose=0.1 dairy=1 tyramine=6 histamine=2 glutamate=40
+brie | camembert, soft ripened cheese, triple cream | oz=28 side=21 | kcal=95 fat=8 protein=6 sodium=180 lactose=0.1 dairy=1 tyramine=2 histamine=1.5
+swiss cheese | gruyere, gruyère, emmental, emmentaler, gouda, aged gouda, manchego, comte, havarti, edam, jarlsberg, fontina | oz=28 slice=21 side=21 | kcal=110 fat=8.5 protein=8 sodium=55 lactose=0.1 dairy=1 tyramine=3 histamine=2 glutamate=60 slaughter=0.3 | note: Emmental and other long-aged Swiss cheeses are among the highest-histamine cheeses.
+feta | goat cheese, chevre, chèvre, sheep cheese, queso fresco, cotija | oz=28 side=21 | kcal=75 fat=6 protein=4 sodium=315 lactose=0.3 dairy=1 tyramine=0.5 histamine=0.5
+cottage cheese | | cup=113 | kcal=110 carbs=4 sugar=3 fat=5 protein=12 sodium=400 potassium=100 lactose=3 dairy=1
+cream cheese | philadelphia, neufchatel, mascarpone, cream cheese spread | tbsp=15 side=30 | kcal=50 carbs=0.8 sugar=0.5 fat=5 protein=0.9 sodium=45 lactose=0.5 dairy=1
+ricotta | ricotta cheese | cup=124 | kcal=210 carbs=4 sugar=0.3 fat=16 protein=14 sodium=100 lactose=3 dairy=1
+yogurt | yoghurt, plain yogurt, natural yogurt, whole milk yogurt, dahi | cup=245 container=170 side=60 | kcal=150 carbs=11 sugar=11 fat=8 protein=9 sodium=115 potassium=380 gi=35 lactose=9 dairy=1 histamine=0.8 tyramine=0.2 iodine=75
+greek yogurt | greek yoghurt, skyr, strained yogurt, labneh | container=170 cup=245 side=60 | kcal=100 carbs=6 sugar=6 protein=17 sodium=60 potassium=240 gi=11 lactose=4 dairy=1 histamine=0.8 iodine=50
+flavored yogurt | fruit yogurt, vanilla yogurt, strawberry yogurt, yogurt cup, go-gurt, yoplait | container=170 | kcal=150 carbs=25 sugar=22 added=14 sucrose=10 fat=2 protein=6 sodium=90 gi=40 lactose=7 dairy=1 histamine=0.6
+lactose free yogurt | lactose-free yogurt | container=170 | kcal=140 carbs=18 sugar=14 added=8 sucrose=6 fat=3 protein=7 gi=40 lactose=0.2 dairy=1 histamine=0.6
+kefir | milk kefir | cup=243 | kcal=140 carbs=12 sugar=12 fat=5 protein=9 sodium=100 potassium=380 gi=36 lactose=3 dairy=1 histamine=1.5 tyramine=0.5
+ice cream | gelato, frozen custard, soft serve, frozen yogurt, froyo | cup=66 scoop=66 | kcal=140 carbs=16 sugar=14 added=10 sucrose=8 fat=7 protein=2.5 sodium=55 gi=51 lactose=4 dairy=1 egg=0.2
+sour cream | soured cream | tbsp=12 side=24 | kcal=24 carbs=0.5 sugar=0.3 fat=2.3 protein=0.3 lactose=0.4 dairy=1 histamine=0.2
+buttermilk | | cup=245 | kcal=100 carbs=12 sugar=12 fat=2 protein=8 sodium=260 lactose=11 dairy=1 histamine=0.5
+condensed milk | sweetened condensed milk, evaporated milk, dulce de leche | serving=38 | kcal=120 carbs=21 sugar=20 added=13 sucrose=13 fat=3 protein=3 gi=61 lactose=6 dairy=1
+pudding | custard, flan, creme brulee, crème brûlée, rice pudding | cup=130 | kcal=150 carbs=24 sugar=18 added=14 sucrose=12 fat=4 protein=4 gi=45 lactose=5 dairy=1 egg=0.6
+whey protein | protein shake, protein powder, whey isolate, whey protein shake, protein drink, muscle milk | scoop=30 | kcal=120 carbs=3 sugar=2 fat=1.5 protein=24 sodium=60 gi=30 lactose=1 dairy=1 sulfur=1.5 | note: Whey is rich in the sulfur amino acid cysteine — a common problem in hydrogen sulfide SIBO.
+
+# ---------------------------------------------------------------- dairy & egg names on labels
+whey powder | whey, sweet whey, dried whey, whey solids, whey protein concentrate, demineralized whey, acid whey, reduced lactose whey | serving=10 cap=15 | kcal=35 carbs=7 sugar=7 protein=1.3 lactose=7 dairy=1 sulfur=0.5 | hidden: Whey is milk: the liquid left after cheese-making, full of lactose and milk protein.
+casein | caseinate, sodium caseinate, calcium caseinate, potassium caseinate, magnesium caseinate, milk protein, milk protein concentrate, milk protein isolate, micellar casein, rennet casein, hydrolyzed casein, casein hydrolysate, caseinates | serving=10 cap=10 | kcal=36 protein=9 dairy=1 glutamate=20 sulfur=0.3 | hidden: Casein and caseinates are milk proteins — found in "non-dairy" creamers, some vegan-looking cheeses and protein bars. Hydrolysed casein also carries free glutamate.
+lactose | lactose monohydrate, milk sugar | serving=1 cap=5 | kcal=4 carbs=1 sugar=1 lactose=1 dairy=0.1 | hidden: Lactose is milk sugar, used as a filler in seasonings, processed meats and tablets.
+milk solids | milk powder, dry milk, nonfat dry milk, skim milk powder, whole milk powder, dried milk, milkfat, milk fat, butterfat, butter oil, cream powder, curds, cheese culture, milk ingredients, modified milk ingredients, dairy solids, nonfat milk solids | serving=10 cap=15 | kcal=36 carbs=5 sugar=5 protein=3.5 lactose=5 dairy=1 | hidden: Milk solids and milk powder are concentrated milk — lactose and milk protein.
+lactalbumin | lactoglobulin, lactoferrin, alpha-lactalbumin, beta-lactoglobulin, recaldent, opta | serving=1 cap=2 | protein=1 dairy=1 | hidden: Lactalbumin and lactoglobulin are milk (whey) proteins.
+cheese powder | cheese seasoning, cheddar cheese powder, dehydrated cheese, cheese flavor, parmesan powder | serving=10 cap=10 | kcal=45 protein=3 sodium=300 lactose=1.5 dairy=1 glutamate=50 tyramine=0.5 histamine=0.3 | hidden: Cheese powder brings lactose, milk protein and often added MSG.
+albumin | egg albumin, ovalbumin, albumen, ovomucoid, ovomucin, lysozyme, livetin, vitellin, egg powder, dried egg, dried eggs, egg white powder, egg solids, dried egg yolk, egg lecithin, ovovitellin, ovoglobulin, e1105 | serving=5 cap=10 | protein=4 egg=1 sulfur=0.3 | hidden: Albumin, lysozyme and the "ov-" names all come from egg.
+meringue | meringues, pavlova, marshmallow fluff | serving=20 | kcal=78 carbs=19 sugar=19 added=19 sucrose=19 protein=1 egg=1
+
+# ---------------------------------------------------------------- milk alternatives
+almond milk | almond beverage, unsweetened almond milk | cup=240 side=30 | kcal=40 carbs=1.5 fat=3 protein=1 sodium=170 gi=25 treenut=1 oxalate=10 | note: Almond milk is low FODMAP (it contains little almond).
+oat milk | oatly, oat beverage | cup=240 side=30 | kcal=120 carbs=16 sugar=7 fat=5 fiber=2 protein=3 sodium=100 gi=69 gluten=4 fructan=0.2 gos=0.15 | note: Half a cup of oat milk is low FODMAP; a full cup is moderate. Not gluten-free unless certified.
+soy milk | soya milk, soymilk, soy beverage | cup=240 side=30 | kcal=100 carbs=8 sugar=6 added=3 sucrose=2 fat=4 protein=7 sodium=100 potassium=300 gi=34 soy=1 gos=0.6 goitrogen=0.5 oxalate=15 | note: Soy milk made from soy protein isolate is low FODMAP; made from whole soybeans it is high in GOS.
+coconut milk | coconut cream, canned coconut milk, coconut beverage | cup=60 side=30 | kcal=120 carbs=2 fat=13 protein=1 sodium=8 sorbitol=0.1
+rice milk | rice beverage, rice dream | cup=240 side=30 | kcal=115 carbs=22 sugar=13 fat=2.4 protein=0.7 sodium=95 gi=86
+cashew milk | hazelnut milk, macadamia milk | cup=240 side=30 | kcal=40 carbs=2 fat=3.5 protein=1 sodium=160 treenut=1 oxalate=5
+
+# ---------------------------------------------------------------- plant proteins & legumes
+tofu | firm tofu, extra firm tofu, bean curd, baked tofu, fried tofu | cup=126 | kcal=180 carbs=3.5 fat=11 protein=20 sodium=15 potassium=300 soy=1 goitrogen=0.5 sulfur=0.3 oxalate=13 gos=0.05 purine=70 | note: Firm tofu is low FODMAP (the GOS drains away with the water); silken tofu is not.
+silken tofu | soft tofu | cup=126 | kcal=70 carbs=3 fat=3 protein=6 soy=1 goitrogen=0.5 gos=0.5 oxalate=10 purine=50
+tempeh | | serving=100 | kcal=190 carbs=9 fat=11 protein=20 potassium=410 soy=1 histamine=1 tyramine=2 gos=0.1 goitrogen=0.3 oxalate=10 purine=60
+edamame | soybeans, soy beans, soybean, edamame beans | cup=155 | kcal=190 carbs=14 fiber=8 protein=17 potassium=675 soy=1 gos=0.15 goitrogen=0.5 oxalate=30 purine=60
+seitan | wheat meat, mock duck | serving=100 | kcal=140 carbs=6 fat=2 protein=25 sodium=350 gluten=25000 | note: Seitan is pure wheat gluten.
+veggie burger | impossible burger, beyond burger, plant based burger, plant-based burger, vegan burger patty, beyond meat, impossible meat, plant based meat | patty=113 | kcal=250 carbs=5 fiber=2 fat=18 protein=20 sodium=380 soy=0.5 glutamate=100 glu_added=0.5 | note: Plant-based meats often use yeast extract for savouriness; Impossible is soy-based, Beyond pea-based.
+black beans | beans, kidney beans, pinto beans, navy beans, legumes, cannellini beans, white beans, great northern beans, lima beans, butter beans, red beans, black eyed peas, mung beans | cup=86 | kcal=114 carbs=20 fiber=7.5 protein=7.6 sodium=1 potassium=300 gi=30 gos=1.2 fructan=0.3 sulfur=0.6 purine=60 oxalate=30 | note: Canned, well-rinsed beans have less GOS than cooked dried ones; ¼ cup canned is often tolerated on low FODMAP.
+refried beans | frijoles | cup=120 | kcal=110 carbs=18 fiber=6 fat=1.5 protein=6 sodium=450 gos=1 fructan=0.3 allium=0.3 sulfur=0.5 slaughter=0.3 purine=50 oxalate=25 | note: Traditional refried beans are made with lard — not vegetarian.
+chickpeas | garbanzo beans, garbanzos, chick peas, chana | cup=82 | kcal=135 carbs=22 fiber=6 protein=7 potassium=240 gi=28 gos=1 fructan=0.2 sulfur=0.5 purine=50 oxalate=10
+hummus | houmous, hummous | serving=30 | kcal=70 carbs=4 fiber=1.6 fat=5 protein=2 sodium=115 gos=0.3 fructan=0.2 allium=0.4 sulfur=0.2 liberator=0.2 oxalate=10
+lentils | lentil, red lentils, green lentils, brown lentils, puy lentils, split peas | cup=99 | kcal=115 carbs=20 fiber=8 protein=9 potassium=365 gi=32 gos=0.9 fructan=0.3 sulfur=0.5 purine=70 oxalate=10
+baked beans | pork and beans, beans in tomato sauce | cup=127 | kcal=170 carbs=27 fiber=7 sugar=10 added=8 sucrose=6 sodium=500 gi=48 gos=1.2 fructan=0.4 allium=0.3 nightshade=0.5 sulfur=0.5
+peas | green peas, garden peas, snow peas, sugar snap peas, mangetout | cup=80 | kcal=67 carbs=12 fiber=4.4 sugar=4.7 sucrose=3 protein=4.3 potassium=190 gi=51 gos=0.3 fructan=0.2 purine=40
+soy protein | soy protein isolate, soy protein concentrate, textured vegetable protein, tvp, textured soy protein, soy flour, soya, soya flour, soy, isolated soy protein, textured wheat protein | serving=10 cap=20 | kcal=33 carbs=1 protein=8 soy=1 goitrogen=0.2 glutamate=30 gos=0.2 | hidden: Soy protein isolate and textured vegetable protein are soy; the processing frees some glutamate.
+soy lecithin | lecithin, soya lecithin, e322, soy lecithins | serving=1 cap=1 | soy=0.15 | note: Soy lecithin is barely soy protein; most people with a soy allergy tolerate it (sunflower lecithin is the soy-free option).
+soybean oil | soy oil, soya oil, soya bean oil | tbsp=14 cap=30 | kcal=120 fat=14 soy=0.1
+
+# ---------------------------------------------------------------- nuts & seeds
+almonds | almond, roasted almonds, marcona almonds, slivered almonds | oz=28 handful=28 | kcal=164 carbs=6 fiber=3.5 fat=14 protein=6 potassium=200 treenut=1 gos=0.15 oxalate=122 sulfur=0.3 liberator=0.4 purine=10 | note: Ten almonds are low FODMAP; twenty are high in GOS. Almonds are one of the biggest sources of oxalate.
+almond butter | | serving=32 tbsp=16 | kcal=196 carbs=6 fiber=3 fat=18 protein=7 treenut=1 gos=0.2 oxalate=100 liberator=0.4
+cashews | cashew, cashew nuts, cashew butter | oz=28 handful=28 | kcal=157 carbs=9 fiber=1 fat=12 protein=5 treenut=1 gos=0.6 fructan=0.3 oxalate=49 liberator=0.4
+walnuts | walnut, pecans, pecan, macadamia, macadamia nuts, pine nuts | oz=28 handful=28 | kcal=185 carbs=4 fiber=2 fat=18 protein=4.3 treenut=1 liberator=0.6 oxalate=20
+pistachios | pistachio | oz=28 | kcal=160 carbs=8 fiber=3 fat=13 protein=6 potassium=290 treenut=1 gos=0.5 fructan=0.4 oxalate=14
+hazelnuts | hazelnut, filberts | oz=28 | kcal=178 carbs=5 fiber=2.7 fat=17 protein=4 treenut=1 gos=0.3 oxalate=40 liberator=0.4
+brazil nuts | brazil nut | nut=5 oz=28 | kcal=33 fat=3.4 protein=0.7 treenut=1 selenium=70 | note: One or two Brazil nuts cover a day's selenium; regularly eating more can exceed the safe upper limit.
+peanuts | peanut, roasted peanuts, groundnuts, peanut flour | oz=28 handful=28 | kcal=166 carbs=6 fiber=2.4 fat=14 protein=7 sodium=90 peanut=1 liberator=0.5 oxalate=40 purine=20
+peanut butter | pb, peanut spread | tbsp=16 serving=32 side=16 | kcal=95 carbs=3.5 fiber=1 sugar=1.5 added=1 sucrose=1 fat=8 protein=3.5 sodium=70 gi=14 peanut=1 liberator=0.5 oxalate=15
+mixed nuts | nuts, trail nuts, nut mix | oz=28 handful=28 | kcal=170 carbs=6 fiber=2 fat=15 protein=5 sodium=90 treenut=1 peanut=0.6 gos=0.3 fructan=0.2 oxalate=50 liberator=0.5
+sunflower seeds | sunflower seed, sunflower butter, sunbutter | serving=35 | kcal=205 carbs=7 fiber=3 fat=18 protein=7 fructan=0.3 oxalate=10
+pumpkin seeds | pepitas, pumpkin seed | oz=28 | kcal=150 carbs=4 fiber=1.7 fat=13 protein=8.5 potassium=230 oxalate=2
+chia seeds | chia, chia seed, chia pudding | tbsp=12 | kcal=58 carbs=5 fiber=4 fat=3.7 protein=2
+flaxseed | ground flax, flax seeds, linseed, flaxseed meal | tbsp=10 | kcal=55 carbs=3 fiber=2.8 fat=4 protein=1.9 goitrogen=0.3
+sesame seeds | sesame, tahini, sesame paste | tbsp=15 | kcal=90 carbs=3 fiber=1.4 fat=8 protein=2.6 oxalate=30
+nutella | chocolate hazelnut spread, hazelnut spread | tbsp=19 serving=37 side=19 | kcal=100 carbs=11 sugar=11 added=11 sucrose=10 fat=6 protein=1 gi=33 treenut=1 dairy=0.5 lactose=0.5 cocoa=0.5 caffeine=2 oxalate=10 soy=0.15
+coconut | shredded coconut, coconut flakes, desiccated coconut, coconut meat | tbsp=10 | kcal=35 carbs=1.5 fiber=0.9 fat=3.3 sorbitol=0.1
+
+# ---------------------------------------------------------------- vegetables
+garlic | garlic clove, garlic cloves, cloves of garlic, clove of garlic, minced garlic, roasted garlic, fresh garlic, crushed garlic, chopped garlic, black garlic | clove=3 tsp=3 tbsp=9 head=40 | kcal=4 carbs=1 fructan=0.5 allium=1 sulfur=1.5 | swap: Garlic-infused oil (fructans don't dissolve into oil) or asafoetida
+garlic powder | granulated garlic, dehydrated garlic, garlic salt, garlic flakes, garlic extract, garlic juice | tsp=3 cap=2 | kcal=10 carbs=2 fructan=1.2 allium=1 sulfur=1.5 | hidden: Dried garlic is concentrated fructan; "garlic salt" counts too. | swap: Garlic-infused oil
+garlic infused oil | garlic oil, garlic-infused olive oil, infused oil | tbsp=14 | kcal=120 fat=14 allium=0.2 sulfur=0.3 | note: Garlic flavour without the fructans: they don't dissolve in oil.
+onion | onions, red onion, white onion, yellow onion, sweet onion, chopped onion, caramelized onions, fried onions, onion slices, diced onion, spanish onion, pearl onions, cooked onion | serving=40 cup=160 medium=110 slice=15 | kcal=16 carbs=3.7 fiber=0.7 sugar=1.7 sucrose=0.4 fructan=1 allium=1 sulfur=1 | swap: The green tops of spring onions or leeks, chives, or asafoetida
+onion powder | dehydrated onion, onion flakes, onion salt, dried onion, minced onion, onion extract, onion juice | tsp=2.4 cap=2 | kcal=8 carbs=1.9 fructan=0.8 allium=1 sulfur=0.8 | hidden: Dried onion is a concentrated source of fructans and sulfur compounds.
+shallots | shallot, eschalot | tbsp=10 | kcal=7 carbs=1.7 fructan=0.4 allium=1 sulfur=0.5
+leek | leeks, leek bulb | cup=45 | kcal=27 carbs=6 fiber=0.8 fructan=0.6 allium=0.8 sulfur=0.7 | note: The green leaves of leeks are low FODMAP; the white bulb is high.
+scallions | spring onions, green onions, scallion, green onion, spring onion | tbsp=6 serving=12 | kcal=4 carbs=0.9 fructan=0.15 allium=0.5 sulfur=0.2
+scallion greens | green onion tops, spring onion greens, chives, scallion tops, leek greens, green parts of spring onion | tbsp=6 | kcal=2 fructan=0.01 allium=0.2 sulfur=0.1 | note: The green parts are low FODMAP: a good way to get onion flavour.
+asafoetida | hing | tsp=1 | gluten=50 fructan=0.02 | note: Asafoetida gives an onion-garlic flavour without fructans, but it is usually cut with wheat flour; look for a gluten-free one.
+broccoli | broccoli florets, steamed broccoli, broccolini, broccoli rabe, rapini | cup=90 | kcal=30 carbs=6 fiber=2.4 sugar=1.5 potassium=290 fructose=0.3 fructan=0.1 sulfur=1.5 goitrogen=1 oxalate=2 purine=70 | note: Broccoli heads are low FODMAP in ¾ cup; the stalks carry excess fructose. Cooking cuts most goitrogens.
+cauliflower | cauliflower rice, roasted cauliflower | cup=100 | kcal=25 carbs=5 fiber=2 sugar=1.9 potassium=300 mannitol=1 sulfur=1.5 goitrogen=1 oxalate=1 purine=50
+cabbage | green cabbage, red cabbage, white cabbage, napa cabbage, chinese cabbage, savoy cabbage | cup=89 | kcal=22 carbs=5 fiber=2 sugar=2.8 potassium=150 fructan=0.05 sulfur=1.2 goitrogen=1.2
+brussels sprouts | brussel sprouts, brussels sprout, sprouts | cup=88 | kcal=38 carbs=8 fiber=3.3 sugar=1.9 potassium=340 fructan=0.4 sulfur=1.6 goitrogen=1.5 oxalate=5
+kale | raw kale, kale salad, collard greens, collards, mustard greens, swiss chard, chard, turnip greens | cup=21 | kcal=7 carbs=1 fiber=0.9 potassium=100 sulfur=0.6 goitrogen=1 oxalate=2 | note: Large amounts of raw kale (juices, smoothies) are the main dietary goitrogen worry; cooked kale is fine for most thyroids. Chard, unlike kale, is very high in oxalate.
+bok choy | pak choi, baby bok choy, choy sum | cup=70 | kcal=9 carbs=1.5 fiber=0.7 potassium=180 sulfur=0.5 goitrogen=0.6
+arugula | rocket, watercress, radish, radishes, turnip, turnips, horseradish, wasabi | cup=20 | kcal=5 carbs=0.7 sulfur=0.3 goitrogen=0.3 oxalate=5
+spinach | baby spinach, raw spinach, spinach leaves | cup=30 | kcal=7 carbs=1.1 fiber=0.7 potassium=170 oxalate=290 histamine=1.2 liberator=0.3 fructan=0.05 purine=15 | note: Spinach is very high in oxalate and also contains histamine.
+cooked spinach | sauteed spinach, creamed spinach, wilted spinach, frozen spinach | cup=90 | kcal=21 carbs=3.4 fiber=2.2 potassium=420 oxalate=750 histamine=1.5 liberator=0.3 purine=40
+lettuce | romaine, iceberg, salad greens, mixed greens, spring mix, butter lettuce, little gem, leaf lettuce, endive, radicchio | cup=50 | kcal=8 carbs=1.5 fiber=1 potassium=120 oxalate=2
+tomato | tomatoes, cherry tomatoes, roma tomato, sliced tomato, fresh tomato, grape tomatoes, heirloom tomato | medium=123 slice=20 | kcal=22 carbs=4.8 fiber=1.5 sugar=3.2 potassium=290 gi=15 glutamate=250 histamine=1 liberator=0.8 nightshade=1 acidic=1 fructose=0.2 oxalate=6 | note: Ripe tomatoes are rich in free glutamate and release histamine.
+canned tomatoes | crushed tomatoes, diced tomatoes, tomato puree, passata, stewed tomatoes, tinned tomatoes, whole peeled tomatoes | cup=120 | kcal=40 carbs=9 fiber=2 sugar=6 sodium=300 potassium=400 glutamate=350 histamine=1.5 liberator=0.8 nightshade=1 acidic=1.3 fructose=0.3 oxalate=8
+marinara | pasta sauce, spaghetti sauce, tomato pasta sauce, red sauce, tomato sauce, pizza sauce, arrabbiata, napoletana | cup=125 | kcal=70 carbs=11 fiber=2.5 sugar=7 added=3 sucrose=2 fat=2 sodium=500 potassium=400 glutamate=350 histamine=1.5 liberator=0.8 nightshade=1 acidic=1.3 fructan=0.4 allium=0.8 sulfur=0.4 fructose=0.3 oxalate=8 | swap: A garlic- and onion-free (low FODMAP) marinara, or passata cooked with garlic-infused oil
+tomato paste | tomato concentrate, sun dried tomatoes, sundried tomatoes | tbsp=16 cap=15 | kcal=13 carbs=3 sugar=2 potassium=160 glutamate=200 histamine=1 nightshade=1 acidic=0.6
+ketchup | catsup, tomato ketchup | tbsp=17 side=17 | kcal=20 carbs=5 sugar=4 added=3.5 sucrose=1 fructose=0.6 sodium=160 gi=55 glutamate=60 histamine=0.5 nightshade=0.7 acidic=0.6 allium=0.3 fructan=0.1
+bell pepper | red pepper, green pepper, capsicum, sweet pepper, yellow pepper, bell peppers, orange pepper, roasted red peppers, pimento, pimiento | cup=75 | kcal=20 carbs=4.5 fiber=1.5 sugar=3 potassium=160 nightshade=1
+chili pepper | jalapeno, jalapeño, chilli, hot pepper, chilies, chillies, serrano, habanero, thai chili, chipotle, poblano, anaheim pepper, scotch bonnet, green chile | pepper=14 | kcal=4 carbs=0.9 nightshade=1 capsaicin=1.5
+paprika | smoked paprika, sweet paprika, pimenton | tsp=2 cap=2 | kcal=6 nightshade=1 capsaicin=0.1 histamine=0.2 | hidden: Paprika is ground peppers — a nightshade often listed under "spices" or "colour".
+chili powder | cayenne pepper, cayenne, red pepper flakes, crushed red pepper, chili flakes, chilli powder, gochugaru, ancho chili powder, chipotle powder, chili seasoning | tsp=2.5 cap=3 | kcal=8 nightshade=1 capsaicin=1.2 allium=0.2 fructan=0.05
+hot sauce | tabasco, buffalo sauce, frank's red hot, louisiana hot sauce, chili sauce, piri piri, peri peri, harissa, cholula, valentina | tsp=5 side=10 | kcal=1 sodium=120 nightshade=0.5 capsaicin=1 acidic=0.5 histamine=0.4
+sriracha | sriracha sauce, chili garlic sauce, sambal, sambal oelek | tsp=5 side=10 | kcal=5 sugar=1 added=1 sucrose=1 sodium=100 nightshade=0.5 capsaicin=0.8 allium=0.5 fructan=0.1 histamine=0.3
+potato | potatoes, baked potato, boiled potato, roasted potatoes, white potato, red potatoes, jacket potato, new potatoes, russet potato, yukon gold | medium=173 cup=150 | kcal=160 carbs=37 fiber=4 sugar=2 sucrose=0.5 protein=4.3 sodium=17 potassium=925 gi=85 nightshade=1 oxalate=50 | note: Potatoes are low FODMAP and gluten-free but a nightshade, and raise blood sugar quickly.
+french fries | fries, hash browns, tater tots, potato wedges, home fries, chips and fries, curly fries, steak fries | serving=117 | kcal=365 carbs=48 fiber=4 fat=17 protein=4 sodium=250 potassium=700 gi=75 nightshade=1 oxalate=50 | note: Fries are often cooked in fryers shared with breaded foods: a cross-contact risk for coeliacs.
+sweet potato | yam, sweet potatoes, yams, sweet potato fries, kumara | cup=100 medium=130 | kcal=90 carbs=21 fiber=3.3 sugar=6.5 sucrose=3 protein=2 sodium=36 potassium=475 gi=63 mannitol=0.3 oxalate=30
+carrot | carrots, baby carrots, shredded carrot, carrot sticks, cooked carrots | medium=61 cup=128 | kcal=25 carbs=6 fiber=1.7 sugar=2.9 sucrose=2.2 potassium=195 gi=39 oxalate=9 | note: Carrots are low FODMAP but carry a fair amount of sucrose.
+corn | sweet corn, corn on the cob, corn kernels, creamed corn, elote | ear=90 cup=145 | kcal=88 carbs=19 fiber=2 sugar=6 sucrose=4 protein=3 potassium=240 gi=52 sorbitol=0.4
+celery | celery sticks, celery stalk, celeriac | stalk=40 | kcal=6 carbs=1.2 fiber=0.6 sodium=32 potassium=104 mannitol=0.15 | note: Celery is low FODMAP below about ¼ stalk; a whole stalk is high in mannitol.
+cucumber | cucumbers, english cucumber, zucchini noodles | cup=52 | kcal=8 carbs=1.9 fiber=0.3 potassium=76
+zucchini | courgette, summer squash, yellow squash, pattypan | cup=124 | kcal=21 carbs=3.9 fiber=1.2 sugar=3 potassium=325 fructan=0.1
+winter squash | butternut squash, pumpkin, acorn squash, spaghetti squash, kabocha | cup=140 | kcal=63 carbs=16 fiber=2.8 sugar=3 sucrose=1.5 potassium=480 gi=51 mannitol=0.2 gos=0.1 oxalate=10 | note: Butternut is moderate FODMAP over ¼ cup; kabocha and spaghetti squash are low.
+eggplant | aubergine, baba ganoush, baba ghanoush | cup=82 | kcal=20 carbs=4.8 fiber=2.5 potassium=190 nightshade=1 histamine=1 oxalate=15
+mushrooms | mushroom, button mushrooms, portobello, portabella, shiitake, cremini, white mushrooms, chanterelle, porcini, mushroom caps | cup=70 | kcal=15 carbs=2.3 fiber=0.7 potassium=220 mannitol=1.2 glutamate=120 purine=40 histamine=0.3 sulfur=0.2 | note: Oyster mushrooms and canned champignons are low FODMAP; most fresh mushrooms are high in mannitol.
+oyster mushrooms | canned mushrooms, champignons | cup=70 | kcal=20 carbs=3 fiber=1.5 mannitol=0.05 glutamate=60
+asparagus | asparagus spears, asparagus tips | serving=80 spear=16 | kcal=16 carbs=3 fiber=1.7 potassium=160 fructan=0.4 fructose=0.4 sulfur=0.6 purine=30
+artichoke | artichoke hearts, artichokes, globe artichoke, jerusalem artichokes, sunchokes | cup=84 | kcal=45 carbs=10 fiber=5 potassium=300 fructan=1.5 prebiotic=1.5 purine=30
+green beans | string beans, french beans, haricots verts | cup=60 | kcal=18 carbs=4 fiber=1.6 potassium=120 sorbitol=0.1 oxalate=3
+beets | beetroot, beet, pickled beets, roasted beets, beet juice | cup=85 | kcal=37 carbs=8.5 fiber=1.7 sugar=6.8 sucrose=5.5 potassium=260 gi=64 fructan=0.3 gos=0.2 oxalate=75
+avocado | avocados, avo, sliced avocado | serving=50 whole=150 half=75 | kcal=80 carbs=4.3 fiber=3.4 fat=7.5 protein=1 potassium=245 sorbitol=0.3 histamine=0.8 tyramine=0.3 oxalate=10 | note: An eighth of an avocado is low FODMAP; a quarter is moderate (sorbitol). Ripe avocado is high in histamine.
+guacamole | guac | serving=60 | kcal=90 carbs=5 fiber=3.5 fat=8 potassium=280 sodium=150 sorbitol=0.35 fructan=0.3 allium=0.6 histamine=1 tyramine=0.3 nightshade=0.3 capsaicin=0.3 acidic=0.3 liberator=0.2
+olives | olive, kalamata, green olives, black olives, kalamata olives, tapenade | serving=20 olive=4 | kcal=25 fat=2.3 sodium=300 histamine=0.8
+pickles | dill pickles, gherkins, pickle, cornichons, pickled cucumbers, relish, pickle relish | spear=35 | kcal=4 carbs=0.8 sodium=300 histamine=1 acidic=0.5 | note: Vinegar pickles and fermented pickles both carry histamine.
+sauerkraut | fermented cabbage, kraut | serving=35 | kcal=7 carbs=1.5 fiber=1 sodium=230 histamine=2.5 tyramine=3 mannitol=0.3 sulfur=0.6 goitrogen=0.3
+kimchi | kimchee | cup=75 | kcal=15 carbs=2.4 fiber=1.2 sodium=500 histamine=2.5 tyramine=3 allium=0.5 fructan=0.4 capsaicin=0.8 nightshade=0.5 fish=0.3 sulfur=0.6 glutamate=150 | note: Most kimchi is made with fish sauce or salted shrimp — not vegetarian.
+bean sprouts | mung bean sprouts, alfalfa sprouts, sprouts mix | cup=50 | kcal=15 carbs=3 fiber=0.9
+bamboo shoots | water chestnuts, bamboo shoot | cup=75 | kcal=20 carbs=4 fiber=1.5 potassium=300
+okra | ladies fingers | cup=100 | kcal=33 carbs=7 fiber=3.2 potassium=300 fructan=0.3 oxalate=55
+fennel | fennel bulb | cup=87 | kcal=27 carbs=6 fiber=2.7 potassium=360 fructan=0.2
+seaweed | nori, seaweed snack, roasted seaweed, sushi nori, seaweed sheets, laver | sheet=2.5 | kcal=1 iodine=40 glutamate=30 | note: Nori is moderate in iodine; kelp and kombu are extreme.
+kelp | kombu, wakame, dulse, kelp supplement, hijiki, kelp noodles, sea vegetables, arame, kelp powder, bladderwrack | serving=2 cap=2 | kcal=1 sodium=100 iodine=3000 glutamate=100 | note: A single serving of kombu or kelp can carry many times the daily iodine limit (1,100 µg), which can upset an autoimmune or overactive thyroid.
+fresh herbs | basil, cilantro, coriander leaves, parsley, dill, oregano, thyme, rosemary, sage, tarragon, bay leaf, lemongrass, thai basil, curry leaves, herbs, mixed herbs, italian seasoning, herbes de provence | tbsp=2 | kcal=1
+mint | peppermint, spearmint, mint leaves, fresh mint, menthol, peppermint oil, mint flavor | tsp=2 | mint=1 | note: Mint relaxes the valve at the top of the stomach, which can worsen reflux (peppermint oil capsules still help IBS).
+ginger | fresh ginger, ginger root, ground ginger, grated ginger, pickled ginger, gari | tsp=2 tbsp=6 | kcal=2 ginger=1 | note: Ginger speeds stomach emptying and gut movement (a gentle prokinetic) and eases nausea.
+turmeric | curcumin, ground turmeric | tsp=3 cap=2 | kcal=9 oxalate=60
+cinnamon | ground cinnamon, cinnamon stick, cassia | tsp=2.6 cap=2 | kcal=6 oxalate=30
+spices | spice, spice blend, spice mix, spice extract, spice extractives, seasoning spices | tsp=2 cap=2 | kcal=5 nightshade=0.2 allium=0.15 fructan=0.03 | container | hidden: "Spices" on a label can include paprika and chilli (nightshades) and, in practice, small amounts of garlic or onion.
+curry spices | curry powder, garam masala, cumin, coriander, ground cumin, cardamom, cloves, nutmeg, fenugreek, five spice, chinese five spice, allspice, star anise | tsp=2 cap=3 | kcal=7 nightshade=0.4 capsaicin=0.4 oxalate=10 allium=0.05
+black pepper | pepper, ground pepper, peppercorns, white pepper, cracked pepper | tsp=2.3 cap=2 | kcal=6 | note: Black pepper is not a nightshade.
+taco seasoning | fajita seasoning, taco spice mix, cajun seasoning, creole seasoning, jerk seasoning, adobo seasoning, everything bagel seasoning, steak seasoning, old bay, seasoned salt, lawry's | tsp=3 cap=5 | kcal=8 carbs=1.5 sodium=200 nightshade=1 capsaicin=0.4 allium=0.7 fructan=0.2 glutamate=30 | note: Spice blends usually contain onion and garlic powder; some add MSG, maltodextrin or wheat flour.
+seasoning | seasonings, seasoning blend, flavor seasoning, seasoning mix, flavour seasoning | tsp=3 cap=5 | kcal=8 sodium=300 allium=0.3 fructan=0.08 glutamate=40 | container | hidden: "Seasoning" is a blend whose parts are listed in brackets — often salt, yeast extract or MSG, onion and garlic.
+
+# ---------------------------------------------------------------- fruit
+apple | apples, green apple, red apple, granny smith, fuji apple, gala apple, honeycrisp, apple slices, applesauce, apple sauce | medium=182 slice=20 | kcal=95 carbs=25 fiber=4.4 sugar=19 sucrose=3.8 potassium=195 gi=36 fructose=4 sorbitol=1 | swap: Oranges, kiwi, firm banana, berries, grapes or pineapple
+pear | pears, asian pear | medium=178 | kcal=100 carbs=27 fiber=5.5 sugar=17 sucrose=1.4 potassium=210 gi=38 fructose=5 sorbitol=2.5 | swap: Oranges, kiwi, firm banana or berries
+banana | bananas, ripe banana, sliced banana | medium=118 | kcal=105 carbs=27 fiber=3 sugar=14 sucrose=2.8 potassium=420 gi=51 fructan=0.2 tyramine=0.5 histamine=0.5 liberator=0.5 oxalate=4 | note: A firm, just-yellow banana is low FODMAP; ripe, spotty ones are high in fructans and tyramine.
+firm banana | unripe banana, green banana, underripe banana, plantain, plantains | medium=118 | kcal=105 carbs=27 fiber=3.5 sugar=10 sucrose=4 potassium=420 gi=42 fructan=0.05 tyramine=0.1 liberator=0.3
+orange | oranges, clementine, clementines, mandarin, mandarins, tangerine, tangerines, satsuma, navel orange, blood orange | medium=130 | kcal=62 carbs=15 fiber=3 sugar=12 sucrose=6 potassium=240 gi=43 acidic=1 liberator=1
+orange juice | oj, fresh orange juice, juice | cup=248 | kcal=112 carbs=26 fiber=0.5 sugar=21 sucrose=8.4 potassium=496 gi=50 fructose=0.5 acidic=1.2 liberator=1 fluid=248 | note: Half a cup of orange juice is low FODMAP; a full glass adds a lot of fructose and sugar at once.
+apple juice | apple cider, pear juice, cranberry juice, grape juice, fruit juice, juice box, fruit punch | cup=248 | kcal=115 carbs=28 sugar=24 sucrose=4 potassium=250 gi=41 fructose=6 sorbitol=1.5 fluid=248
+grapefruit | pomelo, grapefruit juice | half=123 | kcal=52 carbs=13 fiber=2 sugar=8.5 sucrose=4 potassium=166 gi=25 acidic=1.2 liberator=0.8 grapefruit=1 | note: Grapefruit and pomelo block the enzyme (CYP3A4) that clears many heart-rhythm, blood-pressure and cholesterol drugs.
+lemon | lime, lemon juice, lime juice, lemons, limes, lemon wedge, lime wedge, lemon zest, tamarind | tbsp=15 wedge=7 side=7 | kcal=3 carbs=1 acidic=0.6 liberator=0.4
+lemonade | limeade, sweetened lemonade | cup=248 | kcal=100 carbs=26 sugar=26 added=26 sucrose=20 gi=54 acidic=1 liberator=0.5 fluid=248
+strawberries | strawberry, sliced strawberries | cup=150 strawberry=12 | kcal=48 carbs=11 fiber=3 sugar=7 sucrose=0.7 potassium=230 gi=40 fructose=0.2 liberator=1.2 oxalate=5
+blueberries | blueberry, wild blueberries, huckleberries | cup=148 | kcal=84 carbs=21 fiber=3.6 sugar=15 sucrose=0.2 potassium=114 gi=53 fructose=0.15 oxalate=4
+raspberries | raspberry | cup=123 | kcal=64 carbs=15 fiber=8 sugar=5.4 sucrose=0.2 potassium=186 gi=32 liberator=0.5 oxalate=48
+blackberries | blackberry, boysenberries, mulberries | cup=144 | kcal=62 carbs=14 fiber=7.6 sugar=7 sucrose=0.1 potassium=233 gi=25 sorbitol=1.2 oxalate=20
+grapes | grape, red grapes, green grapes, seedless grapes | cup=151 grape=5 | kcal=104 carbs=27 fiber=1.4 sugar=23 sucrose=0.2 potassium=288 gi=53 fructose=0.3
+watermelon | | cup=152 | kcal=46 carbs=11.5 fiber=0.6 sugar=9.4 sucrose=1.8 potassium=170 gi=72 fructose=2 mannitol=0.5 fructan=0.3 fluid=140
+cantaloupe | melon, honeydew, rockmelon, muskmelon | cup=160 | kcal=54 carbs=13 fiber=1.4 sugar=12.6 sucrose=7 potassium=427 gi=65 fluid=140
+pineapple | pineapple chunks, fresh pineapple | cup=165 | kcal=82 carbs=22 fiber=2.3 sugar=16 sucrose=10 potassium=180 gi=59 liberator=1 acidic=0.6 fructan=0.05
+mango | mangoes, mango slices | cup=165 | kcal=99 carbs=25 fiber=2.6 sugar=22.5 sucrose=11 potassium=277 gi=51 fructose=2.5
+peach | peaches, nectarine, nectarines, white peach | medium=150 | kcal=59 carbs=14 fiber=2.3 sugar=12.6 sucrose=7 potassium=285 gi=42 sorbitol=1 fructan=0.3
+plum | plums, damson | plum=66 | kcal=30 carbs=7.5 fiber=0.9 sugar=6.5 sucrose=1 potassium=104 gi=39 sorbitol=1.2
+apricot | apricots, fresh apricot | apricot=35 | kcal=17 carbs=3.9 fiber=0.7 sugar=3.2 sucrose=2 potassium=90 gi=34 sorbitol=0.4
+cherries | cherry, sweet cherries, tart cherries, sour cherries, cherry juice | cup=138 | kcal=87 carbs=22 fiber=2.9 sugar=18 sucrose=0.2 potassium=306 gi=22 fructose=1.5 sorbitol=2
+dried fruit | raisins, dates, dried apricots, prunes, dried cranberries, craisins, figs, dried figs, sultanas, currants, dried mango, medjool dates, date paste | serving=40 | kcal=120 carbs=32 fiber=3 sugar=25 sucrose=4 potassium=300 gi=60 fructose=2 fructan=0.4 sorbitol=1 sulfite=1 tyramine=0.5 oxalate=15 | note: Dried fruits pack FODMAPs and sugar into a small handful, and many (especially apricots) are preserved with sulfites.
+kiwi | kiwifruit, kiwis, golden kiwi | kiwi=69 | kcal=42 carbs=10 fiber=2 sugar=6 sucrose=1 potassium=215 gi=50 liberator=0.7 oxalate=10
+papaya | pawpaw, guava, passion fruit, dragon fruit, lychee, persimmon | cup=145 | kcal=62 carbs=16 fiber=2.5 sugar=11 sucrose=4 potassium=264 gi=59 liberator=1
+pomegranate | pomegranate seeds, pomegranate juice | cup=87 | kcal=72 carbs=16 fiber=3.5 sugar=12 potassium=205 gi=53 fructose=0.5 fructan=0.2
+coconut water | | cup=240 | kcal=45 carbs=9 sugar=6 sodium=60 potassium=600 sorbitol=0.3 fluid=240
+
+# ---------------------------------------------------------------- sugars & sweeteners
+sugar | table sugar, white sugar, granulated sugar, brown sugar, raw sugar, powdered sugar | tsp=4 tbsp=12 side=4 cube=4 packet=4 | kcal=16 carbs=4 sugar=4 added=4 sucrose=4 gi=65
+cane sugar | evaporated cane juice, cane juice, cane juice crystals, dehydrated cane juice, organic cane sugar, beet sugar, turbinado, demerara, muscovado, panela, jaggery, sucanat, rapadura, coconut sugar, coconut palm sugar, palm sugar, date sugar, icing sugar, caster sugar, confectioners sugar, confectioner's sugar, florida crystals, sucrose, cane syrup, unrefined sugar, castor sugar | tsp=4 tbsp=12 | kcal=16 carbs=4 sugar=4 added=4 sucrose=4 gi=60 | hidden: This is table sugar (sucrose) under another name.
+honey | raw honey, manuka honey, honeycomb | tbsp=21 tsp=7 side=7 | kcal=64 carbs=17 sugar=17 added=17 sucrose=0.2 gi=58 fructose=0.9 honey=1 | note: Honey is mostly fructose and glucose, with little sucrose — but its excess fructose makes it high FODMAP beyond a teaspoon.
+agave | agave syrup, agave nectar, blue agave | tbsp=21 tsp=7 side=7 | kcal=60 carbs=16 sugar=16 added=16 gi=15 fructose=8 | hidden: Agave syrup is up to 80% fructose: a major FODMAP.
+maple syrup | syrup, pure maple syrup | tbsp=20 side=20 | kcal=52 carbs=13 sugar=12 added=12 sucrose=11 potassium=40 gi=54
+pancake syrup | table syrup, log cabin, aunt jemima syrup, pancake topping | tbsp=20 side=20 | kcal=55 carbs=14 sugar=10 added=10 gi=65 fructose=0.8
+high fructose corn syrup | hfcs, glucose-fructose syrup, glucose fructose syrup, glucose-fructose, isoglucose, fructose syrup, fructose-glucose syrup, high-fructose corn syrup, corn syrup solids and fructose | tbsp=20 | kcal=56 carbs=15 sugar=15 added=15 gi=62 fructose=1.5 | hidden: High-fructose corn syrup carries excess fructose (a FODMAP) and drives blood sugar like sugar does.
+fructose | crystalline fructose, fruit sugar, levulose | tsp=4 | kcal=16 carbs=4 sugar=4 added=4 gi=19 fructose=4 | hidden: Pure fructose: the "F" in FODMAP for anyone with fructose malabsorption.
+corn syrup | glucose syrup, glucose, dextrose, maltose, rice syrup, brown rice syrup, tapioca syrup, corn syrup solids, glucose solids, light corn syrup, karo, maltose syrup | tbsp=20 | kcal=60 carbs=15 sugar=10 added=15 gi=100 | hidden: Glucose-based sweeteners have no fructose or sucrose but give the fastest blood-sugar spike.
+maltodextrin | dextrin, maltodextrins, tapioca dextrin | tsp=4 cap=20 | kcal=16 carbs=4 added=4 gi=105 | hidden: Maltodextrin is a starch that raises blood sugar even faster than table sugar (GI above 100).
+molasses | blackstrap molasses, treacle, black treacle, sorghum syrup | tbsp=20 | kcal=58 carbs=15 sugar=15 added=15 sucrose=6 potassium=290 gi=55
+invert sugar | invert syrup, golden syrup, inverted sugar syrup, invert cane syrup | tbsp=21 | kcal=62 carbs=16 sugar=16 added=16 sucrose=4 gi=60 fructose=0.3
+jam | jelly, preserves, marmalade, fruit spread, jams | tbsp=20 side=20 | kcal=55 carbs=14 sugar=10 added=8 sucrose=7 gi=51 fructose=0.3
+stevia | stevia leaf extract, reb a, rebaudioside, rebaudioside a, monk fruit, luo han guo, monk fruit extract, steviol glycosides, truvia, purevia | packet=1 cap=1 | kcal=0 | note: Stevia and monk fruit are fine for FODMAPs and blood sugar, but blends often add erythritol (Truvia) or dextrose.
+sucralose | splenda, e955 | packet=1 cap=1 | kcal=0 | note: Sucralose doesn't raise blood sugar; packets ("Splenda") are bulked with dextrose and maltodextrin.
+acesulfame | acesulfame k, acesulfame potassium, ace-k, e950, saccharin, sweet n low, sweet'n low, e954 | packet=1 cap=1 | kcal=0
+aspartame | nutrasweet, equal, e951, aspartame-acesulfame salt, neotame | packet=1 cap=0.1 | aspartame=35 | hidden: Aspartame is a migraine trigger for some people; it contains phenylalanine.
+sorbitol | e420, sorbitol syrup, sorbitol solution, glucitol | serving=4 cap=10 | kcal=10 carbs=4 gi=9 sorbitol=4 | hidden: Sorbitol is a sugar alcohol (the "P" in FODMAP): poorly absorbed, it draws water into the gut and feeds bacteria. Common in sugar-free gum and sweets.
+mannitol | e421 | serving=4 cap=10 | kcal=7 carbs=4 gi=2 mannitol=4 | hidden: Mannitol is a sugar alcohol (polyol): a FODMAP with a laxative effect.
+xylitol | e967, birch sugar, birch xylitol | serving=4 cap=10 | kcal=10 carbs=4 gi=12 polyol=4 | hidden: Xylitol is a sugar alcohol (polyol): a FODMAP. (Deadly to dogs.)
+maltitol | e965, maltitol syrup, hydrogenated starch hydrolysate, hydrogenated glucose syrup, isomalt, e953, lactitol, e966, polyglycitol syrup, sugar alcohol, sugar alcohols, polyols | serving=4 cap=15 | kcal=9 carbs=4 gi=35 polyol=4 | hidden: Maltitol, isomalt and lactitol are sugar alcohols (polyols): FODMAPs with a laxative effect. Maltitol still raises blood sugar.
+erythritol | e968 | serving=4 cap=15 | kcal=1 carbs=4 polyol=1.2 | hidden: Erythritol is the best-absorbed sugar alcohol, but large amounts still upset some guts; a 2023 Cleveland Clinic study tied high blood levels to clotting and heart events.
+allulose | psicose, d-psicose, tagatose | serving=4 cap=10 | kcal=1 carbs=4 fructose=0.8 | note: Allulose is a rare sugar; in larger amounts it causes gas and bloating like other poorly absorbed sugars.
+
+# ---------------------------------------------------------------- fibres & gums (labels)
+inulin | chicory root, chicory root fiber, chicory root fibre, chicory root extract, chicory, fos, fructooligosaccharides, fructo-oligosaccharides, oligofructose, inulin fiber, agave inulin, prebiotic fiber, prebiotic fibre, dried chicory root, short chain fos, yacon, yacon syrup | serving=3 cap=10 | kcal=5 carbs=3 fiber=3 fructan=3 prebiotic=3 | hidden: Inulin and chicory root are pure fructan — a potent FODMAP and SIBO trigger hidden in "high fibre" bars, yogurts, protein shakes and gluten-free breads.
+gos fiber | galactooligosaccharides, galacto-oligosaccharides, galactooligosaccharide | serving=3 cap=5 | carbs=3 fiber=3 gos=3 prebiotic=3 | hidden: GOS is the same fermentable carbohydrate that makes beans gassy, added as a "prebiotic".
+polydextrose | soluble corn fiber, soluble corn fibre, resistant dextrin, resistant maltodextrin, resistant starch, wheat dextrin, isomaltooligosaccharide, imo, soluble fiber, soluble fibre, fibersol | serving=5 cap=15 | kcal=5 carbs=5 fiber=5 prebiotic=1 | hidden: Added "soluble fibres" ferment in the gut more slowly than inulin, but large amounts can still cause gas in SIBO and IBS.
+psyllium | psyllium husk, metamucil, ispaghula | tsp=5 | kcal=15 carbs=4 fiber=3.5 | note: Psyllium is a low-FODMAP fibre that often helps IBS.
+food gums | xanthan gum, guar gum, gum arabic, acacia gum, locust bean gum, carob bean gum, cellulose gum, gellan gum, cellulose, methylcellulose, carboxymethylcellulose, pectin, agar, e415, e412, e414, e410, e466, e440, konjac, glucomannan | serving=1 cap=1 | carbs=0.8 fiber=0.8 | note: Gums are used in tiny amounts; guar gum and gum arabic ferment, but rarely matter at these doses.
+carrageenan | e407, irish moss, processed eucheuma seaweed | serving=1 cap=1 | carbs=0.5 | note: Carrageenan irritates some sensitive guts and appears on some MSG-sensitivity lists.
+
+# ---------------------------------------------------------------- hidden glutamate (MSG by other names)
+msg | monosodium glutamate, e621, accent seasoning, ajinomoto, flavour enhancer 621, flavor enhancer 621, sodium glutamate, umami seasoning, aji no moto, vetsin, 621 | serving=1 cap=1 | sodium=120 glutamate=780 glu_added=1 | hidden: MSG: concentrated free glutamate.
+glutamic acid | e620, monopotassium glutamate, e622, calcium glutamate, e623, monoammonium glutamate, e624, magnesium diglutamate, magnesium glutamate, e625, natrium glutamate, l-glutamic acid, glutamate, potassium glutamate, calcium diglutamate | serving=1 cap=1 | glutamate=780 glu_added=1 | hidden: These are MSG's chemical siblings (E620–E625): the same free glutamate under another name.
+yeast extract | autolyzed yeast, autolyzed yeast extract, autolysed yeast extract, autolysed yeast, yeast extract powder, torula yeast, yeast food, yeast nutrient, hydrolyzed yeast, hydrolysed yeast, hydrolyzed yeast extract, yeast autolysate, marmite, vegemite, nutritional yeast, brewer's yeast extract, yeast extracts, savoury yeast | serving=3 cap=3 | kcal=6 protein=1.2 sodium=120 glutamate=240 glu_added=1 nucleotide=0.5 histamine=0.3 tyramine=0.3 purine=60 | hidden: Yeast extract (autolyzed yeast) is one of the commonest hidden sources of free glutamate: the same compound as MSG, without having to say "MSG".
+hydrolyzed vegetable protein | hvp, hydrolyzed plant protein, hydrolysed vegetable protein, hydrolysed plant protein, hydrolyzed protein, hydrolysed protein, hydrolyzed soy protein, hydrolysed soy protein, hydrolyzed corn protein, hydrolyzed pea protein, protein hydrolysate, protein hydrolysates, vegetable protein extract, hydrolyzed corn gluten, plant protein extract, hydrolyzed collagen, hydrolysed collagen, hydrolyzed whey protein, protein isolate | serving=2 cap=3 | kcal=6 protein=1.5 sodium=200 glutamate=240 glu_added=1 | hidden: Hydrolysing a protein breaks it into free amino acids: about 10–20% free glutamate, an MSG source that needn't say "MSG".
+hydrolyzed wheat protein | hydrolysed wheat protein, hydrolyzed wheat gluten, hydrolysed wheat gluten, wheat protein hydrolysate | serving=2 cap=3 | kcal=6 protein=1.5 glutamate=240 glu_added=1 gluten=500 | hidden: Hydrolysed wheat protein is both a hidden glutamate source and wheat gluten.
+disodium inosinate | e631, disodium guanylate, e627, disodium 5'-ribonucleotides, disodium 5 ribonucleotides, disodium ribonucleotides, disodium 5-ribonucleotides, e635, calcium ribonucleotides, e634, ribonucleotides, inosinic acid, guanylic acid, e626, e630, dipotassium inosinate, dipotassium guanylate, e632, e628 | serving=0.3 cap=0.3 | nucleotide=1 glu_added=0.6 purine=100 | hidden: Disodium inosinate and guanylate multiply glutamate's effect and are rarely used without MSG or yeast extract: a strong hint of hidden glutamate. They are purines, too.
+natural flavors | natural flavor, natural flavoring, natural flavouring, natural flavour, natural flavours, flavoring, flavouring, flavorings, flavourings, natural flavor and color, natural smoke flavor, smoke flavoring, liquid smoke, natural beef flavor, natural chicken flavor | serving=1 cap=1 | glutamate=20 maybe_animal=1 allium=0.2 fructan=0.03 | container | hidden: "Natural flavours" can come from animal sources and can hide garlic or onion extracts and glutamate-rich ingredients.
+artificial flavors | artificial flavor, artificial flavour, artificial flavours, artificial flavoring, vanillin, ethyl vanillin, vanilla flavor, vanilla, vanilla extract | serving=1 cap=1 | kcal=1
+enzymes | enzyme, rennet, animal rennet, calf rennet, pepsin, lipase, microbial enzymes | serving=0.2 cap=0.2 | maybe_animal=1 | hidden: "Enzymes" in cheese are often animal rennet, from calves' stomachs — not vegetarian unless labelled microbial.
+
+# ---------------------------------------------------------------- other additives (labels)
+salt | sea salt, table salt, iodized salt, kosher salt, himalayan salt, pink salt, rock salt, flaky salt, sodium chloride, celtic salt | tsp=6 pinch=0.4 dash=0.6 side=0.5 cap=3 | sodium=2300 iodine=100 | note: Iodized salt is a main source of iodine; sea, kosher and Himalayan salts mostly aren't iodized.
+salt substitute | potassium chloride, nu-salt, nosalt, lite salt, low sodium salt, lo salt | tsp=6 cap=2 | sodium=600 potassium=2000 | note: Potassium salt substitutes can be dangerous with kidney disease or with ACE inhibitors, ARBs and potassium-sparing diuretics.
+baking soda | sodium bicarbonate, bicarbonate of soda, baking powder, leavening, sodium aluminum phosphate, sodium acid pyrophosphate, monocalcium phosphate, raising agent | tsp=4 cap=2 | sodium=1000
+sulfites | sulfite, sulphites, sulphite, sodium metabisulfite, potassium metabisulfite, sodium bisulfite, potassium bisulfite, sulfur dioxide, sulphur dioxide, sodium sulfite, sodium metabisulphite, potassium metabisulphite, e220, e221, e222, e223, e224, e225, e226, e227, e228, contains sulfites | serving=0.1 cap=0.05 | sulfite=1.2 sulfur=0.3 | hidden: Sulfites (in wine, dried fruit, some shrimp and pre-cut potatoes) trigger asthma, flushing and headaches in sensitive people, and add to the sulfur load in hydrogen sulfide SIBO.
+nitrites | nitrite, sodium nitrite, potassium nitrite, e250, e249, sodium nitrate, potassium nitrate, e251, e252, celery powder, celery juice powder, cultured celery powder, cultured celery extract, celery extract, beet juice powder, swiss chard powder | serving=0.05 cap=0.05 | nitrite=1 | hidden: Nitrites cure meats (bacon, ham, hot dogs, deli meat). "Uncured" meats use celery powder, which is naturally high in nitrate and works the same way — a classic headache trigger.
+benzoates | sodium benzoate, benzoic acid, e211, e210, potassium benzoate, e212, calcium benzoate, e213 | serving=0.2 cap=0.1 | liberator=1 | hidden: Benzoates can release histamine in sensitive people and are linked to hives.
+azo dyes | tartrazine, yellow 5, fd&c yellow 5, fd&c yellow no. 5, e102, sunset yellow, yellow 6, fd&c yellow 6, e110, red 40, fd&c red 40, allura red, e129, red 3, erythrosine, e127, artificial color, artificial colors, artificial colour, artificial colours, color added, blue 1, e133 | serving=0.05 cap=0.05 | liberator=0.8 | hidden: Synthetic dyes such as Yellow 5 (tartrazine) and Red 40 can release histamine and are linked to hives and, in some, headaches.
+carmine | cochineal, carminic acid, e120, natural red 4, crimson lake, cochineal extract | serving=0.05 cap=0.05 | slaughter=1 | hidden: Carmine is a red dye made from crushed insects: not vegetarian or vegan.
+gelatin | gelatine, e441, collagen, collagen peptides, beef gelatin, pork gelatin, bovine collagen, marine collagen, hydrolyzed gelatin | serving=7 cap=5 | kcal=25 protein=6 slaughter=1 glutamate=50 histamine=0.3 | hidden: Gelatin and collagen come from animal bones and skin — in gummies, marshmallows, some yogurts and capsules.
+lard | tallow, suet, beef fat, pork fat, schmaltz, chicken fat, duck fat, dripping, beef tallow, animal fat, animal shortening | tbsp=13 cap=30 | kcal=115 fat=13 slaughter=1 | hidden: Animal fat — not vegetarian. Traditional in refried beans, tamales, pie crusts and some fries.
+shellac | confectioner's glaze, confectioners glaze, confectioners' glaze, e904, resinous glaze, pharmaceutical glaze, beeswax, e901, lanolin, vitamin d3, cholecalciferol, l-cysteine, e920, cysteine, isinglass, castoreum, ambergris, bone char, bone phosphate, e542 | serving=0.1 cap=0.2 | animal=1 | hidden: Made from insects (shellac, beeswax), sheep's wool (lanolin, the usual source of vitamin D3), feathers or hair (L-cysteine), or fish bladders (isinglass): not vegan.
+omega-3 | fish oil, omega 3, omega-3 fatty acids, dha, epa, cod liver oil, krill oil, algal oil | serving=1 cap=2 | kcal=9 fat=1 omega3=0.5 fish=0.5 | note: Unless the label says algal oil, DHA and EPA come from fish.
+citric acid | e330, ascorbic acid, e300, lactic acid, e270, malic acid, acetic acid, fumaric acid, tartaric acid | serving=0.5 cap=1 | acidic=0.2 | note: Citric acid is made by fermenting sugar with mould; a few very sensitive people react to it. Lactic acid is not dairy.
+phosphates | sodium phosphate, phosphoric acid, disodium phosphate, trisodium phosphate, calcium phosphate, tricalcium phosphate, sodium tripolyphosphate, potassium phosphate, e338, e339, e341, e450, e451 | serving=0.3 cap=0.5 | sodium=60
+preservatives | potassium sorbate, sorbic acid, e202, e200, calcium propionate, sodium propionate, e282, bha, bht, tbhq, e320, e321, e319, edta, calcium disodium edta, mixed tocopherols, rosemary extract, natamycin | serving=0.1 cap=0.2 | kcal=0 | note: Potassium sorbate is a preservative, not the sugar alcohol sorbitol.
+emulsifiers | mono and diglycerides, mono- and diglycerides, polysorbate 80, polysorbate 60, datem, sodium stearoyl lactylate, e471, e472e, e433, sorbitan monostearate, sunflower lecithin | serving=0.5 cap=1 | fat=0.5 maybe_animal=0.3 | note: Mono- and diglycerides are usually plant-derived but can come from animal fat.
+oil | olive oil, extra virgin olive oil, evoo, vegetable oil, canola oil, rapeseed oil, avocado oil, sunflower oil, safflower oil, corn oil, cooking oil, peanut oil, grapeseed oil, sesame oil, palm oil, palm kernel oil, palm olein, coconut oil, cottonseed oil, rice bran oil, high oleic sunflower oil, expeller pressed canola oil, cooking spray, shortening, vegetable shortening, hydrogenated vegetable oil, partially hydrogenated oil | tbsp=14 side=7 cap=40 | kcal=120 fat=14 | note: Highly refined peanut oil is tolerated by most people with a peanut allergy; cold-pressed peanut oil is not.
+water | filtered water, purified water, tap water, glass of water, bottled water, spring water, ice, ice water, mineral water, still water | cup=240 glass=250 bottle=500 | fluid=240
+yeast | baker's yeast, active dry yeast, instant yeast, dry yeast, fresh yeast | serving=2 cap=3 | kcal=6 protein=0.8
+cocoa powder | cocoa, cacao, cacao nibs, cocoa nibs, cacao powder, unsweetened cocoa, cocoa butter, chocolate liquor, cocoa mass, cocoa solids, dutch process cocoa, cocoa processed with alkali | tbsp=5 cap=20 | kcal=12 carbs=3 fiber=1.8 fat=0.7 protein=1 potassium=75 cocoa=1 caffeine=12 oxalate=35 liberator=0.4
+
+# ---------------------------------------------------------------- coffee, tea & other drinks
+coffee | black coffee, brewed coffee, drip coffee, americano, cup of coffee, cold brew, iced coffee, filter coffee, french press coffee, pour over, long black, instant coffee, cups of coffee, cup of joe | cup=240 mug=350 | kcal=2 potassium=115 caffeine=95 coffee=1 acidic=0.6 fluid=200 liberator=0.2 | note: Coffee is a gut stimulant (prokinetic), and 1–3 cups a day go with lower, not higher, rates of heart-rhythm problems in large studies.
+espresso | shot of espresso, espresso shot, ristretto, doppio, macchiato, cortado, espresso shots | shot=30 | kcal=1 caffeine=63 coffee=0.5 acidic=0.3 fluid=30
+latte | cafe latte, caffe latte, flat white, cappuccino, cafe au lait, iced latte, oat latte | cup=355 | kcal=190 carbs=15 sugar=14 fat=7 protein=12 sodium=150 potassium=500 gi=35 lactose=14 dairy=1 caffeine=130 coffee=0.7 fluid=300
+mocha | caramel latte, frappuccino, flavored latte, flavoured latte, pumpkin spice latte, vanilla latte, caramel macchiato, white mocha, iced mocha, blended coffee, frappe | cup=473 | kcal=360 carbs=50 sugar=44 added=28 sucrose=24 fat=13 protein=12 sodium=200 gi=50 lactose=16 dairy=1 caffeine=175 coffee=0.8 cocoa=0.5 fluid=380
+decaf | decaf coffee, decaffeinated coffee, decaf espresso | cup=240 | kcal=2 potassium=115 caffeine=3 coffee=0.6 acidic=0.6 fluid=220 | note: Decaf keeps most of coffee's acidity, and some of its prokinetic effect.
+black tea | tea, english breakfast, earl grey, breakfast tea, assam, darjeeling, iced tea, cup of tea, builder's tea, pu-erh, oolong, oolong tea | cup=240 | caffeine=47 oxalate=15 dao=1 fluid=230 fructan=0.05 | note: Weak black tea is low FODMAP; strong, long-steeped black tea is not. Black and green tea block DAO, the enzyme that breaks down histamine.
+green tea | sencha, jasmine tea, genmaicha, white tea, hojicha | cup=240 | caffeine=28 dao=1 oxalate=5 fluid=230
+matcha | matcha latte, matcha tea | cup=240 | kcal=5 caffeine=70 dao=1 oxalate=10 fluid=230
+chai latte | chai, masala chai, dirty chai | cup=355 | kcal=190 carbs=33 sugar=30 added=25 sucrose=20 fat=4 protein=6 gi=50 lactose=10 dairy=1 caffeine=50 dao=0.8 fluid=300
+yerba mate | mate, guayusa | cup=240 | caffeine=80 dao=0.5 fluid=230
+herbal tea | chamomile, chamomile tea, rooibos, rooibos tea, herbal infusion, fruit tea, hibiscus tea, lemon balm tea, fennel tea, dandelion tea, tisane, lavender tea, decaf tea | cup=240 | fluid=240 fructan=0.1 | note: Chamomile, fennel and dandelion teas are high FODMAP when strong; rooibos, peppermint and ginger are low.
+peppermint tea | mint tea, spearmint tea | cup=240 | mint=1 fluid=240 | note: Peppermint tea soothes IBS for many but relaxes the valve that keeps acid down: watch it with reflux.
+ginger tea | ginger infusion, ginger lemon tea | cup=240 | ginger=1 fluid=240
+sweet tea | sweetened iced tea, bottled iced tea, arizona, snapple, peach tea, lipton iced tea | bottle=473 | kcal=180 carbs=45 sugar=45 added=45 sucrose=20 gi=60 fructose=2.5 caffeine=40 dao=0.8 fluid=450
+sparkling water | seltzer, soda water, club soda, la croix, carbonated water, perrier, san pellegrino, bubly, fizzy water, tonic water | can=355 | sodium=30 carbonation=1 fluid=355
+electrolyte drink | electrolytes, liquid iv, liquid i.v., lmnt, oral rehydration solution, oral rehydration, pedialyte, nuun, salt tablets, salt tablet, drip drop, electrolyte powder | serving=500 | kcal=40 carbs=11 sugar=11 added=11 sucrose=6 sodium=500 potassium=370 gi=60 fluid=500 | note: Electrolyte drinks are a mainstay with POTS: the salt helps the body hold on to fluid.
+sports drink | gatorade, powerade, bodyarmor, sports drinks | bottle=591 | kcal=140 carbs=36 sugar=34 added=34 sucrose=17 sodium=270 potassium=75 gi=78 fluid=591
+soda | cola, coke, pepsi, soft drink, pop, dr pepper, mountain dew, coca cola, coca-cola, fizzy drink, regular soda, can of coke | can=355 bottle=591 | kcal=140 carbs=39 sugar=39 added=39 gi=63 fructose=2.5 caffeine=34 carbonation=1 acidic=0.8 fluid=340 | note: US sodas use high-fructose corn syrup (excess fructose); colas and Dr Pepper also contain caffeine.
+lemon lime soda | sprite, 7up, 7 up, ginger ale, root beer, orange soda, fanta, cream soda, sierra mist, canada dry | can=355 | kcal=140 carbs=38 sugar=38 added=38 gi=63 fructose=2.5 carbonation=1 acidic=0.6 fluid=340
+diet soda | diet coke, coke zero, diet pepsi, pepsi max, zero sugar soda, pepsi zero, diet dr pepper, coke light, sugar free soda | can=355 | caffeine=46 aspartame=180 carbonation=1 acidic=0.8 fluid=340 | note: Most diet sodas use aspartame (a headache trigger for some); some use sucralose instead.
+energy drink | red bull, monster, rockstar, bang, celsius, reign, ghost energy, nos energy, full throttle, prime energy, alani nu, c4 energy | can=473 small=250 | kcal=210 carbs=54 sugar=54 added=54 sucrose=27 sodium=370 gi=70 caffeine=160 stimulant=1 carbonation=1 dao=0.5 acidic=0.7 fluid=450 | note: Energy drinks combine high caffeine with taurine, guarana and other stimulants; they're tied to arrhythmias in case reports and are best avoided with any heart-rhythm problem.
+sugar free energy drink | sugar-free red bull, monster zero, zero ultra, red bull sugarfree, sugar free monster | can=473 | kcal=10 caffeine=160 stimulant=1 carbonation=1 dao=0.5 acidic=0.7 fluid=450 sulfur=0.3
+pre workout | preworkout, pre-workout, fat burner, thermogenic, energy shot, 5 hour energy, 5-hour energy | scoop=10 | kcal=5 caffeine=250 stimulant=1.5 | note: Pre-workouts and "fat burners" often add synephrine, yohimbine or DMHA on top of large caffeine doses.
+caffeine | caffeine anhydrous, caffeine tablet, caffeine pill, no doz, nodoz, vivarin, kola nut, green coffee extract, green coffee bean extract, coffee extract, tea extract, guarana, guarana extract, guarana seed, paullinia cupana | serving=0.1 cap=0.05 | caffeine=100 | hidden: Concentrated caffeine (guarana is 2–4× richer than coffee beans) — amounts are often not on the label.
+stimulants | synephrine, bitter orange, citrus aurantium, yohimbe, yohimbine, ephedra, ma huang, dmaa, dmha, higenamine, hordenine, octopamine, theacrine, n-methyltyramine, rauwolscine, phenylethylamine, 1,3-dimethylamylamine | serving=0.05 cap=0.05 | stimulant=2 | hidden: Stimulants used in pre-workouts and "fat burners": they raise heart rate and blood pressure and can provoke arrhythmias.
+taurine | l-taurine | serving=1 cap=0.5 | sulfur=0.5 | note: Taurine is a sulfur amino acid, one to skip with hydrogen sulfide SIBO.
+hot chocolate | hot cocoa, chocolate milk, drinking chocolate, cocoa drink, chocolate milkshake | cup=250 | kcal=190 carbs=27 sugar=24 added=12 sucrose=12 fat=6 protein=8 sodium=150 potassium=400 gi=40 lactose=11 dairy=1 cocoa=1 caffeine=5 oxalate=65 liberator=0.4 fluid=200
+kombucha | booch | cup=240 bottle=473 | kcal=30 carbs=7 sugar=6 added=6 sucrose=2 gi=40 caffeine=15 histamine=2 tyramine=1 alcohol=1 acidic=1 dao=0.5 fructose=0.3 carbonation=0.7 fluid=230
+vegetable juice | green juice, celery juice, v8, tomato juice, carrot juice, cold pressed juice | cup=240 | kcal=50 carbs=11 sugar=8 sucrose=2 sodium=400 potassium=500 gi=43 fructose=0.5 mannitol=0.4 nightshade=0.4 goitrogen=0.3 oxalate=30 fluid=230
+protein water | | bottle=500 | protein=15 fluid=480
+
+# ---------------------------------------------------------------- alcohol
+beer | lager, ale, pilsner, ipa, stout, pint of beer, draft beer, craft beer, pale ale, porter, wheat beer, hefeweizen, bitter, beers, can of beer, bottle of beer, light beer, guinness, budweiser, coors, heineken, corona | can=355 pint=473 bottle=355 | kcal=150 carbs=13 alcohol=14 gi=66 gluten=70 histamine=1 tyramine=1 purine=30 sulfite=0.3 carbonation=1 dao=1 sulfur=0.3 | note: Beer is brewed from barley (gluten), and its yeast purines make it the worst drink for gout. Tap beer can be high in tyramine.
+gluten free beer | gf beer, gluten-free beer, sorghum beer | can=355 | kcal=160 carbs=15 alcohol=14 gi=66 gluten=1 histamine=1 tyramine=0.5 purine=20 carbonation=1 dao=1
+red wine | wine, merlot, cabernet, cabernet sauvignon, pinot noir, chianti, malbec, shiraz, syrah, zinfandel, sangria, rioja, glass of wine, mulled wine, tempranillo | glass=150 bottle=750 | kcal=125 carbs=4 alcohol=15 histamine=2 tyramine=1 sulfite=1 dao=1 | note: Red wine combines alcohol, histamine, tyramine and sulfites: one of the best-known headache triggers.
+white wine | chardonnay, sauvignon blanc, pinot grigio, pinot gris, riesling, rose, rosé, prosecco, champagne, sparkling wine, cava, moscato d'asti, white zinfandel, mimosa | glass=150 bottle=750 | kcal=120 carbs=4 alcohol=14 histamine=0.8 sulfite=1.2 dao=1 tyramine=0.2 carbonation=0.3 | note: White and sparkling wines usually contain more sulfites than red.
+dessert wine | port, sherry, sweet wine, moscato, marsala, madeira, vermouth, ice wine | glass=90 | kcal=140 carbs=12 sugar=10 fructose=1 alcohol=14 sulfite=1 histamine=1 tyramine=0.5 dao=1
+spirits | vodka, gin, whiskey, whisky, bourbon, rum, tequila, scotch, brandy, liquor, cognac, mezcal, soju, shot of vodka, shot of tequila, shots, schnapps, sake | shot=44 | kcal=97 alcohol=14 dao=1 histamine=0.2 | note: Distilled spirits are gluten-free even when made from wheat or barley; clear spirits carry the least histamine.
+cocktail | margarita, mojito, cosmopolitan, pina colada, piña colada, daiquiri, mixed drink, long island iced tea, old fashioned, manhattan, martini, negroni, aperol spritz, moscow mule, whiskey sour, mai tai, bloody mary, rum and coke, gin and tonic, vodka soda, spritz | drink=200 | kcal=250 carbs=22 sugar=20 added=18 sucrose=12 gi=60 alcohol=20 acidic=0.6 liberator=0.5 dao=1 histamine=0.3 sulfite=0.3
+hard seltzer | white claw, truly, spiked seltzer, high noon, vizzy | can=355 | kcal=100 carbs=2 sugar=2 added=2 alcohol=14 carbonation=1 dao=1
+cider | hard cider, alcoholic cider, perry, angry orchard, strongbow | can=355 pint=473 | kcal=170 carbs=21 sugar=20 alcohol=14 gi=40 fructose=3 sorbitol=0.5 sulfite=1 histamine=1 carbonation=1 dao=1
+non alcoholic beer | na beer, alcohol free beer, alcohol-free beer, athletic brewing, heineken 0.0 | can=355 | kcal=60 carbs=13 gi=66 alcohol=0.5 gluten=60 histamine=0.6 tyramine=0.5 purine=25 carbonation=1
+
+# ---------------------------------------------------------------- sauces & condiments
+soy sauce | shoyu, soya sauce, light soy sauce, dark soy sauce, kikkoman | tbsp=16 tsp=5 side=10 | kcal=9 carbs=1 sodium=900 gluten=100 glutamate=200 histamine=2 tyramine=1.5 soy=1 fructan=0.05 | hidden: Soy sauce is brewed with wheat, and fermentation makes it rich in free glutamate and histamine. | swap: Tamari (wheat-free) or coconut aminos
+tamari | gluten free soy sauce, gluten-free soy sauce, wheat free soy sauce | tbsp=16 side=10 | kcal=10 sodium=1000 glutamate=250 histamine=2 tyramine=1.5 soy=1
+coconut aminos | liquid aminos, bragg aminos | tbsp=15 side=10 | kcal=15 sugar=1 sodium=270 glutamate=50 | note: Bragg liquid aminos are soy-based; coconut aminos are soy-free.
+fish sauce | nam pla, nuoc mam, nước mắm, patis, colatura | tbsp=18 tsp=6 | kcal=6 sodium=1400 glutamate=300 histamine=3 fish=1 purine=30 | hidden: Fish sauce is packed with free glutamate and histamine — and makes vegetarian-looking dishes non-vegetarian.
+oyster sauce | oyster flavored sauce | tbsp=18 | kcal=9 carbs=2 sugar=2 added=2 sodium=490 glutamate=200 glu_added=0.7 shellfish=1 gluten=50 histamine=1 | note: Oyster sauce usually contains added MSG and wheat flour.
+hoisin | hoisin sauce, plum sauce, duck sauce | tbsp=16 | kcal=35 carbs=7 sugar=7 added=6 sucrose=5 sodium=260 soy=0.7 gluten=50 allium=0.5 fructan=0.2 glutamate=100 histamine=0.5 nightshade=0.3
+teriyaki sauce | teriyaki, teriyaki glaze, stir fry sauce, sweet chili sauce, sweet and sour sauce, orange sauce, general tso sauce | tbsp=18 | kcal=16 carbs=3 sugar=3 added=3 sucrose=2 sodium=610 gluten=80 soy=1 glutamate=150 histamine=1 allium=0.3 fructan=0.1
+worcestershire | worcestershire sauce, lea and perrins, lea & perrins | tsp=5 | kcal=4 sugar=0.5 added=0.5 sodium=65 fish=1 glutamate=30 histamine=0.5 tyramine=0.3 acidic=0.3 allium=0.3 fructan=0.05 | hidden: Worcestershire sauce is made with anchovies (not vegetarian or fish-free), garlic and onion; the UK recipe uses malt vinegar (gluten).
+bbq sauce | barbecue sauce, barbeque sauce, bbq | serving=36 tbsp=18 side=18 | kcal=60 carbs=14 sugar=12 added=11 sucrose=6 fructose=1 sodium=350 gi=50 nightshade=0.8 acidic=0.6 allium=0.4 fructan=0.15 histamine=0.4 liberator=0.3 capsaicin=0.2
+mustard | yellow mustard, dijon, dijon mustard, wholegrain mustard, honey mustard, spicy brown mustard | tsp=5 side=5 | kcal=3 sodium=55 acidic=0.3 histamine=0.3 sulfite=0.2
+mayonnaise | mayo, hellmann's, miracle whip, tartar sauce, tartare sauce, remoulade, sriracha mayo, spicy mayo | tbsp=14 side=14 | kcal=94 fat=10 sodium=90 egg=1 acidic=0.1
+aioli | garlic mayo, garlic aioli, toum, garlic sauce | tbsp=14 side=14 | kcal=95 fat=10 sodium=90 egg=1 fructan=0.2 allium=0.5 sulfur=0.3
+vegan mayo | eggless mayo, vegenaise, just mayo | tbsp=14 side=14 | kcal=90 fat=10 sodium=90
+ranch | ranch dressing, hidden valley ranch, ranch dip | serving=30 tbsp=15 side=30 | kcal=130 carbs=2 fat=13 sodium=260 dairy=1 lactose=0.5 egg=0.5 allium=0.6 fructan=0.2 glutamate=150 glu_added=0.7 | note: Many ranch dressings contain MSG, buttermilk, and onion and garlic.
+caesar dressing | caesar | serving=30 side=30 | kcal=160 carbs=1 fat=17 sodium=300 fish=1 egg=0.5 dairy=0.6 slaughter=0.2 allium=0.5 fructan=0.15 glutamate=80 histamine=0.6 | hidden: Caesar dressing is made with anchovies (not vegetarian), egg, parmesan and garlic.
+italian dressing | vinaigrette, balsamic vinaigrette, salad dressing, french dressing, thousand island, greek dressing, honey mustard dressing, raspberry vinaigrette, dressing | serving=30 side=30 | kcal=70 carbs=3 sugar=2 added=2 sucrose=1 fat=7 sodium=300 acidic=0.8 histamine=0.5 allium=0.5 fructan=0.15 sulfite=0.3
+vinegar | white vinegar, distilled vinegar, apple cider vinegar, red wine vinegar, white wine vinegar, rice vinegar, sherry vinegar, cider vinegar, acv | tbsp=15 side=7 | kcal=3 acidic=0.7 histamine=0.6 sulfite=0.2
+balsamic vinegar | balsamic, balsamic glaze, balsamic reduction | tbsp=16 side=10 | kcal=14 carbs=2.7 sugar=2.4 gi=40 fructose=0.3 histamine=1 sulfite=0.5 acidic=0.6 tyramine=0.5
+malt vinegar | brown vinegar, malt vinegar crisps | tbsp=15 side=10 | kcal=1 gluten=30 histamine=0.7 acidic=0.7 | hidden: Malt vinegar is brewed from barley and isn't distilled: it contains gluten.
+salsa | pico de gallo, salsa verde, salsa roja, pico, tomato salsa, enchilada sauce | serving=32 side=32 | kcal=10 carbs=2 sugar=1 sodium=200 potassium=90 nightshade=1 capsaicin=0.4 acidic=0.6 allium=0.4 fructan=0.2 histamine=0.4 glutamate=50
+pesto | basil pesto, pesto sauce, pesto genovese | serving=30 tbsp=15 side=15 | kcal=160 carbs=2 fat=16 protein=2 sodium=220 treenut=0.8 dairy=0.8 slaughter=0.3 allium=0.8 fructan=0.3 sulfur=0.3 glutamate=60 histamine=0.4
+gravy | brown gravy, turkey gravy, beef gravy, chicken gravy, sausage gravy, onion gravy, gravy mix | serving=60 | kcal=30 carbs=3 fat=1.5 sodium=330 gluten=600 slaughter=0.5 meat=0.3 glutamate=150 glu_added=0.5 allium=0.3 fructan=0.2 dairy=0.2 | note: Gravy is usually thickened with wheat flour and seasoned with stock cubes (MSG, onion).
+alfredo sauce | cream sauce, alfredo, white sauce, bechamel, béchamel, carbonara sauce, vodka sauce | cup=125 | kcal=400 carbs=6 fat=38 protein=8 sodium=800 dairy=1 lactose=2 allium=0.6 fructan=0.2 slaughter=0.3 gluten=300 egg=0.2
+curry paste | indian curry paste, tikka masala sauce, korma sauce, curry sauce, butter chicken sauce, simmer sauce | serving=30 | kcal=60 carbs=6 sugar=3 added=2 fat=4 sodium=500 allium=0.8 fructan=0.4 nightshade=0.8 capsaicin=0.8 dairy=0.3 oxalate=15 glutamate=50
+thai curry paste | red curry paste, green curry paste, panang curry paste, massaman curry paste, yellow curry paste, tom yum paste | tbsp=15 | kcal=15 carbs=2 sodium=600 allium=0.8 fructan=0.3 nightshade=0.7 capsaicin=1.2 shellfish=0.6 histamine=1 glutamate=80 | hidden: Thai red and green curry pastes are usually made with shrimp paste: not vegetarian or shellfish-free.
+shrimp paste | belacan, kapi, terasi, bagoong, dried shrimp, xo sauce | tsp=5 | kcal=5 sodium=500 shellfish=1 histamine=3 glutamate=200 purine=30
+miso | miso paste, white miso, red miso, shiro miso, barley miso | tbsp=17 | kcal=34 carbs=4 sodium=630 soy=1 histamine=1.5 tyramine=1 glutamate=200 gluten=30 | note: Barley miso contains gluten; rice miso usually doesn't.
+gochujang | korean chili paste, doenjang, ssamjang | tbsp=20 | kcal=40 carbs=8 sugar=4 added=4 sucrose=3 sodium=500 nightshade=1 capsaicin=1 soy=0.5 gluten=300 histamine=1 tyramine=0.5 glutamate=100
+tzatziki | raita, yogurt sauce, cucumber yogurt sauce | serving=30 side=30 | kcal=30 carbs=1.5 fat=2 protein=1.5 lactose=1 dairy=1 allium=0.4 fructan=0.1 histamine=0.2
+cranberry sauce | | serving=70 | kcal=110 carbs=28 sugar=22 added=20 sucrose=10 fructose=1.5 gi=55
+
+# ---------------------------------------------------------------- sweets & snacks
+chocolate | milk chocolate, chocolate bar, candy bar, hershey, hershey's, chocolate chips, m&ms, snickers, kit kat, twix, reese's, cadbury, chocolates, white chocolate | bar=43 square=10 | kcal=230 carbs=25 sugar=22 added=21 sucrose=20 fat=13 protein=3 sodium=35 potassium=160 gi=43 dairy=1 lactose=3 cocoa=1 caffeine=9 oxalate=25 tyramine=0.2 liberator=0.5 soy=0.15 | note: Chocolate is a commonly reported migraine trigger (though craving it can be an early sign of a migraine) and a histamine liberator.
+dark chocolate | 70% chocolate, 85% chocolate, bittersweet chocolate, semisweet chocolate, cacao bar, dark choc | oz=28 square=10 | kcal=170 carbs=13 fiber=3 sugar=7 added=7 sucrose=7 fat=12 protein=2.2 potassium=200 gi=23 cocoa=1.5 caffeine=23 oxalate=120 liberator=0.7 tyramine=0.3 | note: Dark chocolate is very high in oxalate and has a little caffeine.
+gummy bears | gummies, gummy candy, gummy worms, haribo, sour gummies, fruit snacks, jelly sweets, wine gums, sour patch kids, swedish fish | serving=40 | kcal=140 carbs=33 sugar=22 added=22 sucrose=10 gi=78 slaughter=1 liberator=0.3 | note: Most gummies are set with gelatin (from pigs or cattle).
+hard candy | jelly beans, skittles, lollipop, lollipops, candy, sweets, starburst, jolly rancher, candy corn, breath mints, cotton candy | serving=40 | kcal=150 carbs=37 sugar=30 added=30 sucrose=18 gi=70 animal=0.3 liberator=0.4
+sugar free candy | sugar-free gum, sugar free gum, chewing gum, gum, sugar free mints, sugar-free candy, diabetic chocolate, keto candy | serving=10 piece=2 | kcal=20 carbs=8 polyol=5 sorbitol=2 gi=20 | note: Sugar-free sweets and gum run on sorbitol, xylitol, maltitol or erythritol: a frequent cause of bloating and diarrhoea.
+marshmallows | marshmallow, s'mores, smores | serving=28 marshmallow=7 | kcal=90 carbs=23 sugar=16 added=16 sucrose=10 gi=62 slaughter=1
+licorice | liquorice, black licorice, licorice root, glycyrrhiza, glycyrrhizin, licorice extract, glycyrrhizic acid, ammonium glycyrrhizinate, liquorice root, salty licorice, salmiak | serving=40 | kcal=140 carbs=33 sugar=25 added=24 sucrose=10 gi=78 licorice=1 gluten=2000 fructan=0.3 | hidden: Real licorice (glycyrrhizin) raises blood pressure and lowers potassium, which can provoke arrhythmias. Licorice candy also usually contains wheat flour.
+red licorice | twizzlers, red vines, licorice twists | serving=40 | kcal=140 carbs=34 sugar=18 added=18 sucrose=10 gi=78 gluten=2000 fructan=0.3 liberator=0.3
+sorbet | sorbetto, italian ice, water ice, popsicle, ice pop, ice lolly, slushie, slurpee | cup=100 | kcal=130 carbs=33 sugar=28 added=25 sucrose=18 gi=65 fructose=1
+protein bar | granola bar, energy bar, clif bar, kind bar, quest bar, rxbar, nature valley, larabar, cereal bar, fiber one bar, nut bar, snack bar, breakfast bar, protein bars | bar=50 | kcal=200 carbs=22 fiber=5 sugar=8 added=7 sucrose=4 fat=7 protein=15 sodium=150 gi=45 dairy=0.6 soy=0.5 prebiotic=1 fructan=1 polyol=2 treenut=0.3 peanut=0.3 | note: Many bars hide chicory root fibre (inulin) and sugar alcohols — two of the commonest hidden FODMAPs.
+trail mix | gorp, student mix, nut and fruit mix | serving=38 | kcal=175 carbs=17 fiber=2 sugar=10 fat=11 protein=5 treenut=1 peanut=1 fructose=0.6 gos=0.3 fructan=0.2 cocoa=0.3 sulfite=0.3 oxalate=40 liberator=0.5
+
+# ---------------------------------------------------------------- dishes (recipes)
+pho | pho bo, pho ga, beef pho, chicken pho, pho soup, vietnamese noodle soup, bun bo hue | bowl=700 | = bone broth 450, rice noodles 150, beef 60, onion 15, scallions 10, fish sauce 10, msg 1, hoisin 10, sriracha 5, bean sprouts 30, fresh herbs 5, lemon 7 | note: Pho is a common headache trigger: long-simmered broth (histamine, glutamate), fish sauce and often added MSG.
+ramen | tonkotsu ramen, shoyu ramen, miso ramen, ramen soup, ramen bowl, tonkotsu | bowl=650 | = bone broth 350, udon 180, soy sauce 15, pork 50, egg 50, scallions 10, msg 1, garlic 3, seaweed 2.5, bean sprouts 20
+miso soup | miso broth | bowl=240 | = dashi 220, miso 17, tofu 20, seaweed 2.5, scallions 3
+dashi | dashi broth, dashi stock, bonito broth, katsuobushi, bonito flakes | cup=240 | kcal=10 sodium=300 iodine=500 glutamate=250 nucleotide=1 histamine=1 fish=0.5 | note: Dashi is made from kombu (very high iodine, glutamate) and bonito flakes (histamine, nucleotides).
+chicken noodle soup | chicken soup, canned soup, can of soup, chicken and rice soup, campbell's soup | cup=245 can=500 | = bone broth 200, egg noodles 30, chicken 25, carrot 10, celery 10, onion 8, yeast extract 1 | note: Canned soups often add yeast extract or MSG, onion and garlic.
+tomato soup | cream of tomato soup, tomato bisque | cup=250 | = canned tomatoes 180, cream 15, sugar 8, onion 10, garlic 2, butter 5, vegetable broth 30
+lentil soup | dal, dahl, daal, dal tadka, lentil curry, split pea soup | bowl=250 | = lentils 120, onion 20, garlic 4, carrot 20, celery 15, canned tomatoes 40, vegetable broth 100, curry spices 2
+clam chowder | chowder, new england clam chowder, seafood chowder, corn chowder | cup=250 | = crab 40, potato 60, cream 40, milk 80, bacon 10, onion 15, wheat flour 8, butter 8, celery 10
+minestrone | vegetable soup, veggie soup | cup=250 | = vegetable broth 150, canned tomatoes 40, pasta 20, black beans 30, carrot 10, celery 10, onion 10, zucchini 15, garlic 2, parmesan 3
+french onion soup | onion soup | bowl=300 | = bone broth 220, onion 80, swiss cheese 30, white bread 30, butter 8, white wine 10
+cream soup | cream of mushroom soup, cream of chicken soup, broccoli cheddar soup, potato soup, bisque | cup=250 | = milk 120, cream 30, wheat flour 10, butter 10, mushrooms 40, onion 10, bone broth 40, msg 0.3
+pizza | cheese pizza, slice of pizza, pizza slice, margherita pizza, margherita, pizzas, flatbread pizza | slice=107 pie=860 | = white bread 55, marinara 25, mozzarella 28, oil 3, fresh herbs 1, garlic 0.5
+pepperoni pizza | pepperoni slice, meat lovers pizza, sausage pizza, supreme pizza | slice=110 pie=880 | = white bread 55, marinara 25, mozzarella 28, salami 12
+calzone | stromboli | calzone=300 | = white bread 150, mozzarella 60, ricotta 40, salami 20, marinara 30
+garlic bread | garlic toast, cheesy bread, garlic knots, breadsticks | slice=50 | = white bread 38, butter 10, garlic 3
+hamburger | burger, hamburgers, burgers, smash burger, beef burger, quarter pounder, whopper | burger=230 | = white bread 60, beef 110, ketchup 10, mustard 5, pickles 10, onion 10, lettuce 10, tomato 20
+cheeseburger | cheeseburgers, bacon cheeseburger, double cheeseburger, big mac | burger=250 | = white bread 60, beef 110, american cheese 21, ketchup 10, mustard 5, pickles 10, onion 10, lettuce 10, tomato 20
+turkey burger | chicken burger | burger=230 | = white bread 60, turkey 110, ketchup 10, mustard 5, lettuce 10, tomato 20, onion 10
+hot dog | hotdog, hot dogs, corn dog, chili dog | hotdog=110 | = white bread 45, frankfurter 50, ketchup 10, mustard 5
+sandwich | sub sandwich, hoagie, grinder, panini, sandwiches | sandwich=110 | = white bread 60, mayonnaise 14, lettuce 15, tomato 20 | note: Tell DietRx what's in it too: "turkey and swiss sandwich".
+grilled cheese | grilled cheese sandwich, cheese toastie, toastie, cheese sandwich | sandwich=140 | = white bread 60, american cheese 42, butter 14
+blt | blt sandwich, bacon lettuce and tomato | sandwich=150 | = white bread 60, bacon 24, lettuce 15, tomato 40, mayonnaise 14
+pb&j | peanut butter and jelly, peanut butter and jam, pbj, peanut butter and jelly sandwich, pb and j | sandwich=110 | = white bread 60, peanut butter 32, jam 20
+breakfast sandwich | egg mcmuffin, bacon egg and cheese, sausage egg and cheese, egg sandwich, breakfast muffin, bacon egg & cheese | sandwich=160 | = english muffin 57, egg 50, american cheese 21, bacon 12, butter 5
+mac and cheese | macaroni and cheese, mac n cheese, mac & cheese, kraft dinner, macaroni cheese, mac'n'cheese | cup=200 | = pasta 120, cheddar 30, milk 40, butter 10
+spaghetti bolognese | spaghetti with meat sauce, bolognese, pasta bolognese, meat sauce, spag bol, spaghetti and meatballs, ragu, ragù | plate=400 | = pasta 220, marinara 125, beef 60, onion 15, garlic 3, parmesan 5
+lasagna | lasagne, meat lasagna | piece=250 | = pasta 70, marinara 80, beef 50, ricotta 40, mozzarella 30, parmesan 5, egg 5
+pasta alfredo | fettuccine alfredo, carbonara, spaghetti carbonara, chicken alfredo | plate=350 | = pasta 220, alfredo sauce 120, parmesan 10
+ravioli | tortellini, stuffed pasta | cup=200 | = pasta 120, ricotta 50, parmesan 5, egg 10
+gnocchi | potato gnocchi | cup=180 | = potato 120, wheat flour 40, egg 10, salt 1
+risotto | mushroom risotto | cup=250 | = white rice 150, bone broth 80, parmesan 15, butter 10, onion 10, white wine 15, garlic 2
+pasta salad | macaroni salad | cup=150 | = pasta 100, italian dressing 25, bell pepper 10, olives 10, mozzarella 10
+caesar salad | caesar salad wrap | bowl=200 | = lettuce 120, caesar dressing 30, parmesan 10, white bread 20
+salad | garden salad, side salad, green salad, house salad, mixed salad, tossed salad, salads | bowl=150 | = lettuce 100, tomato 30, cucumber 30, carrot 15 | note: Add the dressing too ("salad with ranch").
+greek salad | horiatiki | bowl=220 | = lettuce 50, cucumber 50, tomato 60, feta 30, olives 15, onion 10, oil 14, vinegar 5
+cobb salad | chef salad | bowl=350 | = lettuce 100, chicken 80, bacon 15, egg 50, avocado 50, blue cheese 20, tomato 30
+coleslaw | slaw, cole slaw | cup=100 | = cabbage 70, mayonnaise 15, sugar 4, vinegar 5, carrot 10
+potato salad | | cup=125 | = potato 80, mayonnaise 20, egg 15, onion 5, celery 5, mustard 3
+tuna salad | tuna mayo, tuna salad sandwich filling | cup=100 | = canned tuna 70, mayonnaise 20, celery 8, onion 4
+egg salad | egg mayo | cup=100 | = egg 75, mayonnaise 20, mustard 3
+chicken salad | coronation chicken | cup=100 | = chicken 75, mayonnaise 20, celery 10
+mashed potatoes | mashed potato, mash, potato mash, smashed potatoes | cup=210 | = potato 170, milk 30, butter 14
+burrito | chicken burrito, beef burrito, carne asada burrito, steak burrito, burritos, chimichanga | burrito=380 | = flour tortilla 100, white rice 80, black beans 60, chicken 70, cheddar 28, salsa 32, sour cream 24
+bean burrito | veggie burrito, vegetarian burrito, bean and cheese burrito | burrito=350 | = flour tortilla 100, white rice 80, black beans 100, cheddar 28, salsa 32, sour cream 24
+breakfast burrito | | burrito=250 | = flour tortilla 70, egg 100, sausage 40, cheddar 20, potato 40, salsa 15
+burrito bowl | chipotle bowl, rice bowl, taco bowl | bowl=500 | = white rice 150, black beans 120, chicken 110, salsa 60, cheddar 28, sour cream 30, lettuce 30
+taco | tacos, beef taco, beef tacos, ground beef taco, hard shell taco | taco=100 | = corn tortilla 26, beef 40, taco seasoning 1.5, cheddar 10, lettuce 10, salsa 15
+chicken taco | chicken tacos, al pastor, carnitas taco, carnitas, al pastor taco, birria tacos, birria | taco=100 | = corn tortilla 26, chicken 45, taco seasoning 1.5, onion 8, fresh herbs 2, salsa 15, lemon 3
+fish taco | fish tacos, shrimp taco, shrimp tacos | taco=110 | = corn tortilla 26, white fish 45, cabbage 15, mayonnaise 8, lemon 3, salsa 10
+veggie taco | bean taco, vegetarian taco, vegan taco | taco=100 | = corn tortilla 26, black beans 40, cheddar 10, lettuce 10, salsa 15
+quesadilla | quesadillas, cheese quesadilla | quesadilla=180 | = flour tortilla 90, cheddar 60, sour cream 12, salsa 15
+nachos | loaded nachos, nachos supreme | plate=250 | = tortilla chips 100, american cheese 50, beef 40, black beans 40, salsa 32, sour cream 24, chili pepper 14
+enchiladas | enchilada | serving=300 | = corn tortilla 52, chicken 80, cheddar 50, canned tomatoes 60, chili powder 3, onion powder 1, garlic powder 1, sour cream 24, onion 10
+fajitas | fajita, chicken fajitas, steak fajitas | plate=350 | = chicken 150, bell pepper 80, onion 60, flour tortilla 90, taco seasoning 5, oil 10, sour cream 24, salsa 32
+tamales | tamale | serving=200 | = corn starch 100, pork 50, lard 15, salsa 20, chili powder 2
+chili | chili con carne, beef chili, bowl of chili, turkey chili | cup=250 | = beef 80, black beans 80, canned tomatoes 80, onion 20, chili powder 4, garlic 3
+fried rice | egg fried rice, chicken fried rice, pork fried rice, shrimp fried rice, nasi goreng | cup=200 | = white rice 150, egg 25, soy sauce 10, onion 10, peas 15, carrot 10, oil 7, garlic 2, msg 0.3
+stir fry | vegetable stir fry, veggie stir fry, stir fried vegetables, chicken stir fry | plate=300 | = broccoli 60, bell pepper 50, carrot 30, onion 20, garlic 3, ginger 2, soy sauce 15, oil 10, bean sprouts 30 | note: Add the rice or noodles too.
+lo mein | chow mein, yakisoba, noodle stir fry, chicken lo mein | plate=300 | = egg noodles 180, soy sauce 15, oyster sauce 10, cabbage 30, carrot 20, onion 15, scallions 5, garlic 3, msg 0.3, oil 10
+general tso's chicken | general tso, general tso's, orange chicken, sesame chicken, sweet and sour chicken, kung pao chicken, chinese takeout, chinese food, lemon chicken, honey chicken, sweet and sour pork | plate=350 | = chicken 120, wheat flour 25, sugar 15, soy sauce 15, hoisin 10, teriyaki sauce 15, garlic 3, ginger 2, msg 0.5, chili powder 1, scallions 5, oil 20
+beef and broccoli | beef with broccoli, mongolian beef, pepper steak | plate=300 | = beef 120, broccoli 100, oyster sauce 15, soy sauce 15, garlic 3, ginger 2, sugar 4, msg 0.3, oil 10
+pad thai | phad thai, pad see ew, drunken noodles | plate=350 | = rice noodles 175, egg 50, tofu 40, peanuts 15, fish sauce 15, sugar 12, lemon 10, bean sprouts 30, scallions 10, garlic 3, shallots 10, chili powder 1
+dumplings | potstickers, gyoza, dim sum, wontons, wonton, dumpling, pierogi, momos, bao, bao buns, steamed buns, xiao long bao, soup dumplings | serving=150 piece=25 | = wheat flour 50, pork 50, cabbage 20, scallions 5, garlic 2, ginger 2, soy sauce 10, msg 0.3, oil 5
+spring rolls | egg rolls, egg roll, spring roll, summer rolls, lumpia | serving=130 roll=65 | = wheat flour 35, cabbage 40, carrot 15, pork 20, oil 15, soy sauce 5, garlic 1, msg 0.2
+indian curry | curry, chicken curry, tikka masala, chicken tikka masala, butter chicken, korma, chicken korma, chicken tikka, vindaloo, rogan josh, chana masala, saag paneer, palak paneer, curries | bowl=300 | = chicken 120, canned tomatoes 60, cream 30, onion 40, garlic 6, ginger 3, butter 10, curry spices 6, chili powder 1
+thai curry | red curry, green curry, panang, panang curry, massaman, massaman curry, thai red curry, thai green curry, yellow curry, khao soi, tom yum, tom kha | bowl=350 | = coconut milk 120, chicken 100, thai curry paste 25, fish sauce 10, sugar 4, bell pepper 30, bamboo shoots 30, fresh herbs 2
+biryani | chicken biryani, pilau, pilaf | plate=350 | = basmati rice 200, chicken 100, onion 30, yogurt 20, curry spices 5, ghee 10, garlic 3, ginger 2
+samosa | samosas, pakora, pakoras, onion bhaji, bhaji | serving=100 | = wheat flour 40, potato 40, peas 10, onion 5, curry spices 2, oil 10
+sushi | sushi roll, california roll, maki, maki roll, nigiri, sushi rolls, futomaki, uramaki, cucumber roll, avocado roll | serving=170 piece=28 | = white rice 110, seaweed 3, imitation crab 30, avocado 20, cucumber 10, soy sauce 10, sugar 4, vinegar 8
+salmon roll | salmon sushi, salmon nigiri, salmon avocado roll, philadelphia roll | serving=170 piece=28 | = white rice 110, salmon 45, seaweed 3, avocado 10, soy sauce 10, sugar 4, vinegar 8
+tuna roll | spicy tuna roll, tuna sushi, tuna nigiri, spicy tuna, tekka maki | serving=170 piece=28 | = white rice 110, tuna steak 45, sriracha 3, mayonnaise 5, seaweed 3, soy sauce 10, sugar 4, vinegar 8
+poke bowl | poke, ahi poke, salmon poke | bowl=400 | = white rice 200, tuna steak 100, soy sauce 15, avocado 40, cucumber 30, edamame 30, seaweed 2.5, sriracha 5, mayonnaise 10, scallions 5
+bibimbap | | bowl=450 | = white rice 200, beef 60, egg 50, spinach 30, carrot 20, bean sprouts 30, gochujang 20, oil 5, mushrooms 20, garlic 2
+paella | | plate=350 | = white rice 180, chicken 50, shrimp 50, salami 20, bell pepper 20, onion 15, garlic 3, canned tomatoes 30, paprika 1
+jambalaya | gumbo, etouffee | bowl=350 | = white rice 150, sausage 50, chicken 50, shrimp 40, canned tomatoes 50, onion 20, bell pepper 20, celery 15, garlic 3, chili powder 1
+omelette | omelet, cheese omelette, cheese omelet, frittata, egg scramble | omelette=150 | = egg 100, cheddar 20, butter 7, milk 15
+scrambled eggs | scrambled egg, egg scramble with milk | serving=120 | = egg 100, milk 15, butter 7
+eggs benedict | eggs royale, eggs florentine | serving=250 | = english muffin 57, ham 30, egg 120, butter 28, lemon 5
+french toast | | serving=130 slice=65 | = white bread 60, egg 50, milk 30, butter 7, cinnamon 1
+avocado toast | avo toast | slice=110 | = sourdough bread 50, avocado 50, lemon 5, salt 0.5
+yogurt parfait | parfait, yogurt bowl, acai bowl, açaí bowl, smoothie bowl | serving=250 | = flavored yogurt 150, granola 40, strawberries 50
+smoothie | fruit smoothie, berry smoothie, banana smoothie, strawberry banana smoothie, smoothies | cup=450 | = banana 100, strawberries 100, blueberries 50, yogurt 100, apple juice 100
+green smoothie | green juice smoothie, spinach smoothie, kale smoothie | cup=450 | = spinach 30, kale 20, banana 100, mango 80, almond milk 200, chia seeds 10
+milkshake | shake, milk shake, malt shake, vanilla milkshake | cup=450 | = ice cream 250, milk 200
+fish and chips | fish n chips, fish & chips, battered cod | plate=450 | = white fish 150, wheat flour 40, oil 20, french fries 200, malt vinegar 10, mayonnaise 15, pickles 5
+fried chicken | kfc, fried chicken thigh, fried chicken breast, chicken fried steak, southern fried chicken | piece=160 | = chicken thigh 120, wheat flour 25, oil 15, garlic powder 0.5, onion powder 0.5, paprika 0.5, msg 0.3, salt 1
+chicken wings | wings, buffalo wings, hot wings, bbq wings, chicken wing | serving=200 wing=33 | = chicken thigh 170, hot sauce 20, butter 15
+ribs | bbq ribs, pork ribs, spare ribs, baby back ribs, short ribs | serving=300 | = pork 250, bbq sauce 60
+pulled pork | carnitas plate, pulled pork sandwich filling | serving=150 | = pork 130, bbq sauce 36
+meatloaf | meat loaf | slice=150 | = beef 110, white bread 15, egg 15, ketchup 15, onion 10, garlic 2, worcestershire 3
+meatballs | meatball, swedish meatballs, polpette | serving=90 meatball=30 | = beef 70, white bread 8, egg 8, parmesan 3, garlic 1, onion 4
+shepherd's pie | cottage pie, shepherds pie | serving=300 | = lamb 100, mashed potatoes 120, carrot 20, peas 20, onion 20, bone broth 30, worcestershire 3
+pot pie | chicken pot pie, meat pie, steak pie, pasty | pie=300 | = chicken 80, wheat flour 50, butter 20, milk 50, peas 20, carrot 20, onion 15, celery 10, bone broth 30
+quiche | quiche lorraine | slice=150 | = egg 60, cream 30, cheddar 25, wheat flour 25, butter 15, bacon 10, onion 10
+falafel | falafels | serving=70 piece=17 | = chickpeas 50, onion 8, garlic 2, fresh herbs 5, oil 5
+gyro | doner, doner kebab, shawarma, kebab, chicken shawarma, gyros, souvlaki | gyro=300 | = pita 60, lamb 100, onion 20, tomato 30, tzatziki 50, lettuce 10
+charcuterie | cheese board, charcuterie board, antipasto, cheese plate | plate=150 | = salami 40, brie 30, cheddar 30, crackers 20, grapes 30, olives 10
+tiramisu | | slice=150 | = cream cheese 60, egg 30, espresso 30, sugar 20, cookie 30, cocoa powder 3, dessert wine 10
+onion rings | onion ring | serving=100 | = onion 60, wheat flour 25, oil 15
+mozzarella sticks | cheese sticks, fried mozzarella | serving=110 stick=28 | = mozzarella 60, wheat flour 25, oil 15
+ceviche | | serving=150 | = white fish 100, lemon 30, onion 15, tomato 20, chili pepper 5, fresh herbs 3
+bagel with cream cheese | bagel and cream cheese, bagel w cream cheese | bagel=135 | = bagel 105, cream cheese 30
+cereal with milk | bowl of cereal, cereal and milk, cereal | bowl=150 | = corn flakes 30, milk 120
+peanut butter toast | pb toast | slice=46 | = whole wheat bread 32, peanut butter 16

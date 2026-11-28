@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The themed (monochrome) launcher icon: the carrot in white, as the system tints it. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="100" android:viewportHeight="100">
+    <group android:pivotX="50" android:pivotY="50" android:rotation="35" android:scaleX="0.68" android:scaleY="0.68">
+        <path android:pathData="M41 36H59Q57 62 50 86Q43 62 41 36Z" android:fillColor="#ffffff" android:strokeColor="#ffffff" android:strokeWidth="4" android:strokeLineJoin="round">
+        </path>
+        <path android:pathData="M 45.5,22 a 4.5,13 0 1,0 9.0,0 a 4.5,13 0 1,0 -9.0,0 Z" android:fillColor="#ffffff" />
+        <group android:pivotX="41" android:pivotY="25" android:rotation="-28">
+            <path android:pathData="M 37,25 a 4,11 0 1,0 8,0 a 4,11 0 1,0 -8,0 Z" android:fillColor="#ffffff" />
+        </group>
+        <group android:pivotX="59" android:pivotY="25" android:rotation="28">
+            <path android:pathData="M 55,25 a 4,11 0 1,0 8,0 a 4,11 0 1,0 -8,0 Z" android:fillColor="#ffffff" />
+        </group>
+    </group>
+</vector>

@@ -1,0 +1,34 @@
+# CLAUDE.md
+
+Notes for Claude working on DietRx.
+
+## Git workflow
+
+- **Commit and push directly to `main`.** Don't create feature branches or open pull requests unless the owner asks for one.
+- Claude Code setups (the web version especially) may create their own working branch for the session. Even then, don't use that branch: commit on `main` and push `main`
+  (`git push origin HEAD:main`). Don't push the session branch.
+- This is a solo project: branches and PRs add very little here and create unwanted overhead.
+
+## The project
+
+See `README.md`. A Rust engine (`crates/dietrx`, exposed through UniFFI) under a Jetpack
+Compose app (`android/`), built and styled like Evolve (singularity098/Evolve): its dark looks,
+Jost type, painted highlights, panels and icon style. `cargo test` tests the engine;
+`android/build-apk.sh` builds the APK, named `DietRx-<version>.apk`.
+
+- The food knowledge base is `crates/dietrx/data/foods.txt` (format at its top); the
+  conditions' rules are in `crates/dietrx/src/conditions.rs`; symptoms and their windows in
+  `symptoms.rs`. Every amount there should come from published data (USDA, Monash FODMAP,
+  SIGHI, tyramine/purine/oxalate tables) — say where in a comment when it isn't obvious.
+- After changing foods or rules, run `cargo test` and look at real meals with
+  `cargo run -p dietrx --example explore -- "pho" "2 slices whole wheat toast"`.
+- The database is JSON and doubles as the export format: only ever add fields (with serde
+  defaults), never rename them.
+- The APK is signed with the release key from the repository secrets
+  (`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`,
+  `ANDROID_KEY_PASSWORD`), decoded by the workflow; never commit a keystore.
+
+## Wording
+
+DietRx gives information, not medical advice: keep that clear wherever it makes a claim, and
+don't promise diagnoses. Scores are 1 (no concern) to 10 (very likely to cause trouble).
