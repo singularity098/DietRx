@@ -1,6 +1,7 @@
 package io.github.singularity098.dietrx.ui
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -269,16 +270,33 @@ private fun SmallStep(label: String, enabled: Boolean = true, onClick: () -> Uni
 /** A wide button with an icon in the theme's paint. */
 @Composable
 fun ActionButton(icon: ImageVector, label: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    FilledTonalButton(onClick = onClick, modifier = modifier) {
+    FilledTonalButton(onClick = onClick, modifier = modifier, contentPadding = ActionPadding) {
         PaintedIcon(icon, Modifier.size(18.dp))
         Spacer(Modifier.width(8.dp))
         Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
+/**
+ * A narrow action for a row of three or more: the icon sits above the label, so the
+ * whole width goes to the words instead of cutting them off.
+ */
+@Composable
+fun StackedAction(icon: ImageVector, label: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    FilledTonalButton(onClick = onClick, modifier = modifier, shape = RoundedCornerShape(16.dp), contentPadding = PaddingValues(horizontal = 4.dp, vertical = 10.dp)) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            PaintedIcon(icon, Modifier.size(22.dp))
+            Spacer(Modifier.height(4.dp))
+            Text(label, maxLines = 1, softWrap = false, textAlign = TextAlign.Center)
+        }
+    }
+}
+
+private val ActionPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
+
 @Composable
 fun OutlineAction(icon: ImageVector, label: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    OutlinedButton(onClick = onClick, modifier = modifier) {
+    OutlinedButton(onClick = onClick, modifier = modifier, contentPadding = ActionPadding) {
         Icon(icon, null, Modifier.size(18.dp))
         Spacer(Modifier.width(8.dp))
         Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.Normal)

@@ -104,9 +104,9 @@ fun CheckScreen(store: Store, host: Host) {
                 } else null,
             )
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                ActionButton(AppIcons.Barcode, "Barcode", Modifier.weight(1f)) { store.scanning.value = true }
-                ActionButton(AppIcons.Camera, "Label", Modifier.weight(1f)) { host.takePhoto(PhotoFor.Label) }
-                ActionButton(AppIcons.Menu, "Menu", Modifier.weight(1f)) { store.menuOpen.value = true }
+                StackedAction(AppIcons.Barcode, "Barcode", Modifier.weight(1f)) { store.scanning.value = true }
+                StackedAction(AppIcons.Camera, "Label", Modifier.weight(1f)) { host.takePhoto(PhotoFor.Label) }
+                StackedAction(AppIcons.Menu, "Menu", Modifier.weight(1f)) { store.menuOpen.value = true }
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlineAction(AppIcons.Edit, "Type barcode", Modifier.weight(1f)) { typeBarcode = true }
