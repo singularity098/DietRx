@@ -78,6 +78,9 @@ pub enum T {
     Ginger,
     Fluid,
     Grapefruit,
+    Salicylate,
+    Arginine,
+    Lysine,
     // Worked out from the others for the whole meal (never in foods.txt).
     /// Glycemic load, softened by the meal's protein, fat and fibre.
     Gl,
@@ -85,9 +88,11 @@ pub enum T {
     NetCarbs,
     /// Carbohydrate that isn't sugar or fibre.
     Starch,
+    /// Arginine beyond the lysine that comes with it (for cold sores).
+    ArgExcess,
 }
 
-pub const N: usize = T::Starch as usize + 1;
+pub const N: usize = T::ArgExcess as usize + 1;
 
 /// The triggers foods.txt may set (all but the derived ones).
 pub const STORED: usize = T::Gl as usize;
@@ -172,9 +177,13 @@ info! {
     Ginger "ginger" "" "ginger";
     Fluid "fluid" "ml" "fluid";
     Grapefruit "grapefruit" "" "grapefruit";
+    Salicylate "salicylate" "mg" "salicylates";
+    Arginine "arginine" "mg" "arginine";
+    Lysine "lysine" "mg" "lysine";
     Gl "gl" "" "glycemic load";
     NetCarbs "net_carbs" "g" "net carbs";
     Starch "starch" "g" "starch";
+    ArgExcess "arg_excess" "mg" "arginine beyond lysine";
 }
 
 pub fn by_key(key: &str) -> Option<T> {

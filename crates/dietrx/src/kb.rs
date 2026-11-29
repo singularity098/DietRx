@@ -263,6 +263,9 @@ fn parse_line(line: &str, n: usize) -> Result<(Food, Option<String>), String> {
             }
         }
     }
+    if recipe_text.is_none() {
+        estimate_amino_acids(&mut comp);
+    }
     let mut food = Food {
         name,
         aliases,
@@ -302,6 +305,54 @@ fn parse_line(line: &str, n: usize) -> Result<(Food, Option<String>), String> {
         }
     }
     Ok((food, recipe_text))
+}
+
+/// Arginine and lysine, when a food doesn't give them, from its protein and
+/// where that protein comes from. The shares of protein (arginine %,
+/// lysine %) are typical of each source in USDA FoodData Central's amino
+/// acid profiles: milk and cheese about 3.6/8.2, beef, pork and chicken
+/// 6.3/8.5, fish 6.0/9.2, shrimp and crab 8.0/8.0, egg 6.5/7.3, almonds,
+/// walnuts, cashews and other tree nuts 12.5/3.5, peanuts 12/3.6, tofu and
+/// soybeans 7.3/6.2, wheat 4.3/2.4, beans, lentils and chickpeas 7.5/6.8,
+/// cocoa 5.5/5.0. Other plant foods get a middling 6/4.5. A food made from
+/// several sources gets their average, weighted by how much of each it has.
+fn estimate_amino_acids(c: &mut Comp) {
+    let protein = c.get(T::Protein);
+    if protein <= 0.0 || c.get(T::Arginine) > 0.0 || c.get(T::Lysine) > 0.0 {
+        return;
+    }
+    let level = |t: T| c.get(t).min(1.0);
+    let sources: [(f64, f64, f64); 10] = [
+        (level(T::Dairy), 3.6, 8.2),
+        (level(T::Meat), 6.3, 8.5),
+        (level(T::Fish), 6.0, 9.2),
+        (level(T::Shellfish), 8.0, 8.0),
+        (level(T::Egg), 6.5, 7.3),
+        (level(T::Treenut), 12.5, 3.5),
+        (level(T::Peanut), 12.0, 3.6),
+        (level(T::Soy), 7.3, 6.2),
+        ((c.get(T::Gluten) / 2000.0).min(1.0), 4.3, 2.4),
+        (level(T::Cocoa), 5.5, 5.0),
+    ];
+    let mut w = 0.0;
+    let (mut arg, mut lys) = (0.0, 0.0);
+    for (k, a, l) in sources {
+        if k > 0.05 {
+            w += k;
+            arg += k * a;
+            lys += k * l;
+        }
+    }
+    // Beans and lentils (their GOS gives them away), when nothing else does.
+    if w == 0.0 && c.get(T::Gos) >= 0.2 {
+        (w, arg, lys) = (1.0, 7.5, 6.8);
+    }
+    if w == 0.0 {
+        (w, arg, lys) = (1.0, 6.0, 4.5);
+    }
+    // grams of protein × percent → mg.
+    c.set(T::Arginine, protein * arg / w * 10.0);
+    c.set(T::Lysine, protein * lys / w * 10.0);
 }
 
 impl Kb {

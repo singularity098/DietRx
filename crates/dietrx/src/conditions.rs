@@ -66,12 +66,13 @@ pub struct Condition {
     pub notes: Vec<(T, &'static str)>,
 }
 
-pub const GROUPS: [&str; 6] = [
+pub const GROUPS: [&str; 7] = [
     "Diets",
     "Allergies & intolerances",
     "Gut",
     "Heart & circulation",
     "Headaches & histamine",
+    "Skin & sinuses",
     "Metabolism & hormones",
 ];
 
@@ -332,6 +333,46 @@ fn build() -> Vec<Condition> {
           ],
           vec![(Histamine, "Histamine builds up as food ages: eat food freshly cooked, and freeze leftovers rather than keeping them in the fridge.")]),
 
+        // ------------------------------------------------------ skin & sinuses
+        // Cold sores: herpes simplex needs arginine to replicate and lysine
+        // competes with it (Griffith et al., Dermatologica 1987; Mailoo &
+        // Rampes, Integr Med 2017, a review that finds lysine helps at 3 g+
+        // a day and the diet itself unproven). What counts is arginine
+        // beyond the meal's lysine: a handful of almonds has about 690 mg
+        // arginine to 160 mg lysine, a cup of milk 290 mg to 640 mg.
+        c("cold_sores", "Cold sores (HSV-1)", "Skin & sinuses",
+          "Cold sores come from the herpes simplex virus, which needs the amino acid arginine to multiply; lysine competes with it. Some people find outbreaks follow foods with much more arginine than lysine (nuts, peanuts, seeds, gelatin and collagen, and to a lesser degree oats and wheat) and do better with lysine-rich ones (dairy, fish, meat, eggs, beans). The evidence is modest: lysine supplements helped in some trials, but avoiding arginine hasn't been properly tested. Sun, stress, illness, fatigue and lip injury are better-established triggers. During an outbreak, acidic and spicy foods sting.",
+          vec![
+              harm(ArgExcess, 7.0, 400.0, "arginine (more than the lysine with it)").above(100.0),
+              harm(Acidic, 1.5, 1.0, "acidic foods (sting an open sore)"),
+              harm(Capsaicin, 1.0, 1.0, "chilli heat (stings an open sore)"),
+          ],
+          vec![
+              (ArgExcess, "Having lysine-rich foods in the same meal (cheese, yogurt, milk, fish) balances the arginine in nuts and seeds."),
+              (Cocoa, "Chocolate is on most cold-sore lists, but its protein carries arginine and lysine in similar amounts, and a bar has only a few grams of protein: nuts and seeds carry far more arginine."),
+          ]),
+        // Sinusitis: alcohol congests the nose (nasal reactions in about
+        // three-quarters of people with AERD: Cardet et al., J Allergy Clin
+        // Immunol Pract 2014); a low-salicylate diet improved symptoms in
+        // AERD (Sommer et al., Int Forum Allergy Rhinol 2016); dairy doesn't
+        // increase mucus (Pinnock et al. 1990; Wüthrich et al. 2005).
+        c("sinusitis", "Sinusitis & nasal polyps", "Skin & sinuses",
+          "For chronic sinusitis, nasal polyps and a constantly stuffy nose. Alcohol swells the lining of the nose in many people, and histamine-rich and sulfite-preserved foods (wine, beer, aged and fermented foods) can block it up. With aspirin-exacerbated respiratory disease (AERD or Samter's triad: polyps, asthma and a reaction to aspirin and ibuprofen), most people react to alcohol, and a low-salicylate diet (fewer spices, berries, dried fruit, mint, honey, tea and wine) eased symptoms in a small trial. Fluids keep mucus thin. Despite its reputation, dairy doesn't make more mucus.",
+          vec![
+              harm(Alcohol, 7.0, 14.0, "alcohol (swells the nasal lining)"),
+              harm(Histamine, 3.5, 1.0, "histamine"),
+              harm(Liberator, 1.5, 1.0, "histamine liberators"),
+              harm(Sulfite, 3.0, 1.0, "sulfites"),
+              harm(Salicylate, 4.0, 3.0, "salicylates (for aspirin-sensitive sinus disease, AERD)"),
+              good(Fluid, 1.0, 500.0, "fluids (keep mucus thin)"),
+          ],
+          vec![
+              (Salicylate, "Salicylates matter mainly with AERD (asthma and polyps with a reaction to aspirin or ibuprofen). Without it they aren't a known sinus trigger, so if aspirin and ibuprofen don't bother you, this part of the score matters less."),
+              (Alcohol, "In AERD about three in four people get a stuffy nose or wheeze after alcohol, often after small amounts, and most often with wine and beer."),
+              (Dairy, "Milk can feel as if it coats the throat, but studies find it doesn't increase mucus or congestion."),
+              (Capsaicin, "Chilli makes the nose run for a while, which can feel like it clears the sinuses. It doesn't harm them."),
+          ]),
+
         // ------------------------------------------------ metabolism & hormones
         c("blood_sugar", "Blood sugar (hyper & hypoglycemia)", "Metabolism & hormones",
           "For diabetes, prediabetes and reactive hypoglycemia: fast carbohydrates (sugar, sweet drinks, white bread, rice, potatoes) spike blood sugar, and with reactive hypoglycemia a spike is followed by a crash 2–4 hours later. Protein, fat and fibre in the meal slow it down; alcohol can drop blood sugar for hours.",
@@ -404,7 +445,7 @@ mod tests {
     fn the_requested_conditions_are_all_here() {
         for id in [
             "vegan", "vegetarian", "dairy_free", "gluten_free", "sibo", "h2s_sibo", "low_fodmap", "dysautonomia",
-            "arrhythmia", "headache", "sucrose", "blood_sugar", "thyroid",
+            "arrhythmia", "headache", "sucrose", "blood_sugar", "thyroid", "cold_sores", "sinusitis",
         ] {
             assert!(by_id(id).is_some(), "{id}");
         }

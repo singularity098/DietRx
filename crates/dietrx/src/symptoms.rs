@@ -54,8 +54,12 @@ pub const SYMPTOMS: &[SymptomDef] = &[
         weights: &[(Gl, 0.6), (Gluten, 0.5), (Histamine, 0.6), (Glutamate, 0.4), (Alcohol, 0.6), (Aspartame, 0.3)] },
     SymptomDef { id: "flushing", name: "Flushing / hives / itching", phrase: "flushing or hives", min_h: 0.0, max_h: 4.0, withdrawal: false,
         weights: &[(Histamine, 1.0), (Liberator, 0.8), (Alcohol, 0.8), (Dao, 0.5), (Sulfite, 0.6), (Glutamate, 0.5), (Nitrite, 0.3), (Capsaicin, 0.4)] },
-    SymptomDef { id: "congestion", name: "Congestion / runny nose", phrase: "congestion", min_h: 0.0, max_h: 4.0, withdrawal: false,
-        weights: &[(Histamine, 0.9), (Liberator, 0.6), (Alcohol, 0.7), (Sulfite, 0.7), (Dairy, 0.3), (Capsaicin, 0.4)] },
+    SymptomDef { id: "congestion", name: "Congestion / sinus pressure", phrase: "congestion", min_h: 0.0, max_h: 4.0, withdrawal: false,
+        weights: &[(Histamine, 0.9), (Liberator, 0.6), (Alcohol, 0.8), (Sulfite, 0.7), (Salicylate, 0.4), (Dairy, 0.2), (Capsaicin, 0.4)] },
+    // Outbreaks follow a trigger by a day or more (blisters come after
+    // a tingle); the arginine link is what diet can show.
+    SymptomDef { id: "cold_sore", name: "Cold sore", phrase: "cold sores", min_h: 12.0, max_h: 72.0, withdrawal: false,
+        weights: &[(ArgExcess, 1.0)] },
     SymptomDef { id: "joint_pain", name: "Joint pain / gout flare", phrase: "joint pain", min_h: 6.0, max_h: 48.0, withdrawal: false,
         weights: &[(Purine, 1.0), (Alcohol, 0.8), (Fructose, 0.5), (Added, 0.3), (Nightshade, 0.3), (Gluten, 0.3)] },
     SymptomDef { id: "anxiety", name: "Jittery / anxious", phrase: "jitters", min_h: 0.0, max_h: 6.0, withdrawal: false,
@@ -92,6 +96,8 @@ fn scale(t: T) -> f64 {
         Purine => 250.0,
         Sodium => 1000.0,
         Gluten => 50.0,
+        Salicylate => 3.0,
+        ArgExcess => 400.0,
         _ => 1.0,
     }
 }
@@ -100,6 +106,7 @@ pub fn dose(t: T, load: f64) -> f64 {
     let x = match t {
         Kcal => (load - 500.0).max(0.0),
         Fat => (load - 10.0).max(0.0),
+        ArgExcess => (load - 100.0).max(0.0),
         _ => load,
     };
     1.0 - 0.5f64.powf(x / scale(t))

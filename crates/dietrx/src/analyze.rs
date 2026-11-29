@@ -488,11 +488,15 @@ fn add_up(kb: &Kb, items: &mut Vec<Item>, panel: Option<&NutritionFacts>, leftov
         c.set(T::Starch, (carbs - sugar - fiber).max(0.0));
         let gi = it.food.map(|f| kb.food(f).gi_or_default()).unwrap_or(55.0);
         c.set(T::Gl, (carbs - fiber).max(0.0) * gi / 100.0);
+        c.set(T::ArgExcess, (c.get(T::Arginine) - c.get(T::Lysine)).max(0.0));
     }
     let mut total = Comp::default();
     for c in &comps {
         total.add_scaled(c, 1.0);
     }
+    // Lysine anywhere in the meal offsets arginine anywhere in it (cheese
+    // with the nuts), so the meal's excess is worked out from its totals.
+    total.set(T::ArgExcess, (total.get(T::Arginine) - total.get(T::Lysine)).max(0.0));
     // Protein, fat and fibre slow the sugar down: up to 40% less.
     let slow = (1.0 - 0.006 * (total.get(T::Protein) + total.get(T::Fat)) - 0.015 * total.get(T::Fiber)).clamp(0.6, 1.0);
     for c in comps.iter_mut() {

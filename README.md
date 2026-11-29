@@ -20,7 +20,7 @@ blues). Everything stays on the phone, and can be exported and imported whole.
 
 ## Conditions and diets
 
-27, each scored by its own rules (`crates/dietrx/src/conditions.rs`), with a
+29, each scored by its own rules (`crates/dietrx/src/conditions.rs`), with a
 strictness setting (Relaxed, Standard, Strict) for how little it takes:
 
 * **Diets**: vegan, vegetarian, low carb / keto.
@@ -32,6 +32,8 @@ strictness setting (Relaxed, Standard, Strict) for how little it takes:
   pressure.
 * **Headaches & histamine**: MSG, tyramine & histamine (headache triggers),
   histamine intolerance / MCAS.
+* **Skin & sinuses**: cold sores (HSV-1: arginine beyond lysine),
+  sinusitis & nasal polyps (alcohol, histamine, sulfites, salicylates).
 * **Metabolism & hormones**: blood sugar (hyper and hypoglycemia), thyroid
   (hypothyroid / Hashimoto's), overactive thyroid, gout, low oxalate.
 
