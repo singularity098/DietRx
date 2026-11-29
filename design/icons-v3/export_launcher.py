@@ -26,12 +26,12 @@ def parts(scale):
 def main():
     out = pathlib.Path(sys.argv[1]); out.mkdir(parents=True, exist_ok=True)
     brand = ROOT / "design/brand/icon"
-    # full icon (as concept 01) and the adaptive layers (carrot a bit smaller: safe zone)
+    # full icon (as concept 01) and the adaptive layers (carrot smaller: launchers mask the outer ~third)
     bd, bb, cd, cb = parts(.9)
     full = svg(bd + cd, bb + cb)
     (brand / "dietrx-icon.svg").write_text(full)
     (ROOT / "assets/dietrx-icon.svg").write_text(full)
-    bd, bb, cd, cb = parts(.76)
+    bd, bb, cd, cb = parts(.64)
     (brand / "dietrx-icon-background.svg").write_text(svg(bd, bb))
     fg = svg(cd, cb)
     (brand / "dietrx-icon-foreground.svg").write_text(fg)
