@@ -145,7 +145,13 @@ const STOP: &[&str] = &[
     "quick", "late", "early", "night", "noon", "evening", "afternoon", "meal", "dish", "food", "piece", "thing", "stuff", "sliced",
     "chopped", "diced", "mixed", "topped", "covered", "dipped", "filled", "stuffed", "spread", "sauteed", "lightly", "heavily",
     "only", "both", "not", "no", "without", "less", "more", "added", "low", "fat", "free", "reduced", "light", "lite", "diet",
+    // Joining words in Spanish, French, Italian and German dish names ("huevos con chorizo", "poulet et frites"): names that
+    // need them ("pico de gallo", "tacos al pastor") are matched whole before these are skipped.
+    "de", "del", "la", "el", "los", "las", "en", "al", "et", "und", "le", "les", "du", "des", "au", "aux", "di", "alla", "alle",
 ];
+
+/// "with" in the languages dish names are often written in: "huevos con chorizo", "steak avec frites".
+const WITH: &[&str] = &["with", "w", "con", "avec", "mit"];
 
 fn is_stop(w: &str) -> bool {
     STOP.iter().any(|s| kb::singular(s) == w)
@@ -274,7 +280,7 @@ pub fn parse_meal(text: &str) -> (Vec<Item>, Vec<String>, bool) {
             i += len;
             continue;
         }
-        if w == "with" || w == "w" {
+        if WITH.contains(&w.as_str()) {
             after_with = true;
             flush_unknown(&mut unknown_run, &mut unknown);
             p = Pending::new();
@@ -523,6 +529,13 @@ fn cap_first(s: &str) -> String {
 /// Scores items for the chosen conditions.
 pub fn score(mut items: Vec<Item>, unrecognized: Vec<String>, chosen: &[ChosenCondition], panel: Option<&NutritionFacts>, leftovers: bool) -> MealAnalysis {
     let kb = kb::kb();
+    let coverage = if !items.iter().any(|i| i.food.is_some()) {
+        Coverage::None
+    } else if unrecognized.is_empty() {
+        Coverage::Full
+    } else {
+        Coverage::Partial
+    };
     let s = add_up(kb, &mut items, panel, leftovers);
     let total = &s.total;
 
@@ -770,7 +783,7 @@ pub fn score(mut items: Vec<Item>, unrecognized: Vec<String>, chosen: &[ChosenCo
         .collect();
 
     food_notes.truncate(4);
-    MealAnalysis { title, items: analyzed, unrecognized, scores, overall, totals, dose_notes, tradeoffs, hidden, notes: food_notes }
+    MealAnalysis { title, items: analyzed, unrecognized, coverage, scores, overall, totals, dose_notes, tradeoffs, hidden, notes: food_notes }
 }
 
 /// What stands out in the amounts, whatever the conditions.
@@ -936,6 +949,43 @@ mod tests {
     fn unknown_words_are_reported() {
         let a = analyze_text("zorblax with rice", &cond(&["sibo"]));
         assert_eq!(a.unrecognized, vec!["zorblax"]);
+    }
+
+    #[test]
+    fn coverage_says_how_much_was_recognised() {
+        let c = cond(&["sibo"]);
+        assert_eq!(analyze_text("rice", &c).coverage, Coverage::Full);
+        assert_eq!(analyze_text("zorblax with rice", &c).coverage, Coverage::Partial);
+        assert_eq!(analyze_text("zorblax", &c).coverage, Coverage::None);
+    }
+
+    #[test]
+    fn spanish_joining_words() {
+        let (items, unknown, _) = parse_meal("pollo con arroz y frijoles");
+        assert!(unknown.is_empty(), "{unknown:?}");
+        let names: Vec<&str> = items.iter().map(|i| kb::kb().food(i.food.unwrap()).name.as_str()).collect();
+        assert_eq!(names, vec!["chicken", "white rice", "black beans"]);
+        // "con" works like "with": a side's worth of salsa.
+        let (items, unknown, _) = parse_meal("huevos con salsa");
+        assert!(unknown.is_empty(), "{unknown:?}");
+        assert_eq!(kb::kb().food(items[0].food.unwrap()).name, "egg");
+        assert_eq!(items[1].grams, 32.0);
+        // Names with joining words in them still match whole.
+        let (items, _, _) = parse_meal("cafe con leche, arroz con pollo, pico de gallo");
+        let names: Vec<&str> = items.iter().map(|i| kb::kb().food(i.food.unwrap()).name.as_str()).collect();
+        assert_eq!(names, vec!["latte", "arroz con pollo", "salsa"]);
+    }
+
+    #[test]
+    fn huevos_con_chorizo_is_eggs_and_fresh_chorizo() {
+        let c = cond(&["egg_free", "histamine", "headache"]);
+        let a = analyze_text("huevos con chorizo", &c);
+        assert!(a.unrecognized.is_empty(), "{:?}", a.unrecognized);
+        assert!(score_of(&a, "egg_free") >= 9);
+        // Fresh Mexican chorizo isn't fermented: far less tyramine than the dry-cured Spanish kind.
+        let spanish = analyze_text("60 g spanish chorizo", &c);
+        assert!(score_of(&a, "headache") < score_of(&spanish, "headache"));
+        assert!(score_of(&a, "histamine") < score_of(&spanish, "histamine"));
     }
 
     #[test]

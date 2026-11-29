@@ -37,8 +37,9 @@ strictness setting (Relaxed, Standard, Strict) for how little it takes:
 
 ## How it scores
 
-Every food in the knowledge base (`crates/dietrx/data/foods.txt`: over 500
-foods, dishes and label ingredients, with over 3,000 names and spellings) carries
+Every food in the knowledge base (`crates/dietrx/data/foods.txt`: some 600
+foods, dishes and label ingredients, with over 3,800 names and spellings, Spanish
+ones included) carries
 its amounts of some 60 *triggers* per serving: nutrients in real units
 (sugar, sucrose, sodium, caffeine, alcohol, fat, net carbs…) and the
 compounds the conditions care about (gluten, lactose, milk protein,
@@ -88,7 +89,10 @@ Six tabs, and a swipe sideways moves between them:
   sent, and products are kept on the phone) or **photograph a label** (its
   ingredients and nutrition panel are read on the phone, and can be
   corrected). Packaged foods are estimated from the ingredient order
-  and the nutrition panel, per serving. Then **Log it**.
+  and the nutrition panel, per serving. Dish names can be in Spanish too
+  ("huevos con chorizo", "pollo con arroz y frijoles"). When only part of a
+  meal is recognised, the score says so: it covers just what DietRx found.
+  Then **Log it**.
 * **Menu** (on Check): at a restaurant, **photograph each page of the
   menu** (or choose the photos). DietRx reads them on the phone, finds the
   dishes (name, description, price), and lists every one from least to most

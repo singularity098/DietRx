@@ -4,6 +4,8 @@
 
 use serde::{Deserialize, Serialize};
 
+pub use crate::menu::Coverage;
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize, uniffi::Enum)]
 #[serde(rename_all = "snake_case")]
 pub enum Contrast {
@@ -333,6 +335,9 @@ pub struct MealAnalysis {
     pub items: Vec<AnalyzedItem>,
     /// Words that didn't match any food.
     pub unrecognized: Vec<String>,
+    /// How much of what was typed DietRx recognised: with some of it unknown,
+    /// the scores only cover the part it found.
+    pub coverage: Coverage,
     /// The chosen conditions, worst first.
     pub scores: Vec<ConditionScore>,
     /// The worst score (1 with no conditions chosen or nothing found).

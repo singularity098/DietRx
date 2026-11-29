@@ -122,6 +122,8 @@ pub struct MealSummary {
     /// The conditions scoring 4 or more, worst first.
     pub flagged: Vec<ScoreChip>,
     pub totals: Totals,
+    /// Whether the score covers all of the meal (see `MealAnalysis::coverage`).
+    pub coverage: Coverage,
 }
 
 #[derive(Debug, Clone, PartialEq, uniffi::Record)]
@@ -238,6 +240,7 @@ fn summary_of(meal: &Meal, chosen: &[ChosenCondition]) -> MealSummary {
         overall: a.overall,
         flagged: a.scores.iter().filter(|s| s.score >= 4).map(|s| ScoreChip { id: s.id.clone(), name: s.name.clone(), score: s.score }).collect(),
         totals: a.totals,
+        coverage: a.coverage,
     }
 }
 

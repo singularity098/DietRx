@@ -25,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import io.github.singularity098.dietrx.core.ConditionScore
+import io.github.singularity098.dietrx.core.Coverage
 import io.github.singularity098.dietrx.core.MealAnalysis
 import io.github.singularity098.dietrx.core.Totals
 
@@ -58,6 +59,14 @@ fun AnalysisView(a: MealAnalysis, noConditions: Boolean, onChooseConditions: () 
                         Text(scoreWord(a.overall.toInt()), style = MaterialTheme.typography.bodyLarge, color = scoreColor(a.overall.toInt()))
                         if (worst != null && worst.score.toInt() >= 4) {
                             Text("Worst for ${worst.name}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        if (a.coverage == Coverage.PARTIAL) {
+                            Text(
+                                "Only part of this was recognised: the score leaves out ${a.unrecognized.joinToString(", ")}",
+                                Modifier.padding(top = 4.dp),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = scoreColor(5),
+                            )
                         }
                     }
                 }

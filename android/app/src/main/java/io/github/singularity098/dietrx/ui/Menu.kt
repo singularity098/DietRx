@@ -2,11 +2,8 @@ package io.github.singularity098.dietrx.ui
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.animateContentSize
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -21,7 +18,6 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
@@ -40,9 +36,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -277,23 +270,6 @@ private fun MenuDish(
                 TextButton(onClick = onCheck) { Text("Change it in Check") }
             }
         }
-    }
-}
-
-/** In place of a score: nothing was recognised. */
-@Composable
-private fun UnknownDot() {
-    val color = MaterialTheme.colorScheme.onSurfaceVariant
-    Box(
-        Modifier
-            .size(30.dp)
-            .clip(CircleShape)
-            .background(color.copy(alpha = 0.12f))
-            .border(1.5.dp, color.copy(alpha = 0.6f), CircleShape)
-            .semantics { contentDescription = "No score" },
-        contentAlignment = Alignment.Center,
-    ) {
-        Text("?", style = MaterialTheme.typography.labelLarge, color = color)
     }
 }
 

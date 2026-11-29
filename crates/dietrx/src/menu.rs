@@ -833,17 +833,10 @@ fn meal_text(items: &[Item]) -> String {
 pub fn analyze_entry(e: &Entry, position: u32, chosen: &[ChosenCondition]) -> MenuItem {
     let described = if e.context.is_empty() { e.description.clone() } else { format!("{}, {}", e.description, e.context) };
     let (items, unknown) = dish_items(&e.name, &described);
-    let found = items.iter().any(|i| i.food.is_some());
     let text = meal_text(&items);
     let mut analysis = analyze::score(items, unknown.clone(), chosen, None, false);
     analysis.title = e.name.clone();
-    let coverage = if !found {
-        Coverage::None
-    } else if unknown.is_empty() {
-        Coverage::Full
-    } else {
-        Coverage::Partial
-    };
+    let coverage = analysis.coverage;
     let overall = analysis.overall.max(1);
     MenuItem {
         name: e.name.clone(),

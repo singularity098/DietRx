@@ -46,6 +46,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.github.singularity098.dietrx.core.Coverage
 import io.github.singularity098.dietrx.core.MealKind
 import io.github.singularity098.dietrx.core.MealSummary
 import io.github.singularity098.dietrx.core.SymptomLog
@@ -155,11 +156,28 @@ fun NoteCard(icon: ImageVector, title: String, lines: List<String>, color: Color
     }
 }
 
+/** In place of a score: nothing was recognised. */
+@Composable
+fun UnknownDot() {
+    val color = MaterialTheme.colorScheme.onSurfaceVariant
+    Box(
+        Modifier
+            .size(30.dp)
+            .clip(CircleShape)
+            .background(color.copy(alpha = 0.12f))
+            .border(1.5.dp, color.copy(alpha = 0.6f), CircleShape)
+            .semantics { contentDescription = "No score" },
+        contentAlignment = Alignment.Center,
+    ) {
+        Text("?", style = MaterialTheme.typography.labelLarge, color = color)
+    }
+}
+
 @Composable
 fun MealRow(m: MealSummary, onClick: () -> Unit, modifier: Modifier = Modifier, showDay: Boolean = false) {
     Panel(modifier.fillMaxWidth(), onClick = onClick) {
         Row(Modifier.padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            ScoreDot(m.overall.toInt())
+            if (m.coverage == Coverage.NONE) UnknownDot() else ScoreDot(m.overall.toInt())
             Column(Modifier.padding(start = 12.dp).weight(1f)) {
                 Text(m.name, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Text(
@@ -169,6 +187,9 @@ fun MealRow(m: MealSummary, onClick: () -> Unit, modifier: Modifier = Modifier, 
                 )
                 if (m.flagged.isNotEmpty()) {
                     FlagRow(m.flagged.map { it.name to it.score.toInt() }, Modifier.padding(top = 4.dp))
+                }
+                if (m.coverage == Coverage.PARTIAL) {
+                    Text("Partly recognised: the score may miss something", style = MaterialTheme.typography.bodySmall, color = scoreColor(5))
                 }
             }
             Icon(AppIcons.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)

@@ -486,6 +486,39 @@ mod tests {
         assert_eq!(kb.food(f).name, "gluten free bread");
     }
 
+    /// Dishes that were once aliases of a look-alike that lacked one of their allergens or diet triggers.
+    #[test]
+    fn look_alike_dishes_keep_their_own_triggers() {
+        let kb = kb();
+        let get = |name: &str, t: T| kb.food(kb.lookup_exact(name).unwrap_or_else(|| panic!("{name}"))).comp.get(t);
+        for (dish, t) in [
+            ("kung pao chicken", T::Peanut),
+            ("carbonara", T::Egg),
+            ("pecan pie", T::Treenut),
+            ("philadelphia roll", T::Dairy),
+            ("eggs royale", T::Fish),
+            ("thousand island", T::Egg),
+            ("gumbo", T::Gluten),
+            ("sausage gravy", T::Dairy),
+            ("mole sauce", T::Peanut),
+            ("huevos con chorizo", T::Egg),
+            ("carnitas taco", T::Meat),
+        ] {
+            assert!(get(dish, t) > 0.0, "{dish} should carry {t:?}");
+        }
+        for (dish, t) in [("chana masala", T::Meat), ("saag paneer", T::Meat), ("fudge", T::Gluten), ("pakora", T::Gluten), ("pad see ew", T::Peanut), ("arroz con leche", T::Egg)] {
+            assert_eq!(get(dish, t), 0.0, "{dish} shouldn't carry {t:?}");
+        }
+        // Pork dishes aren't chicken tacos any more.
+        for dish in ["carnitas", "al pastor", "birria"] {
+            assert_ne!(kb.food(kb.lookup_exact(dish).unwrap()).name, "chicken taco", "{dish}");
+        }
+        // Mexican chorizo (fresh) and Spanish chorizo (dry-cured, fermented) are different foods.
+        assert_eq!(kb.food(kb.lookup_exact("chorizo").unwrap()).name, "mexican chorizo");
+        let per_g = |name: &str| get(name, T::Tyramine) / kb.food(kb.lookup_exact(name).unwrap()).serving_g();
+        assert!(per_g("mexican chorizo") * 10.0 < per_g("spanish chorizo"));
+    }
+
     #[test]
     fn recipes_are_resolved() {
         let kb = kb();
