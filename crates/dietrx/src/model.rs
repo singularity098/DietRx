@@ -65,8 +65,12 @@ pub struct Settings {
     pub export_uri: String,
     #[serde(default)]
     pub auto_export: bool,
+    /// How many automatic exports of each kind (after a change, daily) to keep.
     #[serde(default = "default_keep")]
     pub auto_export_keep: u32,
+    /// Export once a day, whether or not the app is opened.
+    #[serde(default)]
+    pub daily_export: bool,
     /// The welcome (and its disclaimer) has been seen.
     #[serde(default)]
     pub onboarded: bool,
@@ -102,6 +106,7 @@ impl Default for Settings {
             export_uri: String::new(),
             auto_export: false,
             auto_export_keep: default_keep(),
+            daily_export: false,
             onboarded: false,
             online_lookup: true,
             my_meds: Vec::new(),

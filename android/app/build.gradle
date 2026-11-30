@@ -109,6 +109,8 @@ dependencies {
     implementation "androidx.lifecycle:lifecycle-runtime-ktx:2.8.7"
     implementation "androidx.lifecycle:lifecycle-runtime-compose:2.8.7"
     implementation "org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0"
+    // The daily export, run in the background.
+    implementation "androidx.work:work-runtime-ktx:2.10.0"
     // UniFFI's Kotlin bindings call the Rust library through JNA.
     implementation "net.java.dev.jna:jna:5.15.0@aar"
     // Reading barcodes and label text from photos, on the phone (the models

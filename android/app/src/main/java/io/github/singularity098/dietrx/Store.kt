@@ -332,34 +332,72 @@ class Store(private val context: Context) {
 
     private fun offsetMin(now: Long) = TimeZone.getDefault().getOffset(now) / 60_000
 
-    /** Everything to the export folder; with [auto], pruned to the last few automatic ones. */
-    fun exportNow(auto: Boolean = false) {
-        val uri = settings.value.exportUri
-        if (uri.isEmpty()) {
-            if (!auto) say("Choose an export folder first")
+    /** Everything to the export folder, by hand. */
+    fun exportNow() {
+        if (settings.value.exportUri.isEmpty()) {
+            say("Choose an export folder first")
             return
         }
         scope.launch {
-            val now = System.currentTimeMillis()
-            val ok = withContext(ioDispatcher) {
-                try {
-                    val json = engine.exportJson(now)
-                    val name = exportFileName(if (auto) "auto" else "backup", now, offsetMin(now)) + ".gz"
-                    // octet-stream, so the folder keeps the name as given (a gzip type can earn a second .gz).
-                    Exports.write(context, Uri.parse(uri), name, "application/octet-stream", Exports.gzip(json.toByteArray())).also {
-                        if (auto && it) Exports.prune(context, Uri.parse(uri), "dietrx-auto-", settings.value.autoExportKeep.toInt().coerceAtLeast(1))
+            val ok = exportTo("backup")
+            say(if (ok) "Exported" else "The export failed: choose the folder again in Settings")
+        }
+    }
+
+    /**
+     * Writes an export named for [kind] ("backup", "auto" or "daily"). Automatic ones are then
+     * pruned to the newest few of their kind; exports made by hand are never deleted.
+     */
+    private suspend fun exportTo(kind: String): Boolean {
+        val uri = settings.value.exportUri
+        if (uri.isEmpty()) return false
+        return withContext(ioDispatcher) {
+            try {
+                val now = System.currentTimeMillis()
+                val json = engine.exportJson(now)
+                val name = exportFileName(kind, now, offsetMin(now)) + ".gz"
+                // octet-stream, so the folder keeps the name as given (a gzip type can earn a second .gz).
+                Exports.write(context, Uri.parse(uri), name, "application/octet-stream", Exports.gzip(json.toByteArray())).also {
+                    if (it && kind != "backup") {
+                        Exports.prune(context, Uri.parse(uri), "dietrx-$kind-", settings.value.autoExportKeep.toInt().coerceAtLeast(1))
                     }
-                } catch (t: Throwable) {
-                    Log.e("dietrx", "export failed", t)
-                    false
                 }
+            } catch (t: Throwable) {
+                Log.e("dietrx", "export failed", t)
+                false
             }
-            if (!auto || !ok) say(if (ok) "Exported" else "The export failed: choose the folder again in Settings")
         }
     }
 
     private fun autoExport() {
-        if (settings.value.autoExport) exportNow(auto = true)
+        if (!settings.value.autoExport || settings.value.exportUri.isEmpty()) return
+        scope.launch {
+            if (!exportTo("auto")) say("The export failed: choose the folder again in Settings")
+        }
+    }
+
+    private val prefs = context.getSharedPreferences("exports", Context.MODE_PRIVATE)
+
+    private fun today(): String = java.time.LocalDate.now().toString()
+
+    /**
+     * The day's export, if daily exports are on and today's hasn't been made yet. Run by
+     * [DailyExportWorker] and whenever the app starts, so a day the phone was off is caught up.
+     * True when there was nothing to do or the export was written.
+     */
+    suspend fun dailyExportIfDue(): Boolean {
+        val s = settings.value
+        if (!s.dailyExport || s.exportUri.isEmpty() || prefs.getString("daily", null) == today()) return true
+        val ok = exportTo("daily")
+        if (ok) prefs.edit().putString("daily", today()).apply()
+        return ok
+    }
+
+    /** Daily exports on or off: settings, the scheduled job, and today's export if due. */
+    fun setDailyExport(on: Boolean) {
+        updateSettings { it.copy(dailyExport = on) }
+        DailyExportWorker.schedule(context, on)
+        if (on) scope.launch { dailyExportIfDue() }
     }
 
     fun import(uri: Uri, replace: Boolean) {
@@ -374,6 +412,8 @@ class Store(private val context: Context) {
                 }
             }
             refresh()
+            // Replacing everything brings the export's settings, daily exports among them.
+            DailyExportWorker.schedule(context, settings.value.dailyExport)
             if (r != null) say("Imported ${r.meals} meals, ${r.symptoms} symptom entries, ${r.meds} medication doses and ${r.readings} readings")
         }
     }

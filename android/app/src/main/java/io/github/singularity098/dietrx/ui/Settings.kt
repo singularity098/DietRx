@@ -139,8 +139,23 @@ private fun MainSettings(store: Store, host: Host, open: (SettingsPage) -> Unit)
         }
         item { NavRow(AppIcons.Export, "Export now", "Everything, as one file (.json.gz)") { store.exportNow() } }
         item {
-            SwitchRow("Export after every change", "Keeps the last ${s.autoExportKeep} automatic exports", s.autoExport) { on ->
+            SwitchRow("Export after every change", "Each change saves a fresh automatic export", s.autoExport) { on ->
                 store.updateSettings { it.copy(autoExport = on) }
+            }
+        }
+        item {
+            SwitchRow("Export once a day", "Even when DietRx isn't opened; a day missed while the phone was off is caught up", s.dailyExport) { on ->
+                store.setDailyExport(on)
+            }
+        }
+        item {
+            val keep = s.autoExportKeep.toInt().coerceAtLeast(1)
+            StepRow(
+                "Backups to keep",
+                "$keep",
+                "The newest $keep after-change and $keep daily exports are kept; older ones are deleted. Exports made by hand are never deleted.",
+            ) { step ->
+                store.updateSettings { it.copy(autoExportKeep = (keep + step).coerceIn(1, 99).toUInt()) }
             }
         }
         item { NavRow(AppIcons.Import, "Import", "Add an export's meals and symptoms, or replace everything with it") { importing = true } }

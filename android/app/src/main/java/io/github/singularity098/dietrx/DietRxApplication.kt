@@ -1,6 +1,7 @@
 package io.github.singularity098.dietrx
 
 import android.app.Application
+import kotlinx.coroutines.launch
 import java.io.File
 import java.io.PrintWriter
 import java.io.StringWriter
@@ -18,6 +19,9 @@ class DietRxApplication : Application() {
         super.onCreate()
         recordCrashes()
         store = Store(this)
+        // Daily exports: keep the job matching the setting, and catch up a missed day now.
+        DailyExportWorker.schedule(this, store.settings.value.dailyExport)
+        store.scope.launch { store.dailyExportIfDue() }
     }
 
     /**
