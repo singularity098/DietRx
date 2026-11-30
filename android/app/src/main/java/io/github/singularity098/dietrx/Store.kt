@@ -6,6 +6,8 @@ import android.util.Log
 import io.github.singularity098.dietrx.core.Engine
 import io.github.singularity098.dietrx.core.LabelInput
 import io.github.singularity098.dietrx.core.MealInput
+import io.github.singularity098.dietrx.core.MedInput
+import io.github.singularity098.dietrx.core.ReadingInput
 import io.github.singularity098.dietrx.core.Settings
 import io.github.singularity098.dietrx.core.SymptomInput
 import io.github.singularity098.dietrx.core.exportFileName
@@ -54,6 +56,9 @@ class Store(private val context: Context) {
     /** A meal or symptom to open in the Journal. */
     val showMeal = MutableSharedFlow<String>(extraBufferCapacity = 4)
     val showSymptom = MutableSharedFlow<String>(extraBufferCapacity = 4)
+    /** A medication dose or a reading to open in the Journal. */
+    val showMed = MutableSharedFlow<String>(extraBufferCapacity = 4)
+    val showReading = MutableSharedFlow<String>(extraBufferCapacity = 4)
 
     /** What the Check tab is looking at: typed text, or a packaged food's label. */
     val draftText = MutableStateFlow("")
@@ -148,6 +153,33 @@ class Store(private val context: Context) {
 
     fun updateSymptom(id: String, input: SymptomInput) = act { updateSymptom(id, input) }
     fun deleteSymptom(id: String) = act { deleteSymptom(id) }
+
+    // ------------------------------------------------------------ medications & readings
+
+    fun logMeds(inputs: List<MedInput>) {
+        if (inputs.isEmpty()) return
+        scope.launch {
+            ask { logMeds(inputs) } ?: return@launch
+            refresh()
+            say(if (inputs.size == 1) "Logged ${inputs[0].name}" else "Logged ${inputs.size} medications")
+            autoExport()
+        }
+    }
+
+    fun updateMed(id: String, input: MedInput) = act { updateMed(id, input) }
+    fun deleteMed(id: String) = act { deleteMed(id) }
+
+    fun logReading(input: ReadingInput, then: (String) -> Unit = {}) {
+        scope.launch {
+            val id = ask { logReading(input) } ?: return@launch
+            refresh()
+            then(id)
+            autoExport()
+        }
+    }
+
+    fun updateReading(id: String, input: ReadingInput) = act { updateReading(id, input) }
+    fun deleteReading(id: String) = act { deleteReading(id) }
 
     /** Opens the Check tab on this meal, to look at it again or log it again. */
     fun checkAgain(text: String, label: LabelInput?) {
@@ -342,7 +374,7 @@ class Store(private val context: Context) {
                 }
             }
             refresh()
-            if (r != null) say("Imported ${r.meals} meals and ${r.symptoms} symptom entries")
+            if (r != null) say("Imported ${r.meals} meals, ${r.symptoms} symptom entries, ${r.meds} medication doses and ${r.readings} readings")
         }
     }
 }

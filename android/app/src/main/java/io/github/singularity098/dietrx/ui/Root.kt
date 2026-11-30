@@ -84,7 +84,17 @@ fun DietRxRoot(store: Store, host: Host) {
         var tab by rememberSaveable { mutableStateOf(Tab.Today) }
         var openMeal by rememberSaveable { mutableStateOf<String?>(null) }
         var openSymptom by rememberSaveable { mutableStateOf<String?>(null) }
+        var openMed by rememberSaveable { mutableStateOf<String?>(null) }
+        var openReading by rememberSaveable { mutableStateOf<String?>(null) }
+        fun openInJournal(o: JournalOpen) {
+            openMeal = o.meal
+            openSymptom = o.symptom
+            openMed = o.med
+            openReading = o.reading
+        }
         var logSymptom by rememberSaveable { mutableStateOf(false) }
+        var logMed by rememberSaveable { mutableStateOf(false) }
+        var logReading by rememberSaveable { mutableStateOf(false) }
         val snackbar = remember { SnackbarHostState() }
         val busy by store.busy.collectAsStateWithLifecycle()
         val notFound by store.notFound.collectAsStateWithLifecycle()
@@ -109,15 +119,25 @@ fun DietRxRoot(store: Store, host: Host) {
         LaunchedEffect(Unit) { store.showTab.collect { tab = it } }
         LaunchedEffect(Unit) {
             store.showMeal.collect {
-                openSymptom = null
-                openMeal = it
+                openInJournal(JournalOpen(meal = it))
                 tab = Tab.Journal
             }
         }
         LaunchedEffect(Unit) {
             store.showSymptom.collect {
-                openMeal = null
-                openSymptom = it
+                openInJournal(JournalOpen(symptom = it))
+                tab = Tab.Journal
+            }
+        }
+        LaunchedEffect(Unit) {
+            store.showMed.collect {
+                openInJournal(JournalOpen(med = it))
+                tab = Tab.Journal
+            }
+        }
+        LaunchedEffect(Unit) {
+            store.showReading.collect {
+                openInJournal(JournalOpen(reading = it))
                 tab = Tab.Journal
             }
         }
@@ -133,10 +153,7 @@ fun DietRxRoot(store: Store, host: Host) {
                             selected = tab == t,
                             onClick = {
                                 // Tapping Journal again goes back to its list.
-                                if (tab == t && t == Tab.Journal) {
-                                    openMeal = null
-                                    openSymptom = null
-                                }
+                                if (tab == t && t == Tab.Journal) openInJournal(JournalOpen())
                                 tab = t
                             },
                             icon = {
@@ -168,14 +185,18 @@ fun DietRxRoot(store: Store, host: Host) {
             ) {
                 HorizontalPager(state = pager, beyondViewportPageCount = 0, key = { pages[it].name }) { i ->
                     when (pages[i]) {
-                        Tab.Today -> TodayScreen(store, host, onLogSymptom = { logSymptom = true })
+                        Tab.Today -> TodayScreen(
+                            store,
+                            host,
+                            onLogSymptom = { logSymptom = true },
+                            onLogMed = { logMed = true },
+                            onLogReading = { logReading = true },
+                        )
                         Tab.Check -> CheckScreen(store, host)
                         Tab.Journal -> JournalScreen(
                             store,
-                            openMeal = openMeal,
-                            openSymptom = openSymptom,
-                            onOpenMeal = { openMeal = it; openSymptom = null },
-                            onOpenSymptom = { openSymptom = it; openMeal = null },
+                            open = JournalOpen(openMeal, openSymptom, openMed, openReading),
+                            onOpen = { openInJournal(it) },
                             onLogSymptom = { logSymptom = true },
                         )
                         Tab.Insights -> InsightsScreen(store, onLogSymptom = { logSymptom = true })
@@ -199,6 +220,8 @@ fun DietRxRoot(store: Store, host: Host) {
             }
         }
         if (logSymptom) SymptomDialog(store, onDismiss = { logSymptom = false })
+        if (logMed) MedDialog(store, onDismiss = { logMed = false })
+        if (logReading) ReadingDialog(store, onDismiss = { logReading = false })
         if (scanning) {
             BarcodeScanner(
                 onCode = { store.scanning.value = false; store.lookUpBarcode(it) },

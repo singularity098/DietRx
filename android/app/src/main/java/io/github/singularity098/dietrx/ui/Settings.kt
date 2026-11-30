@@ -41,7 +41,7 @@ import io.github.singularity098.dietrx.core.Counts
 import io.github.singularity098.dietrx.core.Strictness
 import io.github.singularity098.dietrx.core.foodCount
 
-private enum class SettingsPage { Main, Conditions }
+private enum class SettingsPage { Main, Conditions, Meds }
 
 @Composable
 fun SettingsScreen(store: Store, host: Host) {
@@ -55,6 +55,7 @@ fun SettingsScreen(store: Store, host: Host) {
     }
     when (page) {
         SettingsPage.Conditions -> ConditionsPage(store, onClose = { page = SettingsPage.Main })
+        SettingsPage.Meds -> MyMedsPage(store, onClose = { page = SettingsPage.Main })
         SettingsPage.Main -> MainSettings(store, host) { page = it }
     }
 }
@@ -91,6 +92,13 @@ private fun MainSettings(store: Store, host: Host, open: (SettingsPage) -> Unit)
                 if (names.isEmpty()) "None chosen yet: choose what to score meals for" else names.joinToString(", "),
             ) { open(SettingsPage.Conditions) }
         }
+        item {
+            NavRow(
+                AppIcons.Pill,
+                "Your medications",
+                if (s.myMeds.isEmpty()) "The medications and supplements you take routinely" else s.myMeds.joinToString(", ") { it.name },
+            ) { open(SettingsPage.Meds) }
+        }
 
         item { SectionTitle("Scanning") }
         item {
@@ -118,7 +126,7 @@ private fun MainSettings(store: Store, host: Host, open: (SettingsPage) -> Unit)
         item { SectionTitle("Your data") }
         item {
             Hint(
-                "Everything stays on this phone. ${counts?.let { "${it.meals} meals, ${it.symptoms} symptom entries and ${it.products} scanned products. " } ?: ""}" +
+                "Everything stays on this phone. ${counts?.let { "${it.meals} meals, ${it.symptoms} symptom entries, ${it.meds} medication doses, ${it.readings} readings and ${it.products} scanned products. " } ?: ""}" +
                     "Export it all to a folder to keep a backup or move to a new phone.",
             )
         }

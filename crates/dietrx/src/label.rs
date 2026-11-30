@@ -274,9 +274,13 @@ fn child_matches(i: &Ingredient) -> bool {
 }
 
 pub fn analyze_label(label: &LabelInput, chosen: &[ChosenCondition]) -> MealAnalysis {
+    analyze_label_with(label, chosen, &[])
+}
+
+pub fn analyze_label_with(label: &LabelInput, chosen: &[ChosenCondition], meds: &[analyze::TakenMed]) -> MealAnalysis {
     let (items, unknown) = label_items(label);
     let panel = scaled_panel(label);
-    let mut a = analyze::score(items, unknown, chosen, panel.as_ref(), false);
+    let mut a = analyze::score_with(items, unknown, chosen, panel.as_ref(), false, meds);
     if !label.product_name.is_empty() {
         a.title = if label.brand.is_empty() { label.product_name.clone() } else { format!("{} ({})", label.product_name, label.brand) };
     }

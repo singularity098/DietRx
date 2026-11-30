@@ -4,8 +4,9 @@ Know what a meal will do to *you*. Tell DietRx the conditions and diets you
 manage, then type what you're eating, scan its barcode or photograph its
 label: every condition gets a score from 1 (no concern) to 10 (very likely
 to cause trouble), with the reasons, the triggers hiding on the label, and
-what to swap. Log meals and how you feel, and DietRx points at the likely
-culprits and finds your patterns.
+what to swap. Log meals, how you feel, your medications and supplements,
+blood pressure, ECG results and bowel movements, and DietRx points at the
+likely culprits and finds your patterns.
 
 An Android app: a Rust engine under a native
 [Jetpack Compose](https://developer.android.com/compose) interface, built
@@ -64,6 +65,30 @@ the amounts eaten, and each condition turns the totals into points:
   (withdrawal headaches, palpitations), grapefruit's drug interactions,
   levothyroxine and coffee or soy, leftovers building histamine…
 
+### Gut motility
+
+Every meal says what in it speeds the gut up or slows it down: coffee (decaf
+too), sugar alcohols, excess fructose, lactose, fibre, chilli, alcohol and
+ginger one way, fat (slower stomach emptying) the other, and foods with an
+effect of their own (kiwi, prunes, flaxseed, psyllium, senna tea). The nearly 300
+medications and supplements on the list carry theirs too: laxatives,
+magnesium, metformin, prokinetics and some antibiotics speed it; opioids,
+iron, calcium, GLP-1 medicines, anticholinergics, verapamil and loperamide
+slow it (`crates/dietrx/src/motility.rs`, `meds.rs`).
+
+### Medications
+
+Pick from a pull-down list (brand names work too: Zoloft, Miralax, Ozempic)
+or type anything, a one-off or a supplement that isn't listed; save the ones
+you take every day as *your usual* to log them in one tap. Every meal is
+checked against them: coffee with levothyroxine, grapefruit with simvastatin
+or felodipine, tyramine with an MAOI, alcohol with metronidazole, potassium
+with an ACE inhibitor, fat with a GLP-1 medicine… A medication known to bring
+on a symptom (iron and constipation, metformin and diarrhoea) is counted
+among that symptom's suspects, and Insights finds patterns with medications
+as it does with foods. It's information from the drugs' labels, not advice:
+never change a medication without asking.
+
 ### Hidden triggers
 
 Labels hide triggers under other names, and DietRx knows them: yeast
@@ -81,9 +106,18 @@ long-simmered broth, fish sauce and often MSG.
 
 Six tabs, and a swipe sideways moves between them:
 
-* **Today**: check a food, scan a barcode, log how you feel; today's meals,
-  symptoms and totals (sugar, sodium, caffeine, fibre), and a warning when
-  your caffeine drops sharply.
+* **Today**: check a food, scan a barcode, log how you feel, your
+  medications, or a reading; today's meals, symptoms, medications, readings
+  and totals (sugar, sodium, caffeine, fibre), and a warning when your
+  caffeine drops sharply.
+* **Readings** (on Today): blood pressure (with pulse, and lying, sitting or standing),
+  an ECG's result (sinus rhythm, atrial fibrillation, extra beats, low or high
+  heart rate…, from a watch, a KardiaMobile or a clinic) and bowel movements
+  on the Bristol stool scale. Each says what it means (blood pressure by the
+  ACC/AHA categories, with the AHA's advice for a very high one); a standing
+  reading after a lying one shows the change (the heart-rate rise POTS is
+  judged by, or a fall in blood pressure); and an out-of-the-ordinary one
+  shows the meals and medications most likely behind it.
 * **Check**: type a meal the way you'd say it ("2 slices whole wheat toast
   with butter and a large coffee"; amounts are optional), **scan a barcode**
   (read live from the camera as soon as it's in view, then looked up on
@@ -111,12 +145,18 @@ Six tabs, and a swipe sideways moves between them:
   for that symptom (a migraine looks back 24 hours, reflux 4, a gout flare
   48), and caffeine withdrawal.
 * **Insights**: patterns across your logs ("Headaches followed 4 of 5 meals
-  with tyramine, compared with 1 of 12 other meals"), recent symptoms with
-  their likeliest trigger, and a guide for each of your conditions: what to
-  avoid, what to watch, what helps, and the label names to look out for.
+  with tyramine, compared with 1 of 12 other meals"; "Constipation followed
+  4 of 5 days with iron"), recent symptoms with their likeliest trigger, your
+  **gut motility** (how your bowel movements have been, what you've had that
+  speeds or slows the gut, and what seems to move *you*: "Within 6 hours of
+  coffee your stools averaged type 5.2, against 3.9 otherwise"), **heart and
+  blood pressure** (your average, ECG results, standing up, and what seems to
+  move them: "Your systolic averaged 136 within 3 hours of caffeine, against
+  124 otherwise"), and a guide for each of your conditions: what to avoid,
+  what to watch, what helps, and the label names to look out for.
 * **Calendar**: the month, each day tinted by its worst meal, with a dot for
   its worst symptom; tap a day for its meals and symptoms.
-* **Settings**: your conditions, barcode lookups, the look (theme and
+* **Settings**: your conditions, your usual medications, barcode lookups, the look (theme and
   contrast), and your data: export everything to a folder (now, or after
   every change) and import it again.
 
@@ -159,6 +199,13 @@ cut-offs. Histamine: the Swiss Interest Group Histamine Intolerance (SIGHI)
 list. Tyramine: published food assays and MAOI diet limits. Purines and
 oxalate: published tables (including Harvard's oxalate list). SIBO and
 hydrogen sulfide SIBO: the Siebecker SIBO food guide and low-sulfur diets.
+Medications: the drugs' prescribing information (US labels, UK SmPCs) for
+common side effects and food interactions, gastroenterology guidelines
+(AGA, ACG) and reviews of drugs and gut transit, and the NIH Office of
+Dietary Supplements. Gut motility: Rao 1998 (coffee), Gonlachanvit 2003
+(chilli), Wu 2008 (ginger), Chey 2021 (kiwi), Attaluri 2011 and Lever 2019
+(prunes). Readings: the 2017 ACC/AHA blood pressure guideline, the Heart
+Rhythm Society's 2015 POTS statement, the Bristol stool scale.
 Products: Open Food Facts (Open Database Licence). On-device barcode and
 text reading: Google ML Kit.
 

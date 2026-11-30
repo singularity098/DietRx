@@ -376,7 +376,19 @@ fn amount_grams(kb: &Kb, f: usize, p: &Pending, after_with: bool) -> (f64, Strin
                     return (side * p.size, "a little".into());
                 }
             }
-            (food.serving_g(), food.serving_unit().to_string())
+            // "6 crackers", "4 prunes": a count of the food's own unit, when it has one.
+            let own = p.qty.and_then(|_| {
+                food.units.iter().skip(1).find(|(u, _)| {
+                    std::iter::once(&food.name).chain(food.aliases.iter()).any(|n| {
+                        let w = n.to_lowercase();
+                        w == *u || w == format!("{u}s") || w == format!("{u}es")
+                    })
+                })
+            });
+            match own {
+                Some((u, g)) => (*g, u.clone()),
+                None => (food.serving_g(), food.serving_unit().to_string()),
+            }
         }
     };
     let grams = q * unit_g * p.size;
@@ -531,7 +543,22 @@ fn cap_first(s: &str) -> String {
 }
 
 /// Scores items for the chosen conditions.
-pub fn score(mut items: Vec<Item>, unrecognized: Vec<String>, chosen: &[ChosenCondition], panel: Option<&NutritionFacts>, leftovers: bool) -> MealAnalysis {
+pub fn score(items: Vec<Item>, unrecognized: Vec<String>, chosen: &[ChosenCondition], panel: Option<&NutritionFacts>, leftovers: bool) -> MealAnalysis {
+    score_with(items, unrecognized, chosen, panel, leftovers, &[])
+}
+
+/// A medication being taken, by name, and what's known about it.
+pub type TakenMed<'a> = (&'a str, &'static crate::meds::Class);
+
+/// Scores items, and checks them against the medications being taken.
+pub fn score_with(
+    mut items: Vec<Item>,
+    unrecognized: Vec<String>,
+    chosen: &[ChosenCondition],
+    panel: Option<&NutritionFacts>,
+    leftovers: bool,
+    meds: &[TakenMed],
+) -> MealAnalysis {
     let kb = kb::kb();
     let coverage = if !items.iter().any(|i| i.food.is_some()) {
         Coverage::None
@@ -787,7 +814,28 @@ pub fn score(mut items: Vec<Item>, unrecognized: Vec<String>, chosen: &[ChosenCo
         .collect();
 
     food_notes.truncate(4);
-    MealAnalysis { title, items: analyzed, unrecognized, coverage, scores, overall, totals, dose_notes, tradeoffs, hidden, notes: food_notes }
+    let parts: Vec<(String, Comp)> =
+        items.iter().zip(&s.comps).filter(|(it, _)| it.food.is_some()).map(|(it, c)| (item_label(kb, it), *c)).collect();
+    let motility = crate::motility::meal_notes(total, &parts);
+    let med_notes = med_notes(total, meds);
+    MealAnalysis { title, items: analyzed, unrecognized, coverage, scores, overall, totals, dose_notes, tradeoffs, hidden, notes: food_notes, motility, med_notes }
+}
+
+/// What the medications being taken have to do with a meal's triggers.
+pub fn med_notes(total: &Comp, meds: &[TakenMed]) -> Vec<String> {
+    let mut out: Vec<String> = Vec::new();
+    for (name, class) in meds {
+        for (t, amount, note) in class.foods {
+            let v = total.get(*t);
+            if v > 1e-6 && v >= *amount {
+                let line = format!("{name}: {note}");
+                if !out.contains(&line) {
+                    out.push(line);
+                }
+            }
+        }
+    }
+    out
 }
 
 /// What stands out in the amounts, whatever the conditions.
@@ -841,8 +889,12 @@ pub fn dose_notes(t: &Totals) -> Vec<String> {
 
 /// The whole of it, from text.
 pub fn analyze_text(text: &str, chosen: &[ChosenCondition]) -> MealAnalysis {
+    analyze_text_with(text, chosen, &[])
+}
+
+pub fn analyze_text_with(text: &str, chosen: &[ChosenCondition], meds: &[TakenMed]) -> MealAnalysis {
     let (items, unknown, leftovers) = parse_meal(text);
-    score(items, unknown, chosen, None, leftovers)
+    score_with(items, unknown, chosen, None, leftovers, meds)
 }
 
 /// Every trigger amount of a meal (for insights).

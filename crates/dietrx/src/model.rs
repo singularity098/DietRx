@@ -73,6 +73,20 @@ pub struct Settings {
     /// Look products up on Open Food Facts when a barcode is scanned.
     #[serde(default = "yes")]
     pub online_lookup: bool,
+    /// The medications and supplements taken routinely, for logging in one
+    /// tap and for checking meals against.
+    #[serde(default)]
+    pub my_meds: Vec<MyMed>,
+}
+
+/// A medication or supplement taken routinely.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, uniffi::Record)]
+pub struct MyMed {
+    /// As chosen from the list ("Metformin") or typed ("Grandma's tonic").
+    pub name: String,
+    /// "500 mg twice a day", or empty.
+    #[serde(default)]
+    pub dose: String,
 }
 
 fn yes() -> bool {
@@ -90,6 +104,7 @@ impl Default for Settings {
             auto_export_keep: default_keep(),
             onboarded: false,
             online_lookup: true,
+            my_meds: Vec::new(),
         }
     }
 }
@@ -233,6 +248,102 @@ pub struct SymptomInput {
     pub notes: String,
 }
 
+/// A dose of a medication or supplement.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, uniffi::Record)]
+pub struct MedLog {
+    pub id: String,
+    pub at_ms: i64,
+    /// From the list or typed: anything not on the list is kept as typed.
+    pub name: String,
+    #[serde(default)]
+    pub dose: String,
+    #[serde(default)]
+    pub notes: String,
+}
+
+#[derive(Debug, Clone, PartialEq, uniffi::Record)]
+pub struct MedInput {
+    pub at_ms: i64,
+    pub name: String,
+    pub dose: String,
+    pub notes: String,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize, uniffi::Enum)]
+#[serde(rename_all = "snake_case")]
+pub enum ReadingKind {
+    #[default]
+    BloodPressure,
+    Ecg,
+    /// A bowel movement, by the Bristol stool scale.
+    Bowel,
+}
+
+/// How the body was when a blood pressure or heart rate was taken.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize, uniffi::Enum)]
+#[serde(rename_all = "snake_case")]
+pub enum Position {
+    #[default]
+    Unknown,
+    Lying,
+    Sitting,
+    Standing,
+}
+
+/// What an ECG (a watch, a KardiaMobile, or a clinic's) said.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize, uniffi::Enum)]
+#[serde(rename_all = "snake_case")]
+pub enum EcgResult {
+    #[default]
+    Unknown,
+    SinusRhythm,
+    #[serde(rename = "afib")]
+    AFib,
+    /// Extra or skipped beats (PVCs, PACs, ectopics).
+    ExtraBeats,
+    LowHeartRate,
+    HighHeartRate,
+    Inconclusive,
+    Other,
+}
+
+/// A measurement: blood pressure, an ECG, or a bowel movement.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, uniffi::Record)]
+pub struct Reading {
+    pub id: String,
+    pub at_ms: i64,
+    pub kind: ReadingKind,
+    #[serde(default)]
+    pub systolic: Option<u32>,
+    #[serde(default)]
+    pub diastolic: Option<u32>,
+    /// Beats a minute.
+    #[serde(default)]
+    pub heart_rate: Option<u32>,
+    #[serde(default)]
+    pub position: Position,
+    #[serde(default)]
+    pub ecg: EcgResult,
+    /// Bristol stool scale, 1 (hard lumps) to 7 (watery).
+    #[serde(default)]
+    pub bristol: Option<u8>,
+    #[serde(default)]
+    pub notes: String,
+}
+
+#[derive(Debug, Clone, PartialEq, uniffi::Record)]
+pub struct ReadingInput {
+    pub at_ms: i64,
+    pub kind: ReadingKind,
+    pub systolic: Option<u32>,
+    pub diastolic: Option<u32>,
+    pub heart_rate: Option<u32>,
+    pub position: Position,
+    pub ecg: EcgResult,
+    pub bristol: Option<u8>,
+    pub notes: String,
+}
+
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct Database {
     #[serde(default)]
@@ -243,6 +354,10 @@ pub struct Database {
     pub symptoms: Vec<SymptomLog>,
     #[serde(default)]
     pub products: Vec<Product>,
+    #[serde(default)]
+    pub meds: Vec<MedLog>,
+    #[serde(default)]
+    pub readings: Vec<Reading>,
 }
 
 // ------------------------------------------------------------------ analysis
@@ -350,4 +465,28 @@ pub struct MealAnalysis {
     pub hidden: Vec<HiddenFinding>,
     /// Worth knowing about the foods in it.
     pub notes: Vec<String>,
+    /// What in it speeds the gut up or slows it down.
+    pub motility: Vec<MotilityNote>,
+    /// How it goes with the medications you take.
+    pub med_notes: Vec<String>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
+pub enum Motility {
+    /// Speeds the gut up (a prokinetic, a laxative, loose stools).
+    Speeds,
+    /// Slows it down (constipating, slower stomach emptying).
+    Slows,
+}
+
+#[derive(Debug, Clone, PartialEq, uniffi::Record)]
+pub struct MotilityNote {
+    pub direction: Motility,
+    /// "coffee", "sugar alcohols".
+    pub label: String,
+    /// Where it comes from: "prunes (5.9 g), sugar-free gum (2 g)".
+    pub detail: String,
+    pub why: String,
+    /// 0–1.
+    pub strength: f64,
 }

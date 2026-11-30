@@ -27,6 +27,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.singularity098.dietrx.Store
 import io.github.singularity098.dietrx.core.DayTotals
 import io.github.singularity098.dietrx.core.MealSummary
+import io.github.singularity098.dietrx.core.MedLog
+import io.github.singularity098.dietrx.core.ReadingView
 import io.github.singularity098.dietrx.core.SymptomLog
 import java.time.LocalDate
 
@@ -35,18 +37,20 @@ private class TodayData(
     val symptoms: List<SymptomLog>,
     val totals: DayTotals?,
     val caffeine: String?,
+    val meds: List<MedLog>,
+    val readings: List<ReadingView>,
 )
 
 @Composable
-fun TodayScreen(store: Store, host: Host, onLogSymptom: () -> Unit) {
+fun TodayScreen(store: Store, host: Host, onLogSymptom: () -> Unit, onLogMed: () -> Unit, onLogReading: () -> Unit) {
     val version by store.version.collectAsStateWithLifecycle()
     val settings by store.settings.collectAsStateWithLifecycle()
     val today = LocalDate.now()
-    val data by produceState(TodayData(emptyList(), emptyList(), null, null), version, today, settings.conditions) {
+    val data by produceState(TodayData(emptyList(), emptyList(), null, null, emptyList(), emptyList()), version, today, settings.conditions) {
         val from = dayStartMs(today)
         val to = dayStartMs(today.plusDays(1))
         value = store.ask {
-            TodayData(mealsBetween(from, to), symptomsBetween(from, to), dayTotals(from, to), caffeineNote(from))
+            TodayData(mealsBetween(from, to), symptomsBetween(from, to), dayTotals(from, to), caffeineNote(from), medsBetween(from, to), readingsBetween(from, to))
         } ?: value
     }
 
@@ -73,6 +77,12 @@ fun TodayScreen(store: Store, host: Host, onLogSymptom: () -> Unit) {
                     ActionButton(AppIcons.Barcode, "Scan a barcode", Modifier.fillMaxWidth()) { store.scanning.value = true }
                     ActionButton(AppIcons.Heart, "How do you feel?", Modifier.fillMaxWidth(), onLogSymptom)
                 }
+            }
+        }
+        item {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                ActionButton(AppIcons.Pill, "Medication", Modifier.weight(1f), onLogMed)
+                ActionButton(AppIcons.Pulse, "BP · ECG · gut", Modifier.weight(1f), onLogReading)
             }
         }
         if (settings.conditions.isEmpty()) {
@@ -115,6 +125,23 @@ fun TodayScreen(store: Store, host: Host, onLogSymptom: () -> Unit) {
         }
         data.symptoms.forEach { s ->
             item(key = "s" + s.id) { SymptomRow(s, onClick = { store.showSymptom.tryEmit(s.id) }) }
+        }
+        item { SectionTitle("Medications & readings", Modifier.padding(start = 0.dp)) }
+        if (data.meds.isEmpty() && data.readings.isEmpty()) {
+            item {
+                Hint(
+                    if (settings.myMeds.isEmpty()) "Log medications and supplements (a pull-down list, or type anything), blood pressure, ECG results and bowel movements: DietRx links them to what you ate."
+                    else "Nothing yet today. Tap Medication to log your usual ones in one go.",
+                    Modifier.padding(horizontal = 0.dp),
+                )
+            }
+        }
+        val rows = data.meds.map { it.atMs to it as Any } + data.readings.map { it.reading.atMs to it as Any }
+        rows.sortedByDescending { it.first }.forEach { (_, r) ->
+            when (r) {
+                is MedLog -> item(key = "x" + r.id) { MedRow(r, onClick = { store.showMed.tryEmit(r.id) }) }
+                is ReadingView -> item(key = "r" + r.reading.id) { ReadingRow(r, onClick = { store.showReading.tryEmit(r.reading.id) }) }
+            }
         }
         item { Spacer(Modifier.height(8.dp)) }
     }

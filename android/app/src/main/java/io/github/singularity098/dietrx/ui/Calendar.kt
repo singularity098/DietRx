@@ -48,7 +48,12 @@ import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
 import java.util.Locale
 
-private class MonthData(val meals: List<MealSummary>, val symptoms: List<SymptomLog>)
+private class MonthData(
+    val meals: List<MealSummary>,
+    val symptoms: List<SymptomLog>,
+    val meds: List<io.github.singularity098.dietrx.core.MedLog> = emptyList(),
+    val readings: List<io.github.singularity098.dietrx.core.ReadingView> = emptyList(),
+)
 
 /**
  * The month: each day tinted by its worst meal's score, with a dot for its
@@ -68,7 +73,7 @@ fun CalendarScreen(store: Store) {
     val data by produceState(MonthData(emptyList(), emptyList()), version, monthText, settings.conditions) {
         val from = dayStartMs(first)
         val to = dayStartMs(month.plusMonths(1).atDay(1))
-        value = store.ask { MonthData(mealsBetween(from, to), symptomsBetween(from, to)) } ?: value
+        value = store.ask { MonthData(mealsBetween(from, to), symptomsBetween(from, to), medsBetween(from, to), readingsBetween(from, to)) } ?: value
     }
     val mealsByDay = data.meals.groupBy { localDate(it.eatenAtMs) }
     val symptomsByDay = data.symptoms.groupBy { localDate(it.atMs) }
@@ -148,9 +153,15 @@ fun CalendarScreen(store: Store) {
             val symptoms = symptomsByDay[day].orEmpty()
             SectionTitle(dateYearLabel(dayStartMs(day)))
             Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (meals.isEmpty() && symptoms.isEmpty()) Hint(if (day.isAfter(today)) "Still to come." else "Nothing logged.", Modifier.padding(horizontal = 0.dp))
+                val dayMeds = data.meds.filter { localDate(it.atMs) == day }
+                val dayReadings = data.readings.filter { localDate(it.reading.atMs) == day }
+                if (meals.isEmpty() && symptoms.isEmpty() && dayMeds.isEmpty() && dayReadings.isEmpty()) {
+                    Hint(if (day.isAfter(today)) "Still to come." else "Nothing logged.", Modifier.padding(horizontal = 0.dp))
+                }
                 meals.forEach { m -> MealRow(m, onClick = { store.showMeal.tryEmit(m.id) }) }
                 symptoms.forEach { s -> DaySymptom(store, s) }
+                dayReadings.forEach { r -> ReadingRow(r, onClick = { store.showReading.tryEmit(r.reading.id) }) }
+                dayMeds.forEach { m -> MedRow(m, onClick = { store.showMed.tryEmit(m.id) }) }
             }
         }
         Spacer(Modifier.height(32.dp))

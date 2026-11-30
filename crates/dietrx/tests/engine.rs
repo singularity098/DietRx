@@ -131,3 +131,118 @@ fn recent_meals_count_repeats() {
     assert_eq!(r[0].text, "coffee");
     assert_eq!(r[0].times, 2);
 }
+
+fn med(e: &Engine, at: i64, name: &str) {
+    e.log_meds(vec![MedInput { at_ms: at, name: name.into(), dose: String::new(), notes: String::new() }]).unwrap();
+}
+
+fn bowel(e: &Engine, at: i64, bristol: u8) -> String {
+    e.log_reading(ReadingInput {
+        at_ms: at,
+        kind: ReadingKind::Bowel,
+        systolic: None,
+        diastolic: None,
+        heart_rate: None,
+        position: Position::Unknown,
+        ecg: EcgResult::Unknown,
+        bristol: Some(bristol),
+        notes: String::new(),
+    })
+    .unwrap()
+}
+
+fn bp(e: &Engine, at: i64, sys: u32, dia: u32, hr: u32) -> String {
+    e.log_reading(ReadingInput {
+        at_ms: at,
+        kind: ReadingKind::BloodPressure,
+        systolic: Some(sys),
+        diastolic: Some(dia),
+        heart_rate: Some(hr),
+        position: Position::Sitting,
+        ecg: EcgResult::Unknown,
+        bristol: None,
+        notes: String::new(),
+    })
+    .unwrap()
+}
+
+#[test]
+fn medications_check_meals_and_explain_constipation() {
+    let (e, dir) = engine();
+    let mut s = e.settings();
+    s.my_meds = vec![MyMed { name: "Synthroid".into(), dose: "75 mcg".into() }];
+    e.set_settings(s).unwrap();
+    // A routine medication is checked against what's being eaten.
+    let a = e.analyze_text("a large coffee".into());
+    assert!(a.med_notes.iter().any(|n| n.starts_with("Synthroid:") && n.contains("coffee")), "{:?}", a.med_notes);
+    // Something typed that isn't on the list is kept, with nothing assumed.
+    med(&e, T0, "Grandma's tonic");
+    assert!(!med_detail("Grandma's tonic".into()).known);
+    let d = med_detail("ferrous sulfate".into());
+    assert!(d.known && d.motility < 0.0 && d.foods.iter().any(|f| f.contains("Coffee")));
+    // Iron the morning before hard stools is a suspect.
+    med(&e, T0 + DAY, "Ferrous sulfate");
+    let hard = bowel(&e, T0 + 2 * DAY, 1);
+    let sus = e.reading_suspects(hard);
+    assert!(sus.iter().any(|s| s.meal_name == "Ferrous sulfate" && !s.med_id.is_empty()), "{sus:?}");
+    assert_eq!(e.meds_between(0, i64::MAX).len(), 2);
+    assert_eq!(e.recent_med_names(5).len(), 2);
+    // Kept, exported and imported.
+    let json = e.export_json(T0).unwrap();
+    drop(e);
+    let e = Engine::new(dir.path().to_string_lossy().into()).unwrap();
+    assert_eq!(e.counts().meds, 2);
+    assert_eq!(e.counts().readings, 1);
+    let (other, _d2) = engine();
+    let r = other.import_json(json, false).unwrap();
+    assert_eq!((r.meds, r.readings), (2, 1));
+    assert_eq!(other.settings().my_meds.len(), 1);
+}
+
+#[test]
+fn motility_patterns_from_bowel_movements() {
+    let (e, _d) = engine();
+    // Two weeks: coffee mornings bring looser stools; magnesium citrate days too.
+    for day in 0..14 {
+        let t = T0 + day * DAY;
+        if day % 2 == 0 {
+            meal(&e, t + 7 * H, "a large coffee");
+            bowel(&e, t + 8 * H, 6);
+        } else {
+            meal(&e, t + 7 * H, "a cup of tea");
+            bowel(&e, t + 8 * H, 3);
+        }
+        meal(&e, t + 12 * H, "rice and chicken");
+    }
+    let r = e.motility_report(T0 + 14 * DAY);
+    assert!(!r.summary.is_empty());
+    let coffee = r.effects.iter().find(|x| x.subject == "coffee").expect("a coffee effect");
+    assert_eq!(coffee.direction, Motility::Speeds);
+    assert_eq!(coffee.expected, Some(Motility::Speeds));
+    assert!(r.known.iter().any(|k| k.name == "coffee"));
+    // Loose stools are events that patterns can find.
+    assert!(e.patterns().iter().any(|p| p.symptom == "stool_loose"), "{:?}", e.patterns());
+}
+
+#[test]
+fn blood_pressure_and_caffeine() {
+    let (e, _d) = engine();
+    for day in 0..10 {
+        let t = T0 + day * DAY;
+        if day % 2 == 0 {
+            meal(&e, t + 8 * H, "2 cups of coffee");
+            bp(&e, t + 9 * H, 138, 86, 84);
+        } else {
+            meal(&e, t + 8 * H, "oatmeal");
+            bp(&e, t + 9 * H, 122, 78, 70);
+        }
+    }
+    let v = e.vitals_summary(T0 + 10 * DAY);
+    assert!(v.bp.contains("130/82"), "{}", v.bp);
+    assert_eq!(v.bp_category, "Stage 1 high");
+    assert!(v.effects.iter().any(|x| x.contains("systolic") && x.contains("caffeine")), "{:?}", v.effects);
+    let high = e.readings_between(T0, T0 + DAY)[0].clone();
+    assert_eq!(high.category, "Stage 1 high");
+    let sus = e.reading_suspects(high.reading.id);
+    assert!(sus.iter().any(|s| s.triggers.iter().any(|t| t.contains("caffeine"))), "{sus:?}");
+}

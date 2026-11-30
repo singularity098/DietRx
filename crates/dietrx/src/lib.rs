@@ -8,6 +8,9 @@
 //! * `label`: ingredient lists, nutrition panels, Open Food Facts
 //! * `menu`: restaurant menus, read from photos, every dish scored
 //! * `symptoms`: symptoms, suspects and patterns
+//! * `meds`: medications and supplements, their gut effects and food interactions
+//! * `readings`: blood pressure, ECGs and bowel movements
+//! * `motility`: what speeds the gut up or slows it down
 //!
 //! Everything is kept in one JSON file, `data.json`, written at once on
 //! every change (to a temporary file, then renamed).
@@ -25,14 +28,19 @@ pub mod analyze;
 pub mod conditions;
 pub mod kb;
 pub mod label;
+pub mod meds;
 pub mod menu;
 pub mod model;
+pub mod motility;
+pub mod readings;
 pub mod symptoms;
 pub mod triggers;
 
 pub use label::ParsedLabel;
 pub use menu::{Coverage, MenuAnalysis, MenuItem, OcrLine};
 pub use model::*;
+pub use motility::{MotilityEffect, MotilityKnown, MotilityReport};
+pub use readings::{ReadingView, VitalsSummary};
 pub use symptoms::{Pattern, PatternKind, Suspect};
 
 uniffi::setup_scaffolding!();
@@ -148,6 +156,8 @@ pub struct ImportResult {
     pub meals: u32,
     pub symptoms: u32,
     pub products: u32,
+    pub meds: u32,
+    pub readings: u32,
 }
 
 #[derive(Debug, Clone, PartialEq, uniffi::Record)]
@@ -155,6 +165,44 @@ pub struct Counts {
     pub meals: u32,
     pub symptoms: u32,
     pub products: u32,
+    pub meds: u32,
+    pub readings: u32,
+}
+
+/// A medication or supplement on the list to pick from.
+#[derive(Debug, Clone, PartialEq, uniffi::Record)]
+pub struct MedInfo {
+    pub name: String,
+    /// Brand and other names it goes by.
+    pub aliases: Vec<String>,
+    pub group: String,
+    /// "SSRI antidepressant".
+    pub class_label: String,
+    pub supplement: bool,
+    /// + speeds the gut, − slows it.
+    pub motility: f64,
+}
+
+/// What's known about a medication or supplement (by the name it was logged as).
+#[derive(Debug, Clone, PartialEq, uniffi::Record)]
+pub struct MedDetail {
+    pub name: String,
+    /// It's on DietRx's list (anything else is kept as typed, with nothing known).
+    pub known: bool,
+    /// The list's name for it, when it was logged under another.
+    pub listed_as: String,
+    pub class_label: String,
+    pub group: String,
+    pub supplement: bool,
+    pub motility: f64,
+    /// "Slows the gut down", or empty.
+    pub motility_word: String,
+    pub motility_why: String,
+    pub about: String,
+    /// Foods and drinks that matter with it.
+    pub foods: Vec<String>,
+    /// Symptoms it commonly brings on.
+    pub side_effects: Vec<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, uniffi::Record)]
@@ -215,6 +263,46 @@ impl Inner {
 #[derive(uniffi::Object)]
 pub struct Engine {
     inner: Mutex<Inner>,
+}
+
+/// The medications taken around a time: the routine ones, and any logged in
+/// the 12 hours before (or 2 after).
+fn taken_meds(db: &Database, at_ms: i64) -> Vec<(String, &'static meds::Class)> {
+    let h = 3_600_000;
+    let mut out: Vec<(String, &'static meds::Class)> = Vec::new();
+    let logged = db.meds.iter().filter(|m| m.at_ms >= at_ms - 12 * h && m.at_ms <= at_ms + 2 * h).map(|m| m.name.as_str());
+    for name in db.settings.my_meds.iter().map(|m| m.name.as_str()).chain(logged) {
+        if let Some(d) = meds::lookup(name) {
+            if !out.iter().any(|(n, _)| n.eq_ignore_ascii_case(name.trim())) {
+                out.push((name.trim().to_string(), d.class()));
+            }
+        }
+    }
+    out
+}
+
+fn analysis_with(meal: &Meal, chosen: &[ChosenCondition], taken: &[(String, &'static meds::Class)]) -> MealAnalysis {
+    let taken: Vec<analyze::TakenMed> = taken.iter().map(|(n, c)| (n.as_str(), *c)).collect();
+    let mut a = match &meal.label {
+        Some(l) => label::analyze_label_with(l, chosen, &taken),
+        None => analyze::analyze_text_with(&meal.text, chosen, &taken),
+    };
+    if !meal.name.trim().is_empty() {
+        a.title = meal.name.trim().to_string();
+    }
+    a
+}
+
+fn med_doses(db: &Database) -> Vec<symptoms::MedDose> {
+    db.meds.iter().map(|m| symptoms::MedDose { id: m.id.clone(), name: m.name.trim().to_string(), at_ms: m.at_ms, drug: meds::lookup(&m.name) }).collect()
+}
+
+/// Symptoms, with readings counted as the events they stand for.
+fn symptom_events(db: &Database) -> Vec<SymptomLog> {
+    let mut v: Vec<SymptomLog> = db.symptoms.clone();
+    v.extend(db.readings.iter().flat_map(readings::events));
+    v.sort_by_key(|s| s.at_ms);
+    v
 }
 
 fn analysis_of(meal: &Meal, chosen: &[ChosenCondition]) -> MealAnalysis {
@@ -317,13 +405,21 @@ impl Engine {
     // -------------------------------------------------------- analysis
 
     pub fn analyze_text(&self, text: String) -> MealAnalysis {
-        let chosen = self.lock().db.settings.conditions.clone();
-        analyze::analyze_text(&text, &chosen)
+        let (chosen, taken) = {
+            let g = self.lock();
+            (g.db.settings.conditions.clone(), taken_meds(&g.db, now_ms()))
+        };
+        let taken: Vec<analyze::TakenMed> = taken.iter().map(|(n, c)| (n.as_str(), *c)).collect();
+        analyze::analyze_text_with(&text, &chosen, &taken)
     }
 
     pub fn analyze_label(&self, label: LabelInput) -> MealAnalysis {
-        let chosen = self.lock().db.settings.conditions.clone();
-        label::analyze_label(&label, &chosen)
+        let (chosen, taken) = {
+            let g = self.lock();
+            (g.db.settings.conditions.clone(), taken_meds(&g.db, now_ms()))
+        };
+        let taken: Vec<analyze::TakenMed> = taken.iter().map(|(n, c)| (n.as_str(), *c)).collect();
+        label::analyze_label_with(&label, &chosen, &taken)
     }
 
     /// A restaurant menu's pages (their text, one per photo): every dish on
@@ -378,7 +474,7 @@ impl Engine {
     pub fn analyze_meal(&self, id: String) -> Option<MealAnalysis> {
         let g = self.lock();
         let m = g.db.meals.iter().find(|m| m.id == id)?;
-        Some(analysis_of(m, &g.db.settings.conditions))
+        Some(analysis_with(m, &g.db.settings.conditions, &taken_meds(&g.db, m.eaten_at_ms)))
     }
 
     /// Meals eaten in [from, to), oldest first.
@@ -497,14 +593,155 @@ impl Engine {
         let from = log.at_ms - 8 * 86_400_000;
         let meals: Vec<Meal> = g.db.meals.iter().filter(|m| m.eaten_at_ms >= from && m.eaten_at_ms <= log.at_ms).cloned().collect();
         let comps = meal_comps(&meals);
-        symptoms::suspects(log, &comps, &g.db.settings.conditions)
+        symptoms::suspects(log, &comps, &g.db.settings.conditions, &med_doses(&g.db))
     }
 
-    /// Triggers and foods that keep coming before a symptom.
+    /// Triggers, foods and medications that keep coming before a symptom
+    /// (or an out-of-the-ordinary reading).
     pub fn patterns(&self) -> Vec<Pattern> {
         let g = self.lock();
         let comps = meal_comps(&g.db.meals);
-        symptoms::patterns(&g.db.symptoms, &comps)
+        symptoms::patterns(&symptom_events(&g.db), &comps, &med_doses(&g.db))
+    }
+
+    // -------------------------------------------------------- medications
+
+    pub fn log_meds(&self, inputs: Vec<MedInput>) -> Result<()> {
+        let mut g = self.lock();
+        for input in inputs {
+            if input.name.trim().is_empty() {
+                continue;
+            }
+            g.db.meds.push(MedLog { id: new_id(), at_ms: input.at_ms, name: input.name.trim().to_string(), dose: input.dose.trim().to_string(), notes: input.notes });
+        }
+        g.db.meds.sort_by_key(|m| m.at_ms);
+        g.save()
+    }
+
+    pub fn update_med(&self, id: String, input: MedInput) -> Result<()> {
+        let mut g = self.lock();
+        let m = g.db.meds.iter_mut().find(|m| m.id == id).ok_or(DietError::NotFound { msg: "That entry is gone".into() })?;
+        m.at_ms = input.at_ms;
+        m.name = input.name.trim().to_string();
+        m.dose = input.dose.trim().to_string();
+        m.notes = input.notes;
+        g.db.meds.sort_by_key(|m| m.at_ms);
+        g.save()
+    }
+
+    pub fn delete_med(&self, id: String) -> Result<()> {
+        let mut g = self.lock();
+        g.db.meds.retain(|m| m.id != id);
+        g.save()
+    }
+
+    pub fn med(&self, id: String) -> Option<MedLog> {
+        self.lock().db.meds.iter().find(|m| m.id == id).cloned()
+    }
+
+    pub fn meds_between(&self, from_ms: i64, to_ms: i64) -> Vec<MedLog> {
+        self.lock().db.meds.iter().filter(|m| m.at_ms >= from_ms && m.at_ms < to_ms).cloned().collect()
+    }
+
+    /// Names logged before, most often first (for picking again).
+    pub fn recent_med_names(&self, limit: u32) -> Vec<String> {
+        let g = self.lock();
+        let mut counts: Vec<(String, u32, i64)> = Vec::new();
+        for m in &g.db.meds {
+            match counts.iter_mut().find(|c| c.0.eq_ignore_ascii_case(&m.name)) {
+                Some(c) => {
+                    c.1 += 1;
+                    c.2 = c.2.max(m.at_ms);
+                }
+                None => counts.push((m.name.clone(), 1, m.at_ms)),
+            }
+        }
+        counts.sort_by(|a, b| b.1.cmp(&a.1).then(b.2.cmp(&a.2)));
+        counts.into_iter().take(limit as usize).map(|c| c.0).collect()
+    }
+
+    // -------------------------------------------------------- readings
+
+    pub fn log_reading(&self, input: ReadingInput) -> Result<String> {
+        let mut g = self.lock();
+        let id = new_id();
+        g.db.readings.push(reading_from(id.clone(), input));
+        g.db.readings.sort_by_key(|r| r.at_ms);
+        g.save()?;
+        Ok(id)
+    }
+
+    pub fn update_reading(&self, id: String, input: ReadingInput) -> Result<()> {
+        let mut g = self.lock();
+        let r = g.db.readings.iter_mut().find(|r| r.id == id).ok_or(DietError::NotFound { msg: "That reading is gone".into() })?;
+        *r = reading_from(id, input);
+        g.db.readings.sort_by_key(|r| r.at_ms);
+        g.save()
+    }
+
+    pub fn delete_reading(&self, id: String) -> Result<()> {
+        let mut g = self.lock();
+        g.db.readings.retain(|r| r.id != id);
+        g.save()
+    }
+
+    pub fn reading(&self, id: String) -> Option<ReadingView> {
+        let g = self.lock();
+        let r = g.db.readings.iter().find(|r| r.id == id)?;
+        Some(readings::view(r, &g.db.readings))
+    }
+
+    /// Readings taken in [from, to), oldest first, with what each means.
+    pub fn readings_between(&self, from_ms: i64, to_ms: i64) -> Vec<ReadingView> {
+        let g = self.lock();
+        g.db.readings.iter().filter(|r| r.at_ms >= from_ms && r.at_ms < to_ms).map(|r| readings::view(r, &g.db.readings)).collect()
+    }
+
+    /// The meals and medications most likely behind an out-of-the-ordinary reading.
+    pub fn reading_suspects(&self, reading_id: String) -> Vec<Suspect> {
+        let g = self.lock();
+        let Some(r) = g.db.readings.iter().find(|r| r.id == reading_id) else { return Vec::new() };
+        let Some(log) = readings::main_event(r) else { return Vec::new() };
+        let from = log.at_ms - 8 * 86_400_000;
+        let meals: Vec<Meal> = g.db.meals.iter().filter(|m| m.eaten_at_ms >= from && m.eaten_at_ms <= log.at_ms).cloned().collect();
+        let comps = meal_comps(&meals);
+        symptoms::suspects(&log, &comps, &g.db.settings.conditions, &med_doses(&g.db))
+    }
+
+    /// Blood pressure and heart lately, and what seems to move them.
+    pub fn vitals_summary(&self, now_ms: i64) -> VitalsSummary {
+        let g = self.lock();
+        let from = now_ms - 91 * 86_400_000;
+        let meals: Vec<Meal> = g.db.meals.iter().filter(|m| m.eaten_at_ms >= from).cloned().collect();
+        let comps = meal_comps(&meals);
+        readings::summary(&g.db.readings, &comps, &med_doses(&g.db), now_ms)
+    }
+
+    /// Your gut's pace lately, what you've had that moves it, and what seems
+    /// to speed you up or slow you down.
+    pub fn motility_report(&self, now_ms: i64) -> MotilityReport {
+        let g = self.lock();
+        let from = now_ms - 120 * 86_400_000;
+        let mut outcomes: Vec<motility::Outcome> = g
+            .db
+            .readings
+            .iter()
+            .filter(|r| r.kind == ReadingKind::Bowel && r.at_ms >= from)
+            .filter_map(|r| Some(motility::Outcome { at_ms: r.at_ms, bristol: r.bristol?.clamp(1, 7) as f64 }))
+            .collect();
+        for s in g.db.symptoms.iter().filter(|s| s.at_ms >= from && s.severity >= 4) {
+            match s.symptom.as_str() {
+                "constipation" => outcomes.push(motility::Outcome { at_ms: s.at_ms, bristol: 1.5 }),
+                "diarrhea" => outcomes.push(motility::Outcome { at_ms: s.at_ms, bristol: 6.5 }),
+                _ => {}
+            }
+        }
+        outcomes.sort_by_key(|o| o.at_ms);
+        let meals: Vec<Meal> = g.db.meals.iter().filter(|m| m.eaten_at_ms >= from - 3 * 86_400_000).cloned().collect();
+        let comps = meal_comps(&meals);
+        let doses: Vec<symptoms::MedDose> = med_doses(&g.db).into_iter().filter(|d| d.at_ms >= from - 3 * 86_400_000).collect();
+        let mine: Vec<String> = g.db.settings.my_meds.iter().map(|m| m.name.clone()).collect();
+        motility::report(&outcomes, &comps, &doses, &mine, now_ms)
     }
 
     // -------------------------------------------------------- products
@@ -524,7 +761,13 @@ impl Engine {
 
     pub fn counts(&self) -> Counts {
         let g = self.lock();
-        Counts { meals: g.db.meals.len() as u32, symptoms: g.db.symptoms.len() as u32, products: g.db.products.len() as u32 }
+        Counts {
+            meals: g.db.meals.len() as u32,
+            symptoms: g.db.symptoms.len() as u32,
+            products: g.db.products.len() as u32,
+            meds: g.db.meds.len() as u32,
+            readings: g.db.readings.len() as u32,
+        }
     }
 
     pub fn export_json(&self, now_ms: i64) -> Result<String> {
@@ -543,10 +786,16 @@ impl Engine {
         }
         let mut g = self.lock();
         let incoming = file.db;
-        let mut r = ImportResult { meals: 0, symptoms: 0, products: 0 };
+        let mut r = ImportResult { meals: 0, symptoms: 0, products: 0, meds: 0, readings: 0 };
         if replace {
             let uri = g.db.settings.export_uri.clone();
-            r = ImportResult { meals: incoming.meals.len() as u32, symptoms: incoming.symptoms.len() as u32, products: incoming.products.len() as u32 };
+            r = ImportResult {
+                meals: incoming.meals.len() as u32,
+                symptoms: incoming.symptoms.len() as u32,
+                products: incoming.products.len() as u32,
+                meds: incoming.meds.len() as u32,
+                readings: incoming.readings.len() as u32,
+            };
             g.db = incoming;
             g.db.settings.export_uri = uri;
         } else {
@@ -568,20 +817,135 @@ impl Engine {
                     r.products += 1;
                 }
             }
+            for m in incoming.meds {
+                if !g.db.meds.iter().any(|x| x.id == m.id) {
+                    g.db.meds.push(m);
+                    r.meds += 1;
+                }
+            }
+            for x in incoming.readings {
+                if !g.db.readings.iter().any(|y| y.id == x.id) {
+                    g.db.readings.push(x);
+                    r.readings += 1;
+                }
+            }
             for c in incoming.settings.conditions {
                 if !g.db.settings.conditions.iter().any(|x| x.id == c.id) {
                     g.db.settings.conditions.push(c);
                 }
             }
+            for m in incoming.settings.my_meds {
+                if !g.db.settings.my_meds.iter().any(|x| x.name.eq_ignore_ascii_case(&m.name)) {
+                    g.db.settings.my_meds.push(m);
+                }
+            }
             g.db.meals.sort_by_key(|m| m.eaten_at_ms);
             g.db.symptoms.sort_by_key(|s| s.at_ms);
+            g.db.meds.sort_by_key(|m| m.at_ms);
+            g.db.readings.sort_by_key(|r| r.at_ms);
         }
         g.save()?;
         Ok(r)
     }
 }
 
+fn reading_from(id: String, i: ReadingInput) -> Reading {
+    Reading {
+        id,
+        at_ms: i.at_ms,
+        kind: i.kind,
+        systolic: i.systolic,
+        diastolic: i.diastolic,
+        heart_rate: i.heart_rate,
+        position: i.position,
+        ecg: i.ecg,
+        bristol: i.bristol.map(|b| b.clamp(1, 7)),
+        notes: i.notes,
+    }
+}
+
 // ------------------------------------------------------------------ free functions
+
+/// Every medication and supplement on the list, by group then name.
+#[uniffi::export]
+pub fn med_catalog() -> Vec<MedInfo> {
+    let mut v: Vec<MedInfo> = meds::DRUGS
+        .iter()
+        .map(|d| {
+            let c = d.class();
+            MedInfo {
+                name: d.name.into(),
+                aliases: d.aliases.iter().map(|a| a.to_string()).collect(),
+                group: c.group.into(),
+                class_label: c.label.into(),
+                supplement: c.supplement,
+                motility: d.motility(),
+            }
+        })
+        .collect();
+    v.sort_by(|a, b| {
+        let gi = |g: &str| meds::GROUPS.iter().position(|x| *x == g).unwrap_or(99);
+        gi(&a.group).cmp(&gi(&b.group)).then(a.name.to_lowercase().cmp(&b.name.to_lowercase()))
+    });
+    v
+}
+
+#[uniffi::export]
+pub fn med_groups() -> Vec<String> {
+    meds::GROUPS.iter().map(|g| g.to_string()).collect()
+}
+
+/// What's known about a medication or supplement, by any of its names.
+#[uniffi::export]
+pub fn med_detail(name: String) -> MedDetail {
+    let name = name.trim().to_string();
+    match meds::lookup(&name) {
+        Some(d) => {
+            let c = d.class();
+            let m = d.motility();
+            MedDetail {
+                listed_as: if d.name.eq_ignore_ascii_case(&name) { String::new() } else { d.name.into() },
+                name,
+                known: true,
+                class_label: c.label.into(),
+                group: c.group.into(),
+                supplement: c.supplement,
+                motility: m,
+                motility_word: meds::motility_word(m).into(),
+                motility_why: if m.abs() >= 0.2 { c.motility_why.into() } else { String::new() },
+                about: c.about.into(),
+                foods: c.foods.iter().map(|f| f.2.to_string()).fold(Vec::new(), |mut v, n| {
+                    if !v.contains(&n) {
+                        v.push(n);
+                    }
+                    v
+                }),
+                side_effects: c.effects.iter().filter_map(|e| symptoms::by_id(e)).map(|s| s.name.to_string()).collect(),
+            }
+        }
+        None => MedDetail {
+            name,
+            known: false,
+            listed_as: String::new(),
+            class_label: String::new(),
+            group: String::new(),
+            supplement: false,
+            motility: 0.0,
+            motility_word: String::new(),
+            motility_why: String::new(),
+            about: String::new(),
+            foods: Vec::new(),
+            side_effects: Vec::new(),
+        },
+    }
+}
+
+/// "Type 4 · Smooth, soft sausage".
+#[uniffi::export]
+pub fn bristol_label(bristol: u8) -> String {
+    let t = bristol.clamp(1, 7);
+    format!("Type {t} · {}", readings::bristol_name(t))
+}
 
 #[uniffi::export]
 pub fn condition_catalog() -> Vec<ConditionInfo> {

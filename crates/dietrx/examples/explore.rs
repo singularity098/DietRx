@@ -25,6 +25,7 @@ fn main() {
         }
         for d in &a.dose_notes { println!("  • {d}"); }
         for t in &a.tradeoffs { println!("  ⇄ {t}"); }
+        for m in &a.motility { println!("  ~ {:?} gut: {} [{}] {:.2}", m.direction, m.label, m.detail, m.strength); }
         for h in &a.hidden { println!("  ! {}: {}", h.ingredient, &h.explanation[..h.explanation.len().min(70)]); }
     }
 }

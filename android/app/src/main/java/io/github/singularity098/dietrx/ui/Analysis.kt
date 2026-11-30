@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import io.github.singularity098.dietrx.core.ConditionScore
 import io.github.singularity098.dietrx.core.Coverage
 import io.github.singularity098.dietrx.core.MealAnalysis
+import io.github.singularity098.dietrx.core.MotilityNote
 import io.github.singularity098.dietrx.core.Totals
 
 private val Benefit = Color(0xFF5FD39A)
@@ -85,9 +86,38 @@ fun AnalysisView(a: MealAnalysis, noConditions: Boolean, onChooseConditions: () 
         if (a.tradeoffs.isNotEmpty()) {
             NoteCard(AppIcons.Scale, "Trade-offs", a.tradeoffs)
         }
+        if (a.medNotes.isNotEmpty()) {
+            NoteCard(AppIcons.Pill, "With your medications", a.medNotes + "Information, not medical advice: ask your pharmacist what applies to you.", color = scoreColor(6))
+        }
+        if (a.motility.isNotEmpty()) MotilityCard(a.motility)
         TotalsCard(a.totals, a.doseNotes)
         if (a.notes.isNotEmpty()) {
             NoteCard(AppIcons.Info, "Good to know", a.notes)
+        }
+    }
+}
+
+/** What in a meal speeds the gut up or slows it down. */
+@Composable
+fun MotilityCard(notes: List<MotilityNote>) {
+    Panel(Modifier.fillMaxWidth()) {
+        Row(Modifier.padding(14.dp)) {
+            PaintedIcon(AppIcons.Pulse, Modifier.size(22.dp))
+            Column(Modifier.padding(start = 12.dp).weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text("Gut movement", style = MaterialTheme.typography.titleSmall)
+                notes.forEach { m ->
+                    Column {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(m.label.replaceFirstChar(Char::uppercase), Modifier.weight(1f, fill = false), style = MaterialTheme.typography.bodyLarge)
+                            Tag(motilityWord(m.direction), motilityColor(m.direction), Modifier.padding(start = 6.dp))
+                        }
+                        if (m.detail.isNotBlank() && m.detail != m.label) {
+                            Text(m.detail, style = MaterialTheme.typography.bodySmall, color = LocalLook.current.accent)
+                        }
+                        Text(m.why, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+            }
         }
     }
 }

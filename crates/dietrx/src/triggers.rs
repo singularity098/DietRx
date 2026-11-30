@@ -81,6 +81,9 @@ pub enum T {
     Salicylate,
     Arginine,
     Lysine,
+    /// A food's own effect on gut movement beyond what its other triggers
+    /// explain (kiwi, prunes): + speeds, − slows. A level, signed.
+    Motility,
     // Worked out from the others for the whole meal (never in foods.txt).
     /// Glycemic load, softened by the meal's protein, fat and fibre.
     Gl,
@@ -180,6 +183,7 @@ info! {
     Salicylate "salicylate" "mg" "salicylates";
     Arginine "arginine" "mg" "arginine";
     Lysine "lysine" "mg" "lysine";
+    Motility "motility" "" "foods that move the gut";
     Gl "gl" "" "glycemic load";
     NetCarbs "net_carbs" "g" "net carbs";
     Starch "starch" "g" "starch";

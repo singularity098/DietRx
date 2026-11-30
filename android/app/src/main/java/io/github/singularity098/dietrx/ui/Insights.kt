@@ -29,13 +29,20 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.singularity098.dietrx.Store
 import io.github.singularity098.dietrx.core.ConditionGuide
 import io.github.singularity098.dietrx.core.GuideFood
+import io.github.singularity098.dietrx.core.MotilityReport
+import io.github.singularity098.dietrx.core.VitalsSummary
 import io.github.singularity098.dietrx.core.Pattern
 import io.github.singularity098.dietrx.core.PatternKind
 import io.github.singularity098.dietrx.core.Suspect
 import io.github.singularity098.dietrx.core.SymptomLog
 import io.github.singularity098.dietrx.core.conditionGuide
 
-private class InsightData(val patterns: List<Pattern>, val recent: List<Pair<SymptomLog, Suspect?>>)
+private class InsightData(
+    val patterns: List<Pattern>,
+    val recent: List<Pair<SymptomLog, Suspect?>>,
+    val vitals: VitalsSummary,
+    val gut: MotilityReport,
+)
 
 @Composable
 fun InsightsScreen(store: Store, onLogSymptom: () -> Unit) {
@@ -54,7 +61,7 @@ fun InsightsScreen(store: Store, onLogSymptom: () -> Unit) {
                 .sortedByDescending { it.atMs }
                 .take(8)
                 .map { it to suspects(it.id).firstOrNull() }
-            InsightData(patterns(), recent)
+            InsightData(patterns(), recent, vitalsSummary(now), motilityReport(now))
         }
     }
 
@@ -84,7 +91,14 @@ fun InsightsScreen(store: Store, onLogSymptom: () -> Unit) {
             item {
                 Panel(Modifier.fillMaxWidth()) {
                     Row(Modifier.padding(14.dp), verticalAlignment = Alignment.Top) {
-                        PaintedIcon(if (p.kind == PatternKind.FOOD) AppIcons.Carrot else AppIcons.Pulse, Modifier.size(22.dp))
+                        PaintedIcon(
+                            when (p.kind) {
+                                PatternKind.FOOD -> AppIcons.Carrot
+                                PatternKind.MEDICATION -> AppIcons.Pill
+                                PatternKind.TRIGGER -> AppIcons.Pulse
+                            },
+                            Modifier.size(22.dp),
+                        )
                         Column(Modifier.padding(start = 12.dp).weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text(
@@ -122,6 +136,9 @@ fun InsightsScreen(store: Store, onLogSymptom: () -> Unit) {
                 }
             }
         }
+
+        d?.gut?.let { gut -> gutSection(gut) }
+        d?.vitals?.let { v -> vitalsSection(v) }
 
         item { SectionTitle("Your guides", Modifier.padding(start = 0.dp)) }
         if (settings.conditions.isEmpty()) {
@@ -210,5 +227,82 @@ private fun GuideRow(f: GuideFood) {
                 if (f.why.isNotEmpty()) Text(f.why, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
+    }
+}
+
+/** How fast your gut has been moving, what you've had that moves it, and what seems to move you. */
+private fun androidx.compose.foundation.lazy.LazyListScope.gutSection(gut: MotilityReport) {
+    item { SectionTitle("Gut motility", Modifier.padding(start = 0.dp)) }
+    if (gut.summary.isEmpty() && gut.effects.isEmpty() && gut.known.isEmpty()) {
+        item {
+            Hint(
+                "Log bowel movements (BP · ECG · gut on Today, then Bowel movement) and DietRx compares them with the foods, medications and supplements known to speed the gut up or slow it down: coffee, sugar alcohols, prunes, kiwi, fibre and magnesium one way; fatty meals, iron, calcium, opioids and GLP-1 medicines the other.",
+                Modifier.padding(horizontal = 0.dp),
+            )
+        }
+        return
+    }
+    if (gut.summary.isNotEmpty()) {
+        item { NoteCard(AppIcons.Leaf, "Lately", gut.summary) }
+    }
+    gut.effects.forEach { e ->
+        item {
+            Panel(Modifier.fillMaxWidth()) {
+                Row(Modifier.padding(14.dp), verticalAlignment = Alignment.Top) {
+                    PaintedIcon(if (e.medication) AppIcons.Pill else AppIcons.Carrot, Modifier.size(22.dp))
+                    Column(Modifier.padding(start = 12.dp).weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(e.subject.replaceFirstChar(Char::uppercase), Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
+                            Tag(motilityWord(e.direction), motilityColor(e.direction))
+                        }
+                        Text(e.text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+            }
+        }
+    }
+    if (gut.known.isNotEmpty()) {
+        item {
+            Panel(Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("In the last week: known to move the gut", style = MaterialTheme.typography.titleSmall)
+                    gut.known.forEach { k ->
+                        Column {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                if (k.medication) PaintedIcon(AppIcons.Pill, Modifier.padding(end = 6.dp).size(16.dp))
+                                Text(
+                                    k.name.replaceFirstChar(Char::uppercase) + if (k.times > 0u) " ×${k.times}" else "",
+                                    Modifier.weight(1f, fill = false),
+                                    style = MaterialTheme.typography.bodyLarge,
+                                )
+                                Tag(motilityWord(k.direction), motilityColor(k.direction), Modifier.padding(start = 6.dp))
+                            }
+                            Text(k.why, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
+                }
+            }
+        }
+    }
+    item {
+        Hint(
+            "Bristol types 1–2 are hard (slow), 3–5 the usual range, 6–7 loose (fast). A link in your logs is a lead, not proof; never stop a medication without asking your doctor.",
+            Modifier.padding(horizontal = 0.dp),
+        )
+    }
+}
+
+/** Blood pressure and ECGs lately, standing up, and what seems to move them. */
+private fun androidx.compose.foundation.lazy.LazyListScope.vitalsSection(v: VitalsSummary) {
+    if (v.bp.isEmpty() && v.ecg.isEmpty() && v.standing.isEmpty() && v.effects.isEmpty()) return
+    item { SectionTitle("Heart & blood pressure", Modifier.padding(start = 0.dp)) }
+    if (v.bp.isNotEmpty()) {
+        item { NoteCard(AppIcons.Pulse, "Blood pressure: ${v.bpCategory.lowercase()}", listOf(v.bp), color = levelColor(v.bpLevel)) }
+    }
+    if (v.ecg.isNotEmpty()) item { NoteCard(AppIcons.Heart, "ECGs", listOf(v.ecg)) }
+    if (v.standing.isNotEmpty()) item { NoteCard(AppIcons.Pulse, "Standing up", v.standing) }
+    if (v.effects.isNotEmpty()) item { NoteCard(AppIcons.Bulb, "What seems to move your readings", v.effects) }
+    item {
+        Hint("Information, not a diagnosis: share your readings with your doctor.", Modifier.padding(horizontal = 0.dp))
     }
 }

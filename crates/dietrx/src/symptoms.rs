@@ -69,8 +69,69 @@ pub const SYMPTOMS: &[SymptomDef] = &[
     SymptomDef { id: "other", name: "Something else", phrase: "the symptom", min_h: 0.0, max_h: 24.0, withdrawal: false, weights: &[] },
 ];
 
+/// What readings (`readings.rs`) are counted as: not picked from the list,
+/// but linked to meals and medications like symptoms are.
+pub const READING_EVENTS: &[SymptomDef] = &[
+    // Caffeine raises blood pressure within the hour for about 3 hours
+    // (Mesas et al., Am J Clin Nutr 2011: +8/+6 mmHg); a salty meal raises it
+    // in salt-sensitive people; alcohol lowers it for some hours, then
+    // raises it (Tasnim et al., Cochrane 2020); licorice and stimulants too.
+    SymptomDef { id: "bp_high", name: "High blood pressure reading", phrase: "high blood pressure readings", min_h: 0.0, max_h: 12.0, withdrawal: false,
+        weights: &[(Caffeine, 1.0), (Stimulant, 0.9), (Sodium, 0.6), (Licorice, 0.7), (Alcohol, 0.4), (Tyramine, 0.3)] },
+    // After-meal low blood pressure follows big, starchy meals and alcohol.
+    SymptomDef { id: "bp_low", name: "Low blood pressure reading", phrase: "low blood pressure readings", min_h: 0.0, max_h: 3.0, withdrawal: false,
+        weights: &[(Kcal, 0.9), (Gl, 0.8), (Alcohol, 0.8), (Carbs, 0.3)] },
+    // Atrial fibrillation after heavy drinking ("holiday heart"); extra
+    // beats with stimulants, big meals and low potassium (licorice).
+    SymptomDef { id: "ecg_irregular", name: "Irregular rhythm on an ECG", phrase: "irregular ECGs", min_h: 0.0, max_h: 24.0, withdrawal: false,
+        weights: &[(Alcohol, 1.0), (Stimulant, 1.0), (Caffeine, 0.5), (Kcal, 0.4), (Licorice, 0.5), (Gl, 0.3)] },
+    SymptomDef { id: "heart_fast", name: "Fast heart rate reading", phrase: "fast heart rate readings", min_h: 0.0, max_h: 6.0, withdrawal: false,
+        weights: &[(Caffeine, 1.0), (Stimulant, 1.0), (Alcohol, 0.7), (Gl, 0.4), (Kcal, 0.5)] },
+    SymptomDef { id: "stool_hard", name: "Hard stools (Bristol 1–2)", phrase: "hard stools", min_h: 6.0, max_h: 72.0, withdrawal: false,
+        weights: &[(Fat, 0.3), (Dairy, 0.3), (Gluten, 0.2)] },
+    SymptomDef { id: "stool_loose", name: "Loose stools (Bristol 6–7)", phrase: "loose stools", min_h: 0.5, max_h: 24.0, withdrawal: false,
+        weights: &[(Lactose, 1.0), (Sorbitol, 0.9), (Mannitol, 0.8), (Polyol, 0.9), (Fructose, 0.9), (Fructan, 0.6), (Coffee, 0.6), (Caffeine, 0.3), (Fat, 0.5), (Capsaicin, 0.6), (Alcohol, 0.6), (Motility, 0.8)] },
+];
+
 pub fn by_id(id: &str) -> Option<&'static SymptomDef> {
-    SYMPTOMS.iter().find(|s| s.id == id)
+    SYMPTOMS.iter().chain(READING_EVENTS).find(|s| s.id == id)
+}
+
+/// Symptoms (and reading events) that mean the gut moved too slowly, or too fast.
+pub fn slow_gut(id: &str) -> bool {
+    matches!(id, "constipation" | "stool_hard")
+}
+pub fn fast_gut(id: &str) -> bool {
+    matches!(id, "diarrhea" | "stool_loose")
+}
+
+/// A dose of a medication or supplement, for linking to symptoms.
+pub struct MedDose {
+    pub id: String,
+    pub name: String,
+    pub at_ms: i64,
+    pub drug: Option<&'static crate::meds::Drug>,
+}
+
+impl MedDose {
+    pub fn motility(&self) -> f64 {
+        self.drug.map(|d| d.motility()).unwrap_or(0.0)
+    }
+    /// How it could bring on a symptom, if it's known to.
+    pub fn why_for(&self, symptom: &str) -> Option<(f64, String)> {
+        let d = self.drug?;
+        let c = d.class();
+        let m = d.motility();
+        if (slow_gut(symptom) && m < -0.4) || (fast_gut(symptom) && m > 0.4) {
+            let why = if c.motility_why.is_empty() { crate::meds::motility_word(m).to_string() } else { c.motility_why.to_string() };
+            return Some(((0.3 + m.abs() * 0.12).min(0.7), format!("{}: {}", c.label, why)));
+        }
+        if c.effects.contains(&symptom) {
+            let name = by_id(symptom).map(|s| s.phrase).unwrap_or("this");
+            return Some((0.35, format!("{}: {} is a common side effect", c.label, name)));
+        }
+        None
+    }
 }
 
 /// The amount that counts as a real dose of each trigger, for weighing.
@@ -131,13 +192,15 @@ pub struct Suspect {
     pub strength: f64,
     /// "histamine: bone broth, fish sauce"
     pub triggers: Vec<String>,
+    /// A medication dose instead of a meal: its log's id (then `meal_id` is empty).
+    pub med_id: String,
 }
 
 fn harms_for_user(t: T, chosen: &[ChosenCondition]) -> bool {
     chosen.iter().filter_map(|c| crate::conditions::by_id(&c.id)).any(|c| c.rules.iter().any(|r| r.t == t && r.max > 0.0))
 }
 
-pub fn suspects(log: &SymptomLog, meals: &[MealComp], chosen: &[ChosenCondition]) -> Vec<Suspect> {
+pub fn suspects(log: &SymptomLog, meals: &[MealComp], chosen: &[ChosenCondition], meds: &[MedDose]) -> Vec<Suspect> {
     let Some(def) = by_id(&log.symptom) else { return Vec::new() };
     let mut out = Vec::new();
     let h = 3_600_000.0;
@@ -185,6 +248,7 @@ pub fn suspects(log: &SymptomLog, meals: &[MealComp], chosen: &[ChosenCondition]
             hours_before: dt.max(0.0),
             strength,
             triggers,
+            med_id: String::new(),
         });
     }
     if def.withdrawal {
@@ -194,6 +258,31 @@ pub fn suspects(log: &SymptomLog, meals: &[MealComp], chosen: &[ChosenCondition]
     }
     out.sort_by(|a, b| b.strength.total_cmp(&a.strength));
     out.truncate(4);
+    // Medications known to bring it on, taken in the day or two before
+    // (the latest dose of each): at most two.
+    let reach = def.max_h.max(24.0) * h;
+    let mut med_out: Vec<Suspect> = Vec::new();
+    for d in meds.iter().rev() {
+        let dt = (log.at_ms - d.at_ms) as f64;
+        if dt < 0.0 || dt > reach || med_out.iter().any(|s| s.meal_name == d.name) {
+            continue;
+        }
+        if let Some((strength, why)) = d.why_for(def.id) {
+            med_out.push(Suspect {
+                meal_id: String::new(),
+                meal_name: d.name.clone(),
+                eaten_at_ms: d.at_ms,
+                hours_before: dt / h,
+                strength,
+                triggers: vec![why],
+                med_id: d.id.clone(),
+            });
+        }
+    }
+    med_out.sort_by(|a, b| b.strength.total_cmp(&a.strength));
+    med_out.truncate(2);
+    out.extend(med_out);
+    out.sort_by(|a, b| b.strength.total_cmp(&a.strength));
     out
 }
 
@@ -216,6 +305,7 @@ fn withdrawal(at_ms: i64, meals: &[MealComp]) -> Option<Suspect> {
                 "You've been having about {:.0} mg of caffeine a day, but only {:.0} mg in the 24 hours before. Withdrawal peaks 1–2 days after cutting back.",
                 usual, recent
             )],
+            med_id: String::new(),
         });
     }
     None
@@ -225,6 +315,7 @@ fn withdrawal(at_ms: i64, meals: &[MealComp]) -> Option<Suspect> {
 pub enum PatternKind {
     Trigger,
     Food,
+    Medication,
 }
 
 #[derive(Debug, Clone, PartialEq, uniffi::Record)]
@@ -242,7 +333,7 @@ pub struct Pattern {
     pub text: String,
 }
 
-pub fn patterns(logs: &[SymptomLog], meals: &[MealComp]) -> Vec<Pattern> {
+pub fn patterns(logs: &[SymptomLog], meals: &[MealComp], meds: &[MedDose]) -> Vec<Pattern> {
     let h = 3_600_000.0;
     let mut out = Vec::new();
     if logs.is_empty() {
@@ -254,7 +345,7 @@ pub fn patterns(logs: &[SymptomLog], meals: &[MealComp]) -> Vec<Pattern> {
     if window.len() < 4 {
         return out;
     }
-    for def in SYMPTOMS {
+    for def in SYMPTOMS.iter().chain(READING_EVENTS) {
         let episodes: Vec<i64> = logs.iter().filter(|l| l.symptom == def.id && l.severity >= 4).map(|l| l.at_ms).collect();
         if episodes.len() < 2 {
             continue;
@@ -321,6 +412,57 @@ pub fn patterns(logs: &[SymptomLog], meals: &[MealComp]) -> Vec<Pattern> {
             let exposed: Vec<bool> = window.iter().map(|m| m.parts.iter().any(|p| p.0 == f)).collect();
             consider(PatternKind::Food, f, exposed, 2);
         }
+        // Medications, a day at a time: days with a dose against days without.
+        let day = 86_400_000i64;
+        let days: Vec<i64> = (0..).map(|i| first + i * day).take_while(|d| *d <= last).collect();
+        if days.len() >= 4 {
+            let followed: Vec<bool> = days
+                .iter()
+                .map(|&d| {
+                    episodes.iter().any(|&e| {
+                        let from = d as f64 + def.min_h * 0.5 * h;
+                        let to = (d + day) as f64 + def.max_h * h;
+                        (e as f64) >= from && (e as f64) <= to
+                    })
+                })
+                .collect();
+            let mut names: Vec<&str> = meds.iter().filter(|m| m.at_ms >= first && m.at_ms <= last).map(|m| m.name.as_str()).collect();
+            names.sort_unstable();
+            names.dedup();
+            for name in names {
+                let exposed: Vec<bool> =
+                    days.iter().map(|&d| meds.iter().any(|m| m.name == name && m.at_ms >= d && m.at_ms < d + day)).collect();
+                let (mut a, mut n1, mut b, mut n0) = (0u32, 0u32, 0u32, 0u32);
+                for (e, f) in exposed.iter().zip(&followed) {
+                    if *e {
+                        n1 += 1;
+                        a += *f as u32;
+                    } else {
+                        n0 += 1;
+                        b += *f as u32;
+                    }
+                }
+                if a < 2 || n1 < 2 || n0 < 2 {
+                    continue;
+                }
+                let lift = ((a as f64 + 0.5) / (n1 as f64 + 1.0)) / ((b as f64 + 0.5) / (n0 as f64 + 1.0));
+                if lift < 1.5 || (a as f64) < n1 as f64 * 0.4 {
+                    continue;
+                }
+                out.push(Pattern {
+                    symptom: def.id.into(),
+                    symptom_name: def.name.into(),
+                    kind: PatternKind::Medication,
+                    subject: name.to_string(),
+                    with_hits: a,
+                    with_total: n1,
+                    without_hits: b,
+                    without_total: n0,
+                    lift,
+                    text: format!("{} followed {} of {} days with {}, compared with {} of {} other days.", cap(def.phrase), a, n1, name, b, n0),
+                });
+            }
+        }
     }
     out.sort_by(|a, b| {
         let s = |p: &Pattern| p.with_hits as f64 * p.lift.ln();
@@ -328,9 +470,9 @@ pub fn patterns(logs: &[SymptomLog], meals: &[MealComp]) -> Vec<Pattern> {
     });
     // Triggers that always came together (glutamate and added glutamate in
     // the same pho) tell the same story: keep one trigger and one food of each.
-    let mut seen: Vec<(String, u32, u32, u32, u32, bool)> = Vec::new();
+    let mut seen: Vec<(String, u32, u32, u32, u32, u8)> = Vec::new();
     out.retain(|p| {
-        let key = (p.symptom.clone(), p.with_hits, p.with_total, p.without_hits, p.without_total, p.kind == PatternKind::Food);
+        let key = (p.symptom.clone(), p.with_hits, p.with_total, p.without_hits, p.without_total, match p.kind { PatternKind::Trigger => 0u8, PatternKind::Food => 1, PatternKind::Medication => 2 });
         if seen.contains(&key) {
             false
         } else {
@@ -338,7 +480,7 @@ pub fn patterns(logs: &[SymptomLog], meals: &[MealComp]) -> Vec<Pattern> {
             true
         }
     });
-    out.truncate(16);
+    out.truncate(20);
     out
 }
 

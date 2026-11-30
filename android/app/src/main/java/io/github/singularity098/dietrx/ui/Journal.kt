@@ -3,6 +3,8 @@ package io.github.singularity098.dietrx.ui
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -10,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
@@ -39,44 +42,73 @@ import io.github.singularity098.dietrx.core.Meal
 import io.github.singularity098.dietrx.core.MealAnalysis
 import io.github.singularity098.dietrx.core.MealInput
 import io.github.singularity098.dietrx.core.MealSummary
+import io.github.singularity098.dietrx.core.MedLog
+import io.github.singularity098.dietrx.core.ReadingView
 import io.github.singularity098.dietrx.core.Suspect
 import io.github.singularity098.dietrx.core.SymptomInput
 import io.github.singularity098.dietrx.core.SymptomLog
 import java.time.LocalDate
 
-private enum class Show { All, Meals, Symptoms }
+private enum class Show { All, Meals, Symptoms, Meds, Readings }
 
-/** Every meal and symptom, newest first, a day at a time. */
+/** What the Journal has open: a meal, a symptom, a medication dose or a reading. */
+data class JournalOpen(val meal: String? = null, val symptom: String? = null, val med: String? = null, val reading: String? = null)
+
+/** Every meal, symptom, medication and reading, newest first, a day at a time. */
 @Composable
 fun JournalScreen(
     store: Store,
-    openMeal: String?,
-    openSymptom: String?,
-    onOpenMeal: (String?) -> Unit,
-    onOpenSymptom: (String?) -> Unit,
+    open: JournalOpen,
+    onOpen: (JournalOpen) -> Unit,
     onLogSymptom: () -> Unit,
 ) {
+    val toMeal: (String) -> Unit = { onOpen(JournalOpen(meal = it)) }
+    val toMed: (String) -> Unit = { onOpen(JournalOpen(med = it)) }
+    val close = { onOpen(JournalOpen()) }
     when {
-        openMeal != null -> MealDetail(store, openMeal, onClose = { onOpenMeal(null) })
-        openSymptom != null -> SymptomDetail(store, openSymptom, onClose = { onOpenSymptom(null) }, onOpenMeal = { onOpenMeal(it) })
-        else -> JournalList(store, onOpenMeal = { onOpenMeal(it) }, onOpenSymptom = { onOpenSymptom(it) }, onLogSymptom = onLogSymptom)
+        open.meal != null -> MealDetail(store, open.meal, onClose = close)
+        open.symptom != null -> SymptomDetail(store, open.symptom, onClose = close, onOpenMeal = toMeal, onOpenMed = toMed)
+        open.med != null -> MedDetailPage(store, open.med, onClose = close)
+        open.reading != null -> ReadingDetail(store, open.reading, onClose = close, onOpenMeal = toMeal, onOpenMed = toMed)
+        else -> JournalList(
+            store,
+            onOpenMeal = toMeal,
+            onOpenSymptom = { onOpen(JournalOpen(symptom = it)) },
+            onOpenMed = toMed,
+            onOpenReading = { onOpen(JournalOpen(reading = it)) },
+            onLogSymptom = onLogSymptom,
+        )
     }
 }
 
+private class JournalData(val meals: List<MealSummary>, val symptoms: List<SymptomLog>, val meds: List<MedLog>, val readings: List<ReadingView>)
+
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun JournalList(store: Store, onOpenMeal: (String) -> Unit, onOpenSymptom: (String) -> Unit, onLogSymptom: () -> Unit) {
+private fun JournalList(
+    store: Store,
+    onOpenMeal: (String) -> Unit,
+    onOpenSymptom: (String) -> Unit,
+    onOpenMed: (String) -> Unit,
+    onOpenReading: (String) -> Unit,
+    onLogSymptom: () -> Unit,
+) {
     val version by store.version.collectAsStateWithLifecycle()
     val settings by store.settings.collectAsStateWithLifecycle()
     var days by rememberSaveable { mutableIntStateOf(30) }
     var show by rememberSaveable { mutableStateOf(Show.All) }
     val today = LocalDate.now()
-    val data by produceState(Pair(emptyList<MealSummary>(), emptyList<SymptomLog>()), version, days, settings.conditions) {
+    val data by produceState(JournalData(emptyList(), emptyList(), emptyList(), emptyList()), version, days, settings.conditions) {
         val from = dayStartMs(today.minusDays(days.toLong() - 1))
         val to = dayStartMs(today.plusDays(1))
-        value = store.ask { Pair(mealsBetween(from, to), symptomsBetween(from, to)) } ?: value
+        value = store.ask { JournalData(mealsBetween(from, to), symptomsBetween(from, to), medsBetween(from, to), readingsBetween(from, to)) } ?: value
     }
-    val (meals, symptoms) = data
-    val byDay = (meals.map { localDate(it.eatenAtMs) } + symptoms.map { localDate(it.atMs) }).distinct().sortedDescending()
+    val meals = data.meals
+    val symptoms = data.symptoms
+    val meds = data.meds
+    val readings = data.readings
+    val byDay = (meals.map { localDate(it.eatenAtMs) } + symptoms.map { localDate(it.atMs) } + meds.map { localDate(it.atMs) } + readings.map { localDate(it.reading.atMs) })
+        .distinct().sortedDescending()
 
     LazyColumn(
         Modifier.fillMaxSize().statusBarsPadding(),
@@ -90,26 +122,34 @@ private fun JournalList(store: Store, onOpenMeal: (String) -> Unit, onOpenSympto
             }
         }
         item {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 FilterChip(show == Show.All, { show = Show.All }, { Text("Everything") })
                 FilterChip(show == Show.Meals, { show = Show.Meals }, { Text("Meals") })
                 FilterChip(show == Show.Symptoms, { show = Show.Symptoms }, { Text("Symptoms") })
+                FilterChip(show == Show.Meds, { show = Show.Meds }, { Text("Medications") })
+                FilterChip(show == Show.Readings, { show = Show.Readings }, { Text("Readings") })
             }
         }
         if (byDay.isEmpty()) {
-            item { EmptyMessage(AppIcons.Book, "Nothing logged yet", "Meals you log from the Check tab, and how you felt, appear here.") }
+            item { EmptyMessage(AppIcons.Book, "Nothing logged yet", "Meals you log from the Check tab, how you felt, your medications and readings appear here.") }
         }
         byDay.forEach { day ->
-            val dayMeals = if (show != Show.Symptoms) meals.filter { localDate(it.eatenAtMs) == day } else emptyList()
-            val daySymptoms = if (show != Show.Meals) symptoms.filter { localDate(it.atMs) == day } else emptyList()
-            if (dayMeals.isEmpty() && daySymptoms.isEmpty()) return@forEach
+            fun on(s: Show) = show == Show.All || show == s
+            val dayMeals = if (on(Show.Meals)) meals.filter { localDate(it.eatenAtMs) == day } else emptyList()
+            val daySymptoms = if (on(Show.Symptoms)) symptoms.filter { localDate(it.atMs) == day } else emptyList()
+            val dayMeds = if (on(Show.Meds)) meds.filter { localDate(it.atMs) == day } else emptyList()
+            val dayReadings = if (on(Show.Readings)) readings.filter { localDate(it.reading.atMs) == day } else emptyList()
+            if (dayMeals.isEmpty() && daySymptoms.isEmpty() && dayMeds.isEmpty() && dayReadings.isEmpty()) return@forEach
             item(key = "d$day") { SectionTitle(dayLabel(dayStartMs(day)), Modifier.padding(start = 0.dp)) }
-            // Meals and symptoms in time order, newest first.
-            val rows = dayMeals.map { it.eatenAtMs to it as Any } + daySymptoms.map { it.atMs to it as Any }
+            // Everything in time order, newest first.
+            val rows = dayMeals.map { it.eatenAtMs to it as Any } + daySymptoms.map { it.atMs to it as Any } +
+                dayMeds.map { it.atMs to it as Any } + dayReadings.map { it.reading.atMs to it as Any }
             rows.sortedByDescending { it.first }.forEach { (_, r) ->
                 when (r) {
                     is MealSummary -> item(key = "m" + r.id) { MealRow(r, onClick = { onOpenMeal(r.id) }) }
                     is SymptomLog -> item(key = "s" + r.id) { SymptomRow(r, onClick = { onOpenSymptom(r.id) }) }
+                    is MedLog -> item(key = "x" + r.id) { MedRow(r, onClick = { onOpenMed(r.id) }) }
+                    is ReadingView -> item(key = "r" + r.reading.id) { ReadingRow(r, onClick = { onOpenReading(r.reading.id) }) }
                 }
             }
         }
@@ -205,7 +245,7 @@ private fun EditMealDialog(store: Store, meal: Meal, title: String, onDismiss: (
 }
 
 @Composable
-private fun SymptomDetail(store: Store, id: String, onClose: () -> Unit, onOpenMeal: (String) -> Unit) {
+private fun SymptomDetail(store: Store, id: String, onClose: () -> Unit, onOpenMeal: (String) -> Unit, onOpenMed: (String) -> Unit) {
     BackHandler(onBack = onClose)
     val version by store.version.collectAsStateWithLifecycle()
     val data by produceState<Pair<SymptomLog, List<Suspect>>?>(null, version, id) {
@@ -232,7 +272,7 @@ private fun SymptomDetail(store: Store, id: String, onClose: () -> Unit, onOpenM
                 color = severityColor(sev),
             )
             if (log.notes.isNotBlank()) Text(log.notes, style = MaterialTheme.typography.bodyMedium)
-            SuspectList(suspects, sev, onOpenMeal)
+            SuspectList(suspects, sev, onOpenMeal, onOpenMed)
             Spacer(Modifier.height(24.dp))
         }
         if (editing) EditSymptomDialog(store, log, onDismiss = { editing = false })
@@ -253,9 +293,9 @@ private fun SymptomDetail(store: Store, id: String, onClose: () -> Unit, onOpenM
     }
 }
 
-/** The meals most likely behind a symptom, strongest first. */
+/** The meals (and medications) most likely behind a symptom, strongest first. */
 @Composable
-fun SuspectList(suspects: List<Suspect>, severity: Int, onOpenMeal: (String) -> Unit) {
+fun SuspectList(suspects: List<Suspect>, severity: Int, onOpenMeal: (String) -> Unit, onOpenMed: (String) -> Unit = {}) {
     SectionTitle("Likely triggers", Modifier.padding(start = 0.dp))
     if (severity == 0) {
         Hint("Logged as none: this helps DietRx see which meals you're fine after.", Modifier.padding(horizontal = 0.dp))
@@ -269,9 +309,15 @@ fun SuspectList(suspects: List<Suspect>, severity: Int, onOpenMeal: (String) -> 
         return
     }
     suspects.forEach { s ->
-        Panel(Modifier.fillMaxWidth(), onClick = if (s.mealId.isNotEmpty()) ({ onOpenMeal(s.mealId) }) else null) {
+        val open: (() -> Unit)? = when {
+            s.mealId.isNotEmpty() -> ({ onOpenMeal(s.mealId) })
+            s.medId.isNotEmpty() -> ({ onOpenMed(s.medId) })
+            else -> null
+        }
+        Panel(Modifier.fillMaxWidth(), onClick = open) {
             Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Row {
+                    if (s.medId.isNotEmpty()) PaintedIcon(AppIcons.Pill, Modifier.padding(end = 6.dp).size(18.dp))
                     Text(s.mealName, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
                     Tag(
                         when {
@@ -282,7 +328,7 @@ fun SuspectList(suspects: List<Suspect>, severity: Int, onOpenMeal: (String) -> 
                         scoreColor((s.strength * 10).toInt().coerceIn(3, 9)),
                     )
                 }
-                if (s.mealId.isNotEmpty()) {
+                if (s.mealId.isNotEmpty() || s.medId.isNotEmpty()) {
                     Text(
                         "${timeLabel(s.eatenAtMs)} · ${hoursBefore(s.hoursBefore)}",
                         style = MaterialTheme.typography.bodySmall,
@@ -294,7 +340,7 @@ fun SuspectList(suspects: List<Suspect>, severity: Int, onOpenMeal: (String) -> 
         }
     }
     Hint(
-        "These are leads, not proof. To be sure, leave the suspect out for a couple of weeks, then try it again and see.",
+        if (suspects.any { it.medId.isNotEmpty() }) "These are leads, not proof. To be sure about a food, leave it out for a couple of weeks, then try it again; never stop or change a medication without asking your doctor." else "These are leads, not proof. To be sure, leave the suspect out for a couple of weeks, then try it again and see.",
         Modifier.padding(horizontal = 0.dp),
     )
 }

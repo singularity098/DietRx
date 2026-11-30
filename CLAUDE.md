@@ -18,7 +18,10 @@ Jost type, painted highlights, panels and icon style. `cargo test` tests the eng
 
 - The food knowledge base is `crates/dietrx/data/foods.txt` (format at its top); the
   conditions' rules are in `crates/dietrx/src/conditions.rs`; symptoms and their windows in
-  `symptoms.rs`. Every amount there should come from published data (USDA, Monash FODMAP,
+  `symptoms.rs`; medications and supplements (their classes, gut motility,
+  side effects and food interactions) in `meds.rs`; what moves the gut in
+  `motility.rs`; blood pressure, ECG and bowel readings in `readings.rs`.
+  Every amount there should come from published data (USDA, Monash FODMAP,
   SIGHI, tyramine/purine/oxalate tables) — say where in a comment when it isn't obvious.
 - After changing foods or rules, run `cargo test` and look at real meals with
   `cargo run -p dietrx --example explore -- "pho" "2 slices whole wheat toast"`.

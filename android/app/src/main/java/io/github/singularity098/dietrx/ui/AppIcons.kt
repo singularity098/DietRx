@@ -301,4 +301,12 @@ object AppIcons {
             weight = 1.6f,
         )
     }
+    /** A capsule: medications and supplements. */
+    val Pill: ImageVector by lazy {
+        icon(
+            "Pill",
+            line = "M 8.97 19.97 A 3.5 3.5 0 0 1 4.03 15.03 L 15.03 4.03 A 3.5 3.5 0 0 1 19.97 8.97 Z M 9.53 9.53 L 14.47 14.47",
+            weight = 1.8f,
+        )
+    }
 }
