@@ -182,7 +182,7 @@ ANDROID_HOME=~/Android/Sdk ANDROID_NDK_HOME=~/Android/Sdk/ndk/27.2.12479018 andr
 
 It needs the SDK's platform and build-tools 35, the NDK, the Rust target
 `aarch64-linux-android`, `cargo install cargo-ndk`, and Gradle 8. The APK
-is `android/app/build/outputs/apk/release/DietRx-<version>.apk`.
+is `android/app/build/outputs/apk/release/DietRx-<version>-android-arm64.apk`.
 
 Every push to GitHub builds the APK too: download it from the run's
 *Artifacts* on the Actions tab (a `v*` tag also makes a release). CI signs

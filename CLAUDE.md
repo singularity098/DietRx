@@ -14,7 +14,7 @@ Notes for Claude working on DietRx.
 See `README.md`. A Rust engine (`crates/dietrx`, exposed through UniFFI) under a Jetpack
 Compose app (`android/`), built and styled like Evolve (singularity098/Evolve): its dark looks,
 Jost type, painted highlights, panels and icon style. `cargo test` tests the engine;
-`android/build-apk.sh` builds the APK, named `DietRx-<version>.apk`.
+`android/build-apk.sh` builds the APK, named `DietRx-<version>-android-arm64.apk` (`<App>-<version>-<platform>-<architecture>`).
 
 - The food knowledge base is `crates/dietrx/data/foods.txt` (format at its top); the
   conditions' rules are in `crates/dietrx/src/conditions.rs`; symptoms and their windows in
