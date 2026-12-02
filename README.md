@@ -14,6 +14,12 @@ and styled like [Evolve](https://github.com/singularity098/Evolve) (its
 dark looks, Jost type and painted highlights, plus *Carrot*, the icon's
 blues). Everything stays on the phone, and can be exported and imported whole.
 
+<p align="center">
+  <img src="docs/screenshots/today.jpg" alt="The Today tab: Check, Scan a barcode, How do you feel?, Medication and BP · ECG · gut, above today's meals, symptoms, medications and readings" width="300">
+  &nbsp;
+  <img src="docs/screenshots/journal.jpg" alt="The Journal tab: meals by day with their scores, filtered by Everything, Meals, Symptoms, Medications or Readings" width="300">
+</p>
+
 > DietRx gives information from published dietary guidance, not medical
 > advice. Amounts are typical values and tolerance differs from person to
 > person: check changes with your doctor or dietitian, and never rely on it
@@ -43,7 +49,7 @@ strictness setting (Relaxed, Standard, Strict) for how little it takes:
 Every food in the knowledge base (`crates/dietrx/data/foods.txt`: some 600
 foods, dishes and label ingredients, with over 3,800 names and spellings, Spanish
 ones included) carries
-its amounts of some 60 *triggers* per serving: nutrients in real units
+its amounts of some 70 *triggers* per serving: nutrients in real units
 (sugar, sucrose, sodium, caffeine, alcohol, fat, net carbs…) and the
 compounds the conditions care about (gluten, lactose, milk protein,
 fructans, GOS, excess fructose, polyols, sulfur, free glutamate, tyramine,
@@ -139,8 +145,10 @@ Six tabs, and a swipe sideways moves between them:
   Dishes with words DietRx didn't recognise say so, and those it couldn't
   read at all come last: restaurants' recipes vary and menus leave things
   out, so it's a guide to what to ask about, never a guarantee.
-* **Journal**: every meal and symptom, a day at a time. A meal shows its
-  full analysis (edit, delete, log again); a symptom shows its likely
+* **Journal**: every meal, symptom, medication and reading, a day at a
+  time, filtered to just one kind if you like. Each meal shows its worst
+  score and what's behind it; tap it for the full analysis (edit, delete,
+  log again). A symptom shows its likely
   triggers: the meals in the hours before it that carried the triggers known
   for that symptom (a migraine looks back 24 hours, reflux 4, a gout flare
   48), and caffeine withdrawal.
@@ -155,10 +163,13 @@ Six tabs, and a swipe sideways moves between them:
   124 otherwise"), and a guide for each of your conditions: what to avoid,
   what to watch, what helps, and the label names to look out for.
 * **Calendar**: the month, each day tinted by its worst meal, with a dot for
-  its worst symptom; tap a day for its meals and symptoms.
+  its worst symptom; tap a day for its meals, symptoms, medications and
+  readings.
 * **Settings**: your conditions, your usual medications, barcode lookups, the look (theme and
-  contrast), and your data: export everything to a folder (now, or after
-  every change) and import it again.
+  contrast), and your data: export everything to a folder (now, after
+  every change, or once a day, even when DietRx isn't opened), choose how
+  many automatic backups to keep (exports made by hand are never deleted),
+  and import an export again, added to what's there or replacing it.
 
 Text shared to DietRx from another app is checked as a meal; a photo shared
 to it is read as a label.
