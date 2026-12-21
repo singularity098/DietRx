@@ -37,3 +37,8 @@ Jost type, painted highlights, panels and icon style. `cargo test` tests the eng
 
 DietRx gives information, not medical advice: keep that clear wherever it makes a claim, and
 don't promise diagnoses. Scores are 1 (no concern) to 10 (very likely to cause trouble).
+
+## Lunar Magma, About and the licence
+
+- Lunar Magma is the name the owner publishes this software under (owner, 2026-12-21). Settings → About DietRx shows its logo, drawn as paths in the theme's colours (`ui/LunarMagma.kt`); the README uses `docs/lunar-magma/`.
+- DietRx is MIT.

@@ -11,7 +11,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.FilterChip
@@ -187,7 +190,7 @@ private fun AboutDialog(host: Host, onDismiss: () -> Unit) {
         onDismissRequest = onDismiss,
         title = { Wordmark() },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("Version ${BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.bodyMedium)
                 Text(
                     "Scores come from a knowledge base of ${foodCount()} foods, dishes and label ingredients, built from USDA FoodData Central, Monash University's FODMAP research, the SIGHI histamine list, published tyramine, purine and oxalate tables and the clinical guidance for each condition.",
@@ -197,7 +200,9 @@ private fun AboutDialog(host: Host, onDismiss: () -> Unit) {
                     "Barcode lookups: Open Food Facts (openfoodfacts.org), under the Open Database Licence. Barcodes and labels are read on the phone with Google ML Kit.",
                     style = MaterialTheme.typography.bodySmall,
                 )
-                Text("GPL-3.0-or-later. Jost typeface: SIL Open Font Licence.", style = MaterialTheme.typography.bodySmall)
+                Text("Free software by", Modifier.padding(top = 8.dp), style = MaterialTheme.typography.bodySmall)
+                LunarMagmaLogo(Modifier.width(210.dp))
+                Text("DietRx is under the MIT licence. Jost typeface: SIL Open Font Licence.", Modifier.padding(top = 8.dp), style = MaterialTheme.typography.bodySmall)
             }
         },
         confirmButton = { TextButton(onClick = onDismiss) { Text("Close") } },
