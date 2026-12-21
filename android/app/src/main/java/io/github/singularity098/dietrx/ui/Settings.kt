@@ -64,13 +64,13 @@ fun SettingsScreen(store: Store, host: Host) {
 }
 
 @Composable
-private fun NavRow(icon: ImageVector, title: String, detail: String, onClick: () -> Unit) {
+private fun NavRow(icon: ImageVector, title: String, detail: String? = null, onClick: () -> Unit) {
     ListItem(
         modifier = Modifier.clickable(onClick = onClick),
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
         leadingContent = { PaintedIcon(icon) },
         headlineContent = { Text(title) },
-        supportingContent = { Text(detail) },
+        supportingContent = detail?.let { { Text(it) } },
         trailingContent = { Icon(AppIcons.ChevronRight, null) },
     )
 }
@@ -163,13 +163,7 @@ private fun MainSettings(store: Store, host: Host, open: (SettingsPage) -> Unit)
         }
         item { NavRow(AppIcons.Import, "Import", "Add an export's meals and symptoms, or replace everything with it") { importing = true } }
 
-        item { SectionTitle("About") }
-        item { NavRow(AppIcons.Info, "About DietRx", "Version ${BuildConfig.VERSION_NAME} · ${foodCount()} foods and ingredients") { about = true } }
-        item {
-            Hint(
-                "DietRx gives general information from published dietary guidance, not medical advice. Food amounts are typical values; your own tolerance may differ. Talk to your doctor or a dietitian before changing your diet, and never rely on it for a severe allergy.",
-            )
-        }
+        item { NavRow(AppIcons.Info, "About DietRx") { about = true } }
     }
 
     if (importing) {
@@ -192,6 +186,10 @@ private fun AboutDialog(host: Host, onDismiss: () -> Unit) {
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("Version ${BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.bodyMedium)
+                Text(
+                    "DietRx gives general information from published dietary guidance, not medical advice. Food amounts are typical values; your own tolerance may differ. Talk to your doctor or a dietitian before changing your diet, and never rely on it for a severe allergy.",
+                    style = MaterialTheme.typography.bodyMedium,
+                )
                 Text(
                     "Scores come from a knowledge base of ${foodCount()} foods, dishes and label ingredients, built from USDA FoodData Central, Monash University's FODMAP research, the SIGHI histamine list, published tyramine, purine and oxalate tables and the clinical guidance for each condition.",
                     style = MaterialTheme.typography.bodySmall,
