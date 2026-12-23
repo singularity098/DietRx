@@ -38,6 +38,16 @@ Jost type, painted highlights, panels and icon style. `cargo test` tests the eng
 DietRx gives information, not medical advice: keep that clear wherever it makes a claim, and
 don't promise diagnoses. Scores are 1 (no concern) to 10 (very likely to cause trouble).
 
+## Versions, builds and updates
+
+(owner, 2026-12-23) The version is in `Cargo.toml`, the build is the `android.yml` run number (never
+rename the file: that restarts the count; it is the `versionCode` too), the channel release, dev or
+local (`APP_BUILD` / `APP_CHANNEL`). CI publishes a passing main to the rolling `dev` pre-release and
+a `v<version>` tag as a release (`.github/scripts/publish-release.sh`). `ui/Updates.kt` has the daily
+update check (off by default in local builds): it only notifies and links, never downloads or
+installs. Keep Actions artifact names (Yoink follows them). Never create a version tag or release
+without asking.
+
 ## Lunar Magma, About and the licence
 
 - Lunar Magma is the name the owner publishes this software under (owner, 2026-12-21). Settings → About DietRx shows its logo, drawn as paths in the theme's colours (`ui/LunarMagma.kt`); the README uses `docs/lunar-magma/`. Everything about the app (version, credits, paths, disclaimers) is in the dialog: Settings has only the button, no About section around it (owner, 2026-12-21).

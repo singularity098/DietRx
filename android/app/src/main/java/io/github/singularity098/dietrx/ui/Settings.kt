@@ -163,6 +163,9 @@ private fun MainSettings(store: Store, host: Host, open: (SettingsPage) -> Unit)
         }
         item { NavRow(AppIcons.Import, "Import", "Add an export's meals and symptoms, or replace everything with it") { importing = true } }
 
+        item { SectionTitle("Updates") }
+        item { UpdateSettings() }
+
         item { NavRow(AppIcons.Info, "About DietRx") { about = true } }
     }
 
@@ -185,7 +188,7 @@ private fun AboutDialog(host: Host, onDismiss: () -> Unit) {
         title = { Wordmark() },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Version ${BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.bodyMedium)
+                Text(BuildConfig.VERSION_LINE, style = MaterialTheme.typography.bodyMedium)
                 Text(
                     "DietRx gives general information from published dietary guidance, not medical advice. Food amounts are typical values; your own tolerance may differ. Talk to your doctor or a dietitian before changing your diet, and never rely on it for a severe allergy.",
                     style = MaterialTheme.typography.bodyMedium,

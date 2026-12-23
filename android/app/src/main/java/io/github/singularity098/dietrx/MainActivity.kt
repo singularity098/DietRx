@@ -13,6 +13,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.FileProvider
 import io.github.singularity098.dietrx.ui.DietRxRoot
 import io.github.singularity098.dietrx.ui.Host
+import io.github.singularity098.dietrx.ui.UpdateCheck
 import io.github.singularity098.dietrx.ui.PhotoFor
 import java.io.File
 
@@ -63,6 +64,11 @@ class MainActivity : ComponentActivity(), Host {
         savedInstanceState?.getString("photoFor")?.let { photoFor = PhotoFor.valueOf(it) }
         setContent { DietRxRoot(store, this) }
         if (savedInstanceState == null) handleShare(intent)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        UpdateCheck.checkIfDue(this)
     }
 
     override fun onNewIntent(intent: Intent) {

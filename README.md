@@ -25,6 +25,17 @@ blues). Everything stays on the phone, and can be exported and imported whole.
 > person: check changes with your doctor or dietitian, and never rely on it
 > for a severe allergy.
 
+## Downloads
+
+No GitHub account needed:
+
+- [Latest release](https://github.com/singularity098/dietrx/releases/latest)
+- [Development build](https://github.com/singularity098/dietrx/releases/tag/dev): the newest code, less tested
+
+Once a day DietRx looks whether there's a newer build and shows a notice that opens its release
+page; turn that off or pick development builds in Settings → Updates. It never downloads or installs
+anything, and sends nothing about you.
+
 ## Conditions and diets
 
 29, each scored by its own rules (`crates/dietrx/src/conditions.rs`), with a
