@@ -731,14 +731,24 @@ mod tests {
     fn foods_have_what_their_names_say() {
         use crate::triggers::T::*;
         let says: &[(&[&str], crate::triggers::T, &[&str])] = &[
-            (&["shrimp", "prawn", "crab", "lobster", "clam", "scallop", "mussel", "oyster"], Shellfish, &["imitation crab", "crab sticks", "oyster mushrooms"]),
+            (&["shrimp", "prawn", "crab", "lobster", "clam", "scallop", "mussel", "oyster"], Shellfish, &["imitation crab", "crab sticks", "oyster mushrooms", "shrimp cocktail sauce"]),
             (&["peanut", "satay"], Peanut, &[]),
             (&["almond", "walnut", "pecan", "cashew", "pistachio", "hazelnut"], Treenut, &[]),
             (&["soy", "soya", "tofu", "edamame", "tempeh", "miso"], Soy, &[]),
             (&["chicken", "beef", "pork", "turkey", "lamb"], Meat, &["butter chicken sauce", "natural beef flavor", "natural chicken flavor"]),
             (&["mushroom"], Mannitol, &[]),
-            (&["whey", "casein", "yogurt"], Dairy, &[]),
+            (&["duck", "ham", "bacon", "sausage", "veal", "oxtail", "meatball"], Meat, &["mock duck", "duck sauce"]),
+            (
+                &["whey", "casein", "yogurt", "cheese", "milk"],
+                Dairy,
+                &["vegan", "dairy free", "dairy-free", "non dairy", "plant", "alternative", "almond", "oat milk", "soy", "coconut", "rice milk", "cashew", "hazelnut", "macadamia", "hemp", "flax", "head cheese"],
+            ),
+            (&["egg"], Egg, &["easter egg", "fish eggs"]),
+            (&["fish", "salmon", "tuna", "anchovy", "eel", "cod"], Fish, &["swedish fish", "cape cod"]),
+            (&["wheat", "bread", "cookie", "cake", "udon", "breaded"], Gluten, &["gluten free", "gluten-free", "gf ", "wheat free", "rice cake", "ethiopian", "wheat dextrin", "amarett"]),
+            (&["honey"], Honey, &[]),
         ];
+        let mut wrong = Vec::new();
         for f in &kb().foods {
             let c = f.comp_for(f.serving_g());
             for name in std::iter::once(&f.name).chain(&f.aliases) {
@@ -746,10 +756,13 @@ mod tests {
                     let said = name.split(|c: char| !c.is_alphanumeric()).any(|w| words.iter().any(|x| w == *x || w.strip_suffix('s') == Some(x)));
                     // Fat, broth and gelatin aren't meat to the kidneys, but they are to a vegetarian.
                     let has = c.get(*t) > 0.0 || (*t == Meat && c.get(Slaughter) > 0.0);
-                    assert!(!said || has || but.contains(&name.as_str()), "{name:?} ({}) has no {}", f.name, crate::triggers::info(*t).label);
+                    if said && !has && !but.iter().any(|b| name.contains(b)) {
+                        wrong.push(format!("{name:?} ({}) has no {}", f.name, crate::triggers::info(*t).label));
+                    }
                 }
             }
         }
+        assert!(wrong.is_empty(), "{}", wrong.join("\n"));
         // And dishes whose names don't say.
         for (dish, ts) in [
             ("massaman curry", &[Peanut] as &[_]), ("panang curry", &[Peanut]), ("korma", &[Treenut, Dairy]), ("korma sauce", &[Treenut, Dairy]),
@@ -759,6 +772,24 @@ mod tests {
             ("creamed spinach", &[Dairy]), ("malted milk", &[Dairy, Gluten]), ("textured wheat protein", &[Gluten]), ("liquid aminos", &[Soy]),
             ("chicken parmesan", &[Gluten, Meat, Dairy]), ("eggplant parmesan", &[Gluten, Dairy]), ("chicken alfredo", &[Gluten, Meat, Dairy]),
             ("bloody mary", &[Alcohol, Fish, Nightshade]), ("potato soup", &[Nightshade, Dairy]), ("pork and beans", &[Meat]),
+            ("oreo", &[Gluten, Soy]), ("nutter butter", &[Peanut, Gluten]), ("tagalongs", &[Peanut, Dairy, Gluten]), ("pop tarts", &[Gluten, Slaughter]),
+            ("baklava", &[Treenut, Gluten, Dairy, Honey]), ("macarons", &[Treenut, Egg]), ("marzipan", &[Treenut]), ("bear claw", &[Treenut, Gluten]),
+            ("biscotti", &[Treenut, Gluten, Egg]), ("carrot cake", &[Treenut, Gluten, Egg, Dairy]), ("nougat", &[Treenut, Egg]), ("jello", &[Slaughter]),
+            ("almond joy", &[Treenut, Dairy]), ("ferrero rocher", &[Treenut, Gluten, Dairy, Soy]), ("toblerone", &[Treenut, Dairy, Honey]), ("heath bar", &[Treenut, Dairy]),
+            ("butterfinger", &[Peanut, Dairy]), ("payday", &[Peanut, Dairy]), ("milky way", &[Dairy, Egg, Gluten]), ("rice krispies treats", &[Slaughter, Dairy]),
+            ("eclair", &[Gluten, Egg, Dairy]), ("cannoli", &[Gluten, Dairy]), ("challah", &[Gluten, Egg]), ("grape nuts", &[Gluten]), ("cream of wheat", &[Gluten]),
+            ("pringles", &[Gluten]), ("ensure", &[Dairy, Soy]), ("baileys", &[Alcohol, Dairy]), ("eggnog", &[Egg, Dairy]), ("lassi", &[Dairy]), ("bubble tea", &[Dairy, Caffeine]),
+            ("hollandaise", &[Egg, Dairy]), ("bearnaise", &[Egg, Dairy]), ("green goddess", &[Egg, Fish, Dairy]), ("ponzu", &[Soy, Fish]), ("satay", &[Peanut, Meat]),
+            ("papaya salad", &[Peanut, Shellfish, Fish]), ("dan dan noodles", &[Peanut, Gluten]), ("cashew chicken", &[Treenut, Meat]), ("waldorf salad", &[Treenut, Egg]),
+            ("pad thai", &[Peanut, Egg, Fish]), ("laksa", &[Shellfish]), ("pancit", &[Shellfish, Soy]), ("takoyaki", &[Shellfish, Egg, Gluten]), ("okonomiyaki", &[Egg, Gluten]),
+            ("crab rangoon", &[Shellfish, Dairy, Gluten]), ("lobster roll", &[Shellfish, Gluten]), ("linguine with clams", &[Shellfish, Gluten]), ("puttanesca", &[Fish, Gluten]),
+            ("nicoise salad", &[Fish, Egg]), ("matzo ball soup", &[Gluten, Egg]), ("reuben", &[Meat, Gluten, Dairy, Egg]), ("croque monsieur", &[Meat, Gluten, Dairy]),
+            ("welsh rarebit", &[Gluten, Dairy, Fish]), ("scotch egg", &[Egg, Meat, Gluten]), ("chestnuts", &[Treenut]), ("rugelach", &[Treenut, Gluten, Dairy]),
+            ("peanut brittle", &[Peanut]), ("gado gado", &[Peanut, Egg, Soy]), ("nasi lemak", &[Peanut, Fish, Egg]), ("kare kare", &[Peanut, Shellfish]),
+            ("natto", &[Soy]), ("goji berries", &[Nightshade]), ("white russian", &[Alcohol, Dairy]), ("michelada", &[Gluten, Fish, Nightshade]),
+            ("bouillabaisse", &[Fish, Shellfish]), ("har gow", &[Shellfish, Gluten]), ("steak tartare", &[Egg, Fish, Meat]), ("yorkshire pudding", &[Gluten, Egg, Dairy]),
+            ("chicken katsu", &[Gluten, Egg, Meat]), ("schnitzel", &[Gluten, Egg, Meat]), ("spanakopita", &[Gluten, Dairy, Egg]), ("moussaka", &[Meat, Dairy]),
+            ("kibbeh", &[Meat, Gluten]), ("beef stroganoff", &[Meat, Dairy, Gluten]), ("poutine", &[Dairy, Nightshade]), ("gulab jamun", &[Dairy, Gluten]),
         ] {
             let f = kb().food(kb().lookup_exact(dish).unwrap_or_else(|| panic!("{dish} isn't listed")));
             for t in ts {

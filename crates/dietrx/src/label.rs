@@ -292,7 +292,8 @@ fn allergen_exact(w: &str) -> Option<&'static str> {
 pub fn label_items(label: &LabelInput) -> (Vec<Item>, Vec<String>) {
     let kb = kb::kb();
     let total_g = label.serving_g.unwrap_or(100.0).max(1.0) * label.servings.max(0.0);
-    let tree = parse_ingredients(&label.ingredients_text);
+    let mut tree = parse_ingredients(&label.ingredients_text);
+    name_caramel_color(&mut tree, false);
     let mut items = Vec::new();
     let mut unknown = Vec::new();
     place(&tree, 1.0, total_g, false, &mut items, &mut unknown);
@@ -306,6 +307,24 @@ pub fn label_items(label: &LabelInput) -> (Vec<Item>, Vec<String>) {
         }
     }
     (items, unknown)
+}
+
+/// "Caramel (color)", "colour (caramel)", "colour: caramel" are the colour,
+/// not the sweet, which has milk in it.
+fn name_caramel_color(list: &mut [Ingredient], in_color: bool) {
+    let is_color = |s: &str| {
+        let mut words = s.split(|c: char| !c.is_alphanumeric()).filter(|w| !w.is_empty()).peekable();
+        words.peek().is_some() && words.all(|w| w.starts_with("color") || w.starts_with("colour") || w.starts_with("e150") || matches!(w, "food" | "added" | "natural"))
+    };
+    for ing in list {
+        let name = ing.name.to_lowercase();
+        let rest = name.replacen("caramel", "", 1);
+        if rest != name && if rest.trim().is_empty() { in_color || ing.children.iter().any(|c| is_color(&c.name)) } else { is_color(&rest) } {
+            ing.name = "caramel color".into();
+            ing.children.clear();
+        }
+        name_caramel_color(&mut ing.children, is_color(&name));
+    }
 }
 
 fn shares(list: &[Ingredient]) -> Vec<f64> {
@@ -884,6 +903,26 @@ mod tests {
         let (list, allergens) = find_ingredients("INGREDIENTS: Sugar, cocoa butter, soy lecithin. CONTAINS: MILK, SOY. May contain peanuts.");
         assert_eq!(list.trim().trim_end_matches('.'), "sugar, cocoa butter, soy lecithin");
         assert_eq!(allergens, vec!["milk", "soy"]);
+    }
+
+    /// A cola's caramel is a colour; the sweet is made with milk, unless its
+    /// brackets say what it's made of.
+    #[test]
+    fn caramel_color_is_not_caramel() {
+        let dairy = |text: &str| {
+            let label = LabelInput { ingredients_text: text.into(), servings: 1.0, ..Default::default() };
+            let chosen = [ChosenCondition { id: "dairy_free".into(), strictness: crate::model::Strictness::Standard }];
+            analyze_label(&label, &chosen).scores[0].score
+        };
+        for color in [
+            "water, sugar, caramel color, caffeine", "water, sugar, caramel (color), salt", "water, sugar, Colour (Caramel E150d), acid", "water, sugar, colour: caramel, acid",
+            "water, sugar, color (caramel, beta carotene)", "water, sugar, caramel (E150d)", "water, sugar, Caramel Colour (E150d)", "water, sugar, plain caramel",
+        ] {
+            assert_eq!(dairy(color), 1, "{color}");
+        }
+        assert_eq!(dairy("sugar, caramel, salt"), 10);
+        assert!(dairy("sugar, caramel (sugar, corn syrup, butter), salt") >= 8);
+        assert_eq!(dairy("sugar, caramel (sugar, coconut oil), salt"), 1);
     }
 
     /// An ingredient list as "name", "minor*", "name[children]".

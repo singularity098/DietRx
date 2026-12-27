@@ -446,7 +446,9 @@ pub fn parse_meal(text: &str) -> (Vec<Item>, Vec<String>, bool) {
             i += 2;
             continue;
         }
-        let found = kb.match_at(&toks, i).filter(|(len, _)| *len > 1 || numeral(&w).is_none());
+        let found = kb.match_at(&toks, i).filter(|(len, _)| *len > 1 || numeral(&w).is_none())
+            // "A sprinkle of cheese" is an amount; "sprinkles" are a topping.
+            .filter(|(len, _)| *len > 1 || toks[i].raw().is_none_or(|r| !r.eq_ignore_ascii_case("sprinkle")));
         // "2 cloves garlic", "garlic (2 cloves)": not the spice.
         let of_garlic = w == "clove"
             && (toks[i + 1..].iter().map_while(Tok::word).take(3).any(|n| n == "garlic")
@@ -716,8 +718,8 @@ fn amount_grams(kb: &Kb, f: usize, p: &Pending, after_with: bool, phrase: &str) 
                 None => {
                     measured = false;
                     let unit = food.serving_unit();
-                    // "10 blueberries", "8 gnocchi": not that many cups of them.
-                    let small = matches!(unit, "cup" | "oz" | "tbsp" | "tsp") || unit == "serving" && own_units(food).next().is_some();
+                    // "10 blueberries", "8 gnocchi", "20 chickpeas": not that many cups or servings of them.
+                    let small = matches!(unit, "cup" | "oz" | "tbsp" | "tsp") || unit == "serving" && (own_units(food).next().is_some() || food.unit_g("cup").is_some());
                     if q >= 3.0 && small && food.comp.get(T::Fluid) <= 0.0 {
                         return (food.serving_g() * p.size, format!("1 {unit}"), false);
                     }
@@ -1300,9 +1302,21 @@ mod tests {
             ("10 baby carrots", 100.0),
             ("5 cucumber slices", 35.0),
             ("10 m&ms", 9.0),
+            ("6 oreos", 68.0),
+            ("a sleeve of oreos", 136.0),
+            ("12 pringles", 23.0),
+            ("3 pieces of baklava", 234.0),
+            ("2 strawberry pop tarts", 104.0),
         ] {
             assert_eq!(grams(t), [g], "{t}");
         }
+        // A cup of beans is a cup of them; "beans" alone, and a few, a serving (USDA's half cup).
+        for (t, g) in [("1 cup black beans", 172.0), ("black beans", 86.0), ("6 black beans", 86.0), ("half a cup of lentils", 99.0), ("1 cup of cottage cheese", 226.0), ("2 cups of peas", 320.0)] {
+            assert_eq!(grams(t), [g], "{t}");
+        }
+        // An amount, and a topping.
+        assert_eq!(grams("a sprinkle of parmesan"), [2.0]);
+        assert_eq!(grams("cupcake with sprinkles"), [113.0, 4.0]);
         // One serving, when nothing says what one weighs; drinks are counted.
         assert_eq!(grams("20 lentils"), [99.0]);
         assert_eq!(grams("6 coffees"), [1440.0]);
