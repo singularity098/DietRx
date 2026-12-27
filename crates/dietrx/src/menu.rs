@@ -335,9 +335,9 @@ fn clean_line(line: &str) -> Clean {
 }
 
 fn word_list(s: &str) -> Vec<String> {
-    s.split(|c: char| !c.is_alphanumeric() && c != '\'')
+    s.split(|c: char| !c.is_alphanumeric() && c != '\'' && c != '’')
+        .map(|w| w.to_lowercase().replace(['\'', '’'], ""))
         .filter(|w| !w.is_empty())
-        .map(|w| w.to_lowercase().replace('\'', ""))
         .collect()
 }
 
@@ -415,6 +415,10 @@ fn is_addon(text: &str) -> bool {
         return true;
     }
     let words = word_list(t);
+    // "Extra virgin olive oil, garlic…" is what's in a dish.
+    if words.first().is_some_and(|w| w == "extra") && words.get(1).is_some_and(|w| matches!(w.as_str(), "virgin" | "lean" | "dry" | "old" | "sharp" | "mature" | "aged" | "firm" | "crispy" | "large" | "thick" | "fine")) {
+        return false;
+    }
     matches!(
         words.first().map(String::as_str),
         Some("add" | "adds" | "extra" | "extras" | "upgrade" | "sub" | "substitute" | "substitutions" | "swap" | "addons")
@@ -731,6 +735,10 @@ fn real_unknowns(runs: Vec<String>) -> Vec<String> {
 
 fn side_portion(kb: &Kb, it: &mut Item) {
     let Some(f) = it.food else { return };
+    // The menu says how much: "8 oz sirloin", "two eggs".
+    if it.measured {
+        return;
+    }
     let food = kb.food(f);
     let side = food.unit_g("side").unwrap_or(food.serving_g() * 0.5);
     if it.grams > side {
@@ -777,10 +785,19 @@ pub fn dish_items(name: &str, description: &str) -> (Vec<Item>, Vec<String>) {
     for part in name_parts(name) {
         let (part_items, unknown, _) = analyze::parse_meal(&part);
         name_unknown.extend(unknown);
-        let foods: Vec<Item> = part_items.into_iter().filter(|i| i.food.is_some()).collect();
+        // One food said twice is one food ("Sirloin Steak").
+        let mut foods: Vec<Item> = Vec::new();
+        for it in part_items.into_iter().filter(|i| i.food.is_some_and(|f| !covered.contains(&f))) {
+            match foods.iter_mut().find(|o| o.food == it.food) {
+                Some(o) if it.measured && !o.measured => *o = it,
+                Some(_) => {}
+                None => foods.push(it),
+            }
+        }
         let n = foods.len();
         for (k, mut it) in foods.into_iter().enumerate() {
             let f = it.food.unwrap();
+            // Unless it's part of the one before.
             if !covered.insert(f) {
                 continue;
             }
@@ -808,6 +825,10 @@ pub fn dish_items(name: &str, description: &str) -> (Vec<Item>, Vec<String>) {
     for mut it in desc_items {
         let Some(f) = it.food else { continue };
         if !covered.insert(f) {
+            // How much of what the name says: "Steak Frites", "8 oz sirloin, fries".
+            if let Some(o) = items.iter_mut().find(|o| o.food == Some(f) && !o.measured && it.measured) {
+                (o.grams, o.amount, o.measured) = (it.grams, it.amount, true);
+            }
             continue;
         }
         if named || desc_dish {
@@ -825,7 +846,10 @@ fn meal_text(items: &[Item]) -> String {
     let kb = kb::kb();
     items
         .iter()
-        .filter_map(|it| it.food.map(|f| format!("{} g {}", (it.grams * 10.0).round() / 10.0, kb.food(f).name)))
+        .filter_map(|it| {
+            let made: String = it.free.iter().map(|f| format!("{} ", f.text)).collect();
+            it.food.map(|f| format!("{} g {made}{}", (it.grams * 10.0).round() / 10.0, kb.food(f).name))
+        })
         .collect::<Vec<_>>()
         .join(", ")
 }
@@ -1069,5 +1093,26 @@ mod tests {
         ];
         let t = page_text(&lines);
         assert_eq!(t, "Hummus 8\nWings $12.50");
+    }
+
+    #[test]
+    fn curly_apostrophes_and_extra_virgin() {
+        assert_eq!(word_list("Chef’s Specials — today's"), ["chefs", "specials", "todays"]);
+        assert_eq!(word_list("' ’ a"), ["a"]);
+        assert!(is_heading("Chef’s Specials") && is_heading("Chef's Specials"));
+        assert!(!is_addon("Extra virgin olive oil, garlic, chilli"));
+        assert!(is_addon("Extra cheese 1.50") && is_addon("+ avocado") && is_addon("Add chicken"));
+    }
+
+    #[test]
+    fn amounts_the_menu_gives() {
+        let grams = |n: &str, d: &str| dish_items(n, d).0.iter().map(|i| i.grams.round()).collect::<Vec<_>>();
+        assert_eq!(grams("Steak Frites", "8 oz sirloin, fries")[0], 224.0);
+        assert_eq!(grams("Surf & Turf", "6 oz filet mignon, 3 grilled shrimp"), [168.0, 18.0]);
+        assert_eq!(grams("16 oz Ribeye Steak", ""), [448.0]);
+        // One food said twice is a serving of it, not a side.
+        assert_eq!(grams("Sirloin Steak", "")[0], 120.0);
+        // Three kinds, not three slices.
+        assert_eq!(grams("Three Cheese Ravioli", "")[0], 21.0);
     }
 }

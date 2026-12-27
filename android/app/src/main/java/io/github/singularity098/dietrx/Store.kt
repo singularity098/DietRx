@@ -3,13 +3,16 @@ package io.github.singularity098.dietrx
 import android.content.Context
 import android.net.Uri
 import android.util.Log
+import io.github.singularity098.dietrx.core.DietException
 import io.github.singularity098.dietrx.core.Engine
 import io.github.singularity098.dietrx.core.LabelInput
 import io.github.singularity098.dietrx.core.MealInput
 import io.github.singularity098.dietrx.core.MedInput
+import io.github.singularity098.dietrx.core.Product
 import io.github.singularity098.dietrx.core.ReadingInput
 import io.github.singularity098.dietrx.core.Settings
 import io.github.singularity098.dietrx.core.SymptomInput
+import io.github.singularity098.dietrx.core.barcodeSpellings
 import io.github.singularity098.dietrx.core.exportFileName
 import io.github.singularity098.dietrx.core.labelFromProduct
 import io.github.singularity098.dietrx.core.parseLabelText
@@ -19,14 +22,45 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.asCoroutineDispatcher
-import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import java.io.File
 import java.util.TimeZone
 import java.util.concurrent.Executors
+
+/**
+ * Things to do once, in order (a message to show, a meal to open). They wait for the
+ * screen to be there: text shared to DietRx arrives before its first frame.
+ */
+class Events<T> {
+    private val waiting = Channel<T>(Channel.BUFFERED)
+
+    fun tryEmit(value: T) {
+        waiting.trySend(value)
+    }
+
+    suspend fun collect(each: suspend (T) -> Unit) = waiting.receiveAsFlow().collect { each(it) }
+}
+
+/** What went wrong, in words to show (UniFFI's own message for these is "msg=…"). */
+fun explain(t: Throwable): String = when (t) {
+    is DietException.Io -> "The phone's storage gave an error (${t.msg})"
+    is DietException.BadData -> t.msg
+    is DietException.NotFound -> t.msg
+    else -> t.message ?: "Something went wrong"
+}
+
+/** A barcode with no product to show for it, and why. */
+data class NoProduct(val barcode: String, val why: Why) {
+    enum class Why { Unknown, Unreachable, LookupsOff }
+}
 
 /**
  * The app's state, as the Rust engine last told it, for Compose to show;
@@ -37,6 +71,9 @@ import java.util.concurrent.Executors
  * (analysing what's being typed) run where they're asked for.
  */
 class Store(private val context: Context) {
+    /** The saved data couldn't be read, so this is a new diary: say so. */
+    val startedAfresh = MutableStateFlow(false)
+
     val engine: Engine = openEngine()
 
     private val io = Executors.newSingleThreadExecutor { r -> Thread(r, "engine-io") }
@@ -50,15 +87,15 @@ class Store(private val context: Context) {
     val version: StateFlow<Int> = _version
 
     /** Short messages for the snackbar. */
-    val messages = MutableSharedFlow<String>(extraBufferCapacity = 16)
+    val messages = Events<String>()
     /** A tab to show. */
-    val showTab = MutableSharedFlow<Tab>(extraBufferCapacity = 4)
+    val showTab = Events<Tab>()
     /** A meal or symptom to open in the Journal. */
-    val showMeal = MutableSharedFlow<String>(extraBufferCapacity = 4)
-    val showSymptom = MutableSharedFlow<String>(extraBufferCapacity = 4)
+    val showMeal = Events<String>()
+    val showSymptom = Events<String>()
     /** A medication dose or a reading to open in the Journal. */
-    val showMed = MutableSharedFlow<String>(extraBufferCapacity = 4)
-    val showReading = MutableSharedFlow<String>(extraBufferCapacity = 4)
+    val showMed = Events<String>()
+    val showReading = Events<String>()
 
     /** What the Check tab is looking at: typed text, or a packaged food's label. */
     val draftText = MutableStateFlow("")
@@ -71,8 +108,8 @@ class Store(private val context: Context) {
     val scanning = MutableStateFlow(false)
     /** Open Settings on the conditions page (from the welcome, or a prompt elsewhere). */
     val wantConditions = MutableStateFlow(false)
-    /** A barcode that wasn't found: offer to photograph the label instead. */
-    val notFound = MutableStateFlow<String?>(null)
+    /** A barcode that couldn't be looked up: offer to photograph the label instead. */
+    val notFound = MutableStateFlow<NoProduct?>(null)
     /** The menu scanner is open on the Check tab. */
     val menuOpen = MutableStateFlow(false)
     /** The text of each menu page photographed so far, in order. */
@@ -82,10 +119,11 @@ class Store(private val context: Context) {
         val dir = context.filesDir.absolutePath
         return try {
             Engine(dir)
-        } catch (t: Throwable) {
-            // The engine has kept a copy of the unreadable file; start afresh.
-            Log.e("dietrx", "data unreadable", t)
-            File(context.filesDir, "data.json").delete()
+        } catch (e: DietException.BadData) {
+            // The engine has set the unreadable file aside; start afresh. Any other
+            // failure is let through: the data may be fine, and mustn't be written over.
+            Log.e("dietrx", "data unreadable", e)
+            startedAfresh.value = true
             Engine(dir)
         }
     }
@@ -94,14 +132,15 @@ class Store(private val context: Context) {
         messages.tryEmit(text)
     }
 
-    /** Runs [f] on the engine thread, then shows what changed. */
+    /** Makes a change on the engine thread, then shows it (and exports it, with exports after every change on). */
     fun act(f: Engine.() -> Unit) {
         io.execute {
             try {
                 engine.f()
+                autoExport()
             } catch (t: Throwable) {
                 Log.e("dietrx", "engine call failed", t)
-                say(t.message ?: "Something went wrong")
+                say(explain(t))
             }
             refresh()
         }
@@ -112,21 +151,30 @@ class Store(private val context: Context) {
             engine.f()
         } catch (t: Throwable) {
             Log.e("dietrx", "engine call failed", t)
-            say(t.message ?: "Something went wrong")
+            say(explain(t))
             null
         }
     }
 
     fun updateSettings(f: (Settings) -> Settings) {
-        val next = f(_settings.value)
-        _settings.value = next
-        act { setSettings(next) }
+        val next = _settings.updateAndGet(f)
+        io.execute {
+            try {
+                engine.setSettings(next)
+            } catch (t: Throwable) {
+                Log.e("dietrx", "settings not saved", t)
+                say(explain(t))
+                _settings.value = engine.settings()
+            }
+            refresh()
+        }
     }
 
-    fun refresh() {
-        _settings.value = engine.settings()
-        _version.value += 1
-    }
+    /**
+     * For lists to read what they show again. Not the settings: this can run while the next
+     * change to them is still waiting its turn, and would undo it.
+     */
+    fun refresh() = _version.update { it + 1 }
 
     // ------------------------------------------------------------ meals & symptoms
 
@@ -183,6 +231,7 @@ class Store(private val context: Context) {
 
     /** Opens the Check tab on this meal, to look at it again or log it again. */
     fun checkAgain(text: String, label: LabelInput?) {
+        menuOpen.value = false
         draftText.value = if (label == null) text else ""
         draftLabel.value = label
         draftFromPhoto.value = false
@@ -205,17 +254,32 @@ class Store(private val context: Context) {
         }
         scope.launch {
             busy.value = "Looking up $barcode…"
+            var why = NoProduct.Why.Unknown
             val product = withContext(Dispatchers.IO) {
-                engine.product(barcode) ?: if (settings.value.onlineLookup) fetchProduct(barcode) else null
+                val saved = engine.product(barcode)
+                // One saved without its ingredients may have them by now.
+                if (saved != null && saved.ingredientsText.isNotBlank()) return@withContext saved
+                if (!settings.value.onlineLookup) {
+                    why = NoProduct.Why.LookupsOff
+                    return@withContext saved
+                }
+                try {
+                    fetchProduct(barcode) ?: saved
+                } catch (t: Throwable) {
+                    Log.w("dietrx", "lookup failed", t)
+                    why = NoProduct.Why.Unreachable
+                    saved
+                }
             }
             busy.value = null
             if (product == null) {
-                notFound.value = barcode
+                notFound.value = NoProduct(barcode, why)
                 return@launch
             }
             if (product.ingredientsText.isBlank()) {
                 say("Open Food Facts has no ingredient list for this one: photograph the label to add it")
             }
+            menuOpen.value = false
             draftText.value = ""
             draftLabel.value = labelFromProduct(product, 1.0)
             draftFromPhoto.value = false
@@ -223,18 +287,11 @@ class Store(private val context: Context) {
         }
     }
 
-    private fun fetchProduct(barcode: String): io.github.singularity098.dietrx.core.Product? {
+    /** The product from Open Food Facts, or null when it isn't known there. Throws when it can't be reached. */
+    private fun fetchProduct(barcode: String): Product? {
         val now = System.currentTimeMillis()
-        // UPC-A codes are EAN-13 codes with a leading zero.
-        val tries = if (barcode.length == 12) listOf(barcode, "0$barcode") else listOf(barcode)
-        for (b in tries) {
-            val json = try {
-                FoodFacts.fetch(b)
-            } catch (t: Throwable) {
-                Log.w("dietrx", "lookup failed", t)
-                say("No connection: Open Food Facts couldn't be reached")
-                return null
-            } ?: continue
+        for (b in barcodeSpellings(barcode)) {
+            val json = FoodFacts.fetch(b) ?: continue
             val p = parseOffProduct(json, barcode, now) ?: continue
             try {
                 engine.saveProduct(p)
@@ -283,6 +340,7 @@ class Store(private val context: Context) {
                 say("Couldn't find an ingredient list or nutrition panel in that photo")
                 return@launch
             }
+            menuOpen.value = false
             // Adds to a product found by barcode (that had no ingredients, say), or starts afresh.
             val prev = draftLabel.value.takeIf { keepProduct }
             draftText.value = ""
@@ -377,6 +435,8 @@ class Store(private val context: Context) {
     }
 
     private val prefs = context.getSharedPreferences("exports", Context.MODE_PRIVATE)
+    /** One daily export at a time: the app starting and the scheduled job can ask together. */
+    private val daily = Mutex()
 
     private fun today(): String = java.time.LocalDate.now().toString()
 
@@ -385,12 +445,12 @@ class Store(private val context: Context) {
      * [DailyExportWorker] and whenever the app starts, so a day the phone was off is caught up.
      * True when there was nothing to do or the export was written.
      */
-    suspend fun dailyExportIfDue(): Boolean {
+    suspend fun dailyExportIfDue(): Boolean = daily.withLock {
         val s = settings.value
         if (!s.dailyExport || s.exportUri.isEmpty() || prefs.getString("daily", null) == today()) return true
         val ok = exportTo("daily")
         if (ok) prefs.edit().putString("daily", today()).apply()
-        return ok
+        ok
     }
 
     /** Daily exports on or off: settings, the scheduled job, and today's export if due. */
@@ -404,10 +464,10 @@ class Store(private val context: Context) {
         scope.launch {
             val r = withContext(ioDispatcher) {
                 try {
-                    engine.importJson(Exports.read(context, uri), replace)
+                    engine.importJson(Exports.read(context, uri), replace).also { _settings.value = engine.settings() }
                 } catch (t: Throwable) {
                     Log.e("dietrx", "import failed", t)
-                    say("The import failed: ${t.message}")
+                    say("The import failed: ${explain(t)}")
                     null
                 }
             }

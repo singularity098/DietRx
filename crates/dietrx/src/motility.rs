@@ -193,10 +193,10 @@ pub fn report(
         let first = month.iter().map(|o| o.at_ms).min().unwrap_or(now_ms);
         let days = ((now_ms - first) as f64 / day as f64).max(1.0);
         summary.push(format!(
-            "{} logged in the last 30 days (about {:.1} a day over {:.0} days): {hard} hard or constipated, {normal} normal, {loose} loose.",
+            "{} logged in the last 30 days{}: {hard} hard or constipated, {normal} normal, {loose} loose.",
             if month.len() == 1 { "1 bowel movement or gut symptom".to_string() } else { format!("{} bowel movements and gut symptoms", month.len()) },
-            month.len() as f64 / days,
-            days
+            // A rate needs more than a day or so to mean anything.
+            if days >= 2.0 { format!(" (about {:.1} a day over {days:.0} days)", month.len() as f64 / days) } else { String::new() },
         ));
         let avg = month.iter().map(|o| o.bristol).sum::<f64>() / month.len() as f64;
         summary.push(format!(
@@ -316,7 +316,7 @@ pub fn report(
     for n in my_meds {
         med_names.push(n.clone());
     }
-    med_names.sort();
+    med_names.sort_by_key(|n| n.to_lowercase());
     med_names.dedup_by(|a, b| a.eq_ignore_ascii_case(b));
     for name in med_names {
         let Some(drug) = crate::meds::lookup(&name) else { continue };

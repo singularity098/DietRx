@@ -57,8 +57,8 @@ strictness setting (Relaxed, Standard, Strict) for how little it takes:
 
 ## How it scores
 
-Every food in the knowledge base (`crates/dietrx/data/foods.txt`: some 600
-foods, dishes and label ingredients, with over 3,800 names and spellings, Spanish
+Every food in the knowledge base (`crates/dietrx/data/foods.txt`: some 650
+foods, dishes and label ingredients, with over 3,900 names and spellings, Spanish
 ones included) carries
 its amounts of some 70 *triggers* per serving: nutrients in real units
 (sugar, sucrose, sodium, caffeine, alcohol, fat, net carbs…) and the

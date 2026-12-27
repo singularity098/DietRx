@@ -176,7 +176,7 @@ fun ConditionCard(s: ConditionScore, startOpen: Boolean = false) {
                         Row(verticalAlignment = Alignment.Top) {
                             val c = if (r.benefit) Benefit else scoreColor((3 + r.points).toInt().coerceIn(4, 10))
                             Text(
-                                if (r.benefit) "−%.1f".format(r.points) else "+%.1f".format(r.points),
+                                (if (r.benefit) "−" else "+") + decimals(r.points, 1),
                                 Modifier.width(44.dp),
                                 style = MaterialTheme.typography.labelLarge,
                                 color = c,
@@ -223,7 +223,7 @@ fun TotalsCard(t: Totals, notes: List<String>) {
             Row(Modifier.fillMaxWidth()) {
                 Stat(amount(t.carbsG, "g"), "carbs", Modifier.weight(1f))
                 Stat(amount(t.fiberG, "g"), "fibre", Modifier.weight(1f))
-                Stat("%.0f".format(t.kcal), "kcal", Modifier.weight(1f))
+                Stat(decimals(t.kcal, 0), "kcal", Modifier.weight(1f))
             }
             notes.forEach {
                 Text("• $it", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

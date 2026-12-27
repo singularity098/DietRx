@@ -4,6 +4,7 @@ import android.content.Context
 import android.net.Uri
 import android.provider.DocumentsContract
 import java.io.ByteArrayOutputStream
+import java.io.IOException
 import java.util.zip.GZIPInputStream
 import java.util.zip.GZIPOutputStream
 
@@ -15,7 +16,16 @@ object Exports {
     fun write(context: Context, tree: Uri, name: String, mime: String, bytes: ByteArray): Boolean {
         val r = context.contentResolver
         val doc = DocumentsContract.createDocument(r, parent(tree), mime, name) ?: return false
-        r.openOutputStream(doc, "wt")?.use { it.write(bytes) } ?: return false
+        try {
+            r.openOutputStream(doc, "wt")?.use { it.write(bytes) } ?: throw IOException("The file could not be written")
+        } catch (e: Exception) {
+            // Half a backup is worse than none: it would count as one of those to keep.
+            try {
+                DocumentsContract.deleteDocument(r, doc)
+            } catch (_: Exception) {
+            }
+            throw e
+        }
         return true
     }
 
@@ -23,21 +33,31 @@ object Exports {
     fun prune(context: Context, tree: Uri, prefix: String, keep: Int) {
         val r = context.contentResolver
         val children = DocumentsContract.buildChildDocumentsUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree))
-        val found = mutableListOf<Pair<String, String>>()
+        class Backup(val id: String, val name: String, val modified: Long)
+        val found = mutableListOf<Backup>()
         r.query(
             children,
-            arrayOf(DocumentsContract.Document.COLUMN_DOCUMENT_ID, DocumentsContract.Document.COLUMN_DISPLAY_NAME),
+            arrayOf(
+                DocumentsContract.Document.COLUMN_DOCUMENT_ID,
+                DocumentsContract.Document.COLUMN_DISPLAY_NAME,
+                DocumentsContract.Document.COLUMN_LAST_MODIFIED,
+            ),
             null, null, null,
         )?.use { c ->
             while (c.moveToNext()) {
                 val name = c.getString(1) ?: continue
-                if (name.startsWith(prefix)) found += c.getString(0) to name
+                if (name.startsWith(prefix)) found += Backup(c.getString(0), name, if (c.isNull(2)) 0 else c.getLong(2))
             }
         }
-        // The names carry the time, so newest sorts last.
-        found.sortedByDescending { it.second }.drop(keep).forEach { (id, _) ->
+        // The names start with the time to the minute; two in one minute ("… (1)") go by when they were written.
+        val stamp = Regex("[0-9][0-9_-]*")
+        found.sortedWith(
+            compareByDescending<Backup> { stamp.find(it.name, prefix.length)?.value?.trimEnd('-', '_') ?: "" }
+                .thenByDescending { it.modified }
+                .thenByDescending { it.name },
+        ).drop(keep).forEach { old ->
             try {
-                DocumentsContract.deleteDocument(r, DocumentsContract.buildDocumentUriUsingTree(tree, id))
+                DocumentsContract.deleteDocument(r, DocumentsContract.buildDocumentUriUsingTree(tree, old.id))
             } catch (_: Exception) {
             }
         }

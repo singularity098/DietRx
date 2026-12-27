@@ -70,34 +70,49 @@ pub fn kb() -> &'static Kb {
 /// Letters with accents, as plain letters (enough for food names).
 fn plain(c: char) -> char {
     match c {
-        'á' | 'à' | 'â' | 'ä' | 'ã' | 'å' | 'ạ' | 'ắ' | 'ầ' | 'ă' => 'a',
-        'é' | 'è' | 'ê' | 'ë' | 'ệ' => 'e',
-        'í' | 'ì' | 'î' | 'ï' => 'i',
-        'ó' | 'ò' | 'ô' | 'ö' | 'õ' | 'ơ' | 'ớ' => 'o',
-        'ú' | 'ù' | 'û' | 'ü' | 'ư' => 'u',
-        'ñ' => 'n',
-        'ç' => 'c',
+        'á' | 'à' | 'â' | 'ä' | 'ã' | 'å' | 'ă' | 'ā' | 'ą' | '\u{1ea1}'..='\u{1eb7}' => 'a',
+        'é' | 'è' | 'ê' | 'ë' | 'ē' | 'ę' | 'ě' | '\u{1eb9}'..='\u{1ec7}' => 'e',
+        'í' | 'ì' | 'î' | 'ï' | 'ī' | 'ı' | '\u{1ec9}' | '\u{1ecb}' => 'i',
+        'ó' | 'ò' | 'ô' | 'ö' | 'õ' | 'ø' | 'ō' | 'ő' | 'ơ' | '\u{1ecd}'..='\u{1ee3}' => 'o',
+        'ú' | 'ù' | 'û' | 'ü' | 'ũ' | 'ū' | 'ů' | 'ű' | 'ư' | '\u{1ee5}'..='\u{1ef1}' => 'u',
+        'ý' | 'ÿ' | '\u{1ef3}'..='\u{1ef9}' => 'y',
+        'ñ' | 'ń' => 'n',
+        'ç' | 'ć' | 'č' => 'c',
+        'š' | 'ś' | 'ş' => 's',
+        'ž' | 'ź' | 'ż' => 'z',
+        'đ' => 'd',
+        'ł' => 'l',
+        'ğ' => 'g',
         _ => c,
     }
 }
 
 /// The singular of a word, roughly: both the text and the aliases go through
-/// this, so it only has to be consistent, not correct.
+/// this, so it only has to be consistent (a word and its plural give the
+/// same), not correct ("cookie" and "cookies" are both "cooky").
 pub fn singular(w: &str) -> String {
     let n = w.len();
     if n <= 3 || w.chars().any(|c| c.is_ascii_digit()) {
         return w.to_string();
     }
-    if w.ends_with("ies") && n > 4 {
-        return format!("{}y", &w[..n - 3]);
+    match w {
+        "leaves" => return "leaf".into(),
+        "loaves" => return "loaf".into(),
+        "halves" => return "half".into(),
+        _ => {}
     }
-    if w.ends_with("oes") {
+    if n > 4 {
+        if let Some(stem) = w.strip_suffix("ies").or_else(|| w.strip_suffix("ie")) {
+            return format!("{stem}y");
+        }
+    }
+    if w.ends_with("oes") || ["ches", "shes", "xes", "sses"].iter().any(|e| w.ends_with(e)) {
         return w[..n - 2].to_string();
     }
-    if w.ends_with("ches") || w.ends_with("shes") || w.ends_with("xes") || w.ends_with("sses") {
-        return w[..n - 2].to_string();
+    if n > 4 && ["che", "she", "sse"].iter().any(|e| w.ends_with(e)) {
+        return w[..n - 1].to_string();
     }
-    if w.ends_with('s') && !w.ends_with("ss") && !w.ends_with("us") && !w.ends_with("is") {
+    if w.ends_with('s') && !w.ends_with("ss") {
         return w[..n - 1].to_string();
     }
     w.to_string()
@@ -126,8 +141,15 @@ impl Tok {
     }
 }
 
-/// Text as words (lower case, singular, numbers kept whole: "1.5", "1/2")
-/// and separators.
+/// Shortened words whose full stop doesn't end anything ("2 oz. cheddar"),
+/// unless a new sentence seems to start after it ("coffee, 8 oz. Toast").
+const SHORT: &[&str] = &[
+    "oz", "lb", "lbs", "tbsp", "tbs", "tbl", "tblsp", "tsp", "g", "gm", "gr", "kg", "mg", "ml", "cl", "dl", "l", "fl", "pt", "qt", "gal", "pkg",
+    "pkt", "pc", "pcs", "sm", "med", "lg", "approx", "no", "vit", "c",
+];
+
+/// Text as words (lower case, singular, numbers kept whole: "1.5", "1/2",
+/// "2%", "7:30") and separators. A range's dash is the word "to".
 pub fn tokenize(text: &str) -> Vec<Tok> {
     // The text as matched (lower case, plain letters), and for each of
     // its characters the one it was written as.
@@ -141,6 +163,18 @@ pub fn tokenize(text: &str) -> Vec<Tok> {
             '¾' => Some(" 3/4 "),
             '⅓' => Some(" 1/3 "),
             '⅔' => Some(" 2/3 "),
+            '⅛' => Some(" 1/8 "),
+            '⅜' => Some(" 3/8 "),
+            '⅝' => Some(" 5/8 "),
+            '⅞' => Some(" 7/8 "),
+            '⅙' => Some(" 1/6 "),
+            '⅚' => Some(" 5/6 "),
+            '⅕' => Some(" 1/5 "),
+            '⅖' => Some(" 2/5 "),
+            '⅗' => Some(" 3/5 "),
+            '⅘' => Some(" 4/5 "),
+            '⁄' => Some("/"),
+            '@' => Some(" at "),
             _ => None,
         };
         if let Some(r) = rep {
@@ -148,7 +182,8 @@ pub fn tokenize(text: &str) -> Vec<Tok> {
                 s.push(x);
                 orig.push(x);
             }
-        } else if matches!(c, '\'' | '’' | '‘' | '`') {
+        } else if matches!(c, '\'' | '’' | '‘' | '`' | '\u{300}'..='\u{36f}') {
+            // Apostrophes, and accents written as characters of their own.
             continue;
         } else {
             for l in c.to_lowercase() {
@@ -172,11 +207,20 @@ pub fn tokenize(text: &str) -> Vec<Tok> {
         }
         cur_raw.clear();
     };
+    // Inside letters with full stops between them ("a.m.", "i.v.").
+    let mut initials = false;
     for (i, &c) in chars.iter().enumerate() {
         let digit_around = |j: isize| -> bool {
             let k = i as isize + j;
             k >= 0 && (k as usize) < chars.len() && chars[k as usize].is_ascii_digit()
         };
+        let letter_next = chars.get(i + 1).is_some_and(|n| n.is_alphabetic());
+        // The next character that isn't a space, on the same line.
+        let next = (i + 1..chars.len()).find(|&k| chars[k] != ' ').filter(|&k| chars[k] != '\n');
+        let number_so_far = !cur.is_empty() && cur.chars().all(|d| d.is_ascii_digit() || d == '.');
+        if !c.is_alphanumeric() && c != '.' {
+            initials = false;
+        }
         if c.is_alphanumeric() {
             // "2x" and "x2" are counts: keep the number apart from the x.
             if c == 'x' && (digit_around(-1) || digit_around(1)) && !cur.chars().any(|c| c.is_alphabetic()) {
@@ -193,9 +237,45 @@ pub fn tokenize(text: &str) -> Vec<Tok> {
             }
             cur.push(c);
             cur_raw.push(orig[i]);
-        } else if (c == '.' || c == '/') && digit_around(-1) && digit_around(1) {
+        } else if matches!(c, '.' | '/' | ':') && digit_around(-1) && digit_around(1) {
             cur.push(c);
             cur_raw.push(c);
+        } else if c == '.' && digit_around(1) && (i == 0 || !chars[i - 1].is_alphanumeric()) {
+            // ".5 cup"
+            flush(&mut cur, &mut cur_raw, &mut out);
+            cur.push_str("0.");
+            cur_raw.push_str("0.");
+        } else if c == ',' && number_so_far && digit_around(1) && comma_in_number(&cur, &chars[i + 1..]).is_some() {
+            // "1,000" and "1,5": a thousand, and one and a half.
+            if comma_in_number(&cur, &chars[i + 1..]) == Some('.') {
+                cur.push('.');
+            }
+            cur_raw.push(c);
+        } else if c == '%' && (number_so_far || (cur.is_empty() && out.last().and_then(Tok::word).is_some_and(is_plain_number) && chars[..i].last() == Some(&' '))) {
+            // "2% milk" isn't two milks.
+            if cur.is_empty() {
+                add_percent(&mut out);
+            } else {
+                cur.push(c);
+                cur_raw.push(c);
+                flush(&mut cur, &mut cur_raw, &mut out);
+            }
+        } else if matches!(c, '-' | '–' | '—')
+            && next.is_some_and(|k| chars[k].is_ascii_digit())
+            && chars[..i].iter().rev().find(|p| **p != ' ').is_some_and(|p| p.is_ascii_digit())
+        {
+            flush(&mut cur, &mut cur_raw, &mut out);
+            out.push(Tok::Word("to".into(), "-".into()));
+        } else if c == '.' && letter_next && !cur.is_empty() && (initials || cur.chars().count() == 1) && cur.chars().all(char::is_alphabetic) {
+            initials = true;
+        } else if c == '.' && initials {
+            initials = false;
+            flush(&mut cur, &mut cur_raw, &mut out);
+        } else if c == '.'
+            && (matches!(cur.as_str(), "dr" | "mr" | "mrs" | "st")
+                || SHORT.contains(&cur.as_str()) && next.is_some_and(|k| orig[k].is_ascii_digit() || orig[k].is_lowercase()))
+        {
+            flush(&mut cur, &mut cur_raw, &mut out);
         } else if c == ',' || c == ';' || c == '\n' || c == '+' || c == '|' || (c == '.' && !digit_around(1)) {
             flush(&mut cur, &mut cur_raw, &mut out);
             if out.last() != Some(&Tok::Sep) {
@@ -206,6 +286,15 @@ pub fn tokenize(text: &str) -> Vec<Tok> {
         }
     }
     flush(&mut cur, &mut cur_raw, &mut out);
+    // "2 percent milk"
+    let mut k = 1;
+    while k < out.len() {
+        if out[k].word() == Some("percent") && out[k - 1].word().is_some_and(is_plain_number) {
+            out.remove(k);
+            add_percent(&mut out[..k]);
+        }
+        k += 1;
+    }
     while out.first() == Some(&Tok::Sep) {
         out.remove(0);
     }
@@ -213,6 +302,34 @@ pub fn tokenize(text: &str) -> Vec<Tok> {
         out.pop();
     }
     out
+}
+
+fn is_plain_number(w: &str) -> bool {
+    !w.is_empty() && w.chars().all(|d| d.is_ascii_digit() || d == '.')
+}
+
+/// Makes the last word, a number, a percentage.
+fn add_percent(out: &mut [Tok]) {
+    if let Some(Tok::Word(w, raw)) = out.last_mut() {
+        w.push('%');
+        raw.push('%');
+    }
+}
+
+/// What a comma inside a number is: Some(' ') between thousands ("1,000"),
+/// Some('.') a decimal comma ("1,5"), None a comma between two numbers.
+fn comma_in_number(before: &str, after: &[char]) -> Option<char> {
+    let digits = after.iter().take_while(|c| c.is_ascii_digit()).count();
+    let list = after.get(digits) == Some(&',') && after.get(digits + 1).is_some_and(|c| c.is_ascii_digit());
+    if before.contains('.') {
+        None
+    } else if digits == 3 && before != "0" {
+        Some(' ')
+    } else if digits > 0 && !list && before.len() <= 3 {
+        Some('.')
+    } else {
+        None
+    }
 }
 
 /// Just the words of a phrase.
@@ -434,6 +551,11 @@ impl Kb {
                 if w.is_empty() {
                     continue;
                 }
+                // "1,3-dimethylamylamine" is split at its comma, and a "1"
+                // left over would be found in every amount.
+                if w.len() == 1 && w[0].parse::<f64>().is_ok_and(|n| n < 100.0) {
+                    return Err(format!("{}: \"{a}\" is only a number", f.name));
+                }
                 if let Some(&other) = seen.get(&w) {
                     if other != i {
                         return Err(format!("\"{a}\" names both {} and {}", self.foods[other].name, f.name));
@@ -512,11 +634,44 @@ mod tests {
         assert_eq!(words("½ cup"), vec!["1/2", "cup"]);
         assert_eq!(words("100g rice"), vec!["100", "g", "rice"]);
         assert_eq!(words("tomatoes, cherries"), vec!["tomato", "cherry"]);
+        assert_eq!(words("a.m. 7:30"), vec!["am", "7:30"]);
+        assert_eq!(words(".5 cup, 1½ cups, ⅛ cup"), vec!["0.5", "cup", "1", "1/2", "cup", "1/8", "cup"]);
+        assert_eq!(words("1,5 l, 1,000 g, 0,250 l"), vec!["1.5", "l", "1000", "g", "0.250", "l"]);
+        assert_eq!(words("2% milk"), words("2 percent milk"));
+        assert_eq!(words("2-3 eggs"), vec!["2", "to", "3", "egg"]);
+        assert_eq!(words("phở bánh mì jalape\u{303}n\u{303}o"), vec!["pho", "banh", "mi", "jalapeno"]);
         assert_eq!(words("Frank's"), vec!["frank"]);
         assert_eq!(words("E621"), vec!["e621"]);
         assert_eq!(words("mac & cheese"), vec!["mac", "and", "cheese"]);
         assert_eq!(words("1.5 cups"), vec!["1.5", "cup"]);
         assert_eq!(words("toast x2"), vec!["toast", "x", "2"]);
+    }
+
+    #[test]
+    fn plurals_match_their_singulars() {
+        for (one, many) in [
+            ("cookie", "cookies"), ("brownie", "brownies"), ("smoothie", "smoothies"), ("quiche", "quiches"), ("brioche", "brioches"),
+            ("mousse", "mousses"), ("kiwi", "kiwis"), ("chili", "chilis"), ("zucchini", "zucchinis"), ("panini", "paninis"),
+            ("tiramisu", "tiramisus"), ("pie", "pies"), ("pea", "peas"), ("leaf", "leaves"), ("loaf", "loaves"), ("sandwich", "sandwiches"),
+            ("potato", "potatoes"), ("cheese", "cheeses"), ("berry", "berries"), ("olive", "olives"), ("glass", "glasses"), ("radish", "radishes"),
+        ] {
+            assert_eq!(singular(one), singular(many), "{one}");
+        }
+    }
+
+    #[test]
+    fn full_stops() {
+        let seps = |t: &str| tokenize(t).iter().filter(|t| **t == Tok::Sep).count();
+        assert_eq!(seps("2 oz. cheddar"), 0);
+        assert_eq!(seps("1 tbsp. butter"), 0);
+        assert_eq!(seps("Dr. Pepper"), 0);
+        assert_eq!(seps("coffee, 8 oz. Toast"), 2);
+        assert_eq!(seps("I had eggs. toast too"), 1);
+    }
+
+    #[test]
+    fn a_number_is_no_foods_name() {
+        assert!(Kb::parse("x | 1,3-dimethylamylamine | serving=1 | kcal=1").is_err());
     }
 
     #[test]
@@ -568,6 +723,61 @@ mod tests {
         assert_eq!(kb.food(kb.lookup_exact("chorizo").unwrap()).name, "mexican chorizo");
         let per_g = |name: &str| get(name, T::Tyramine) / kb.food(kb.lookup_exact(name).unwrap()).serving_g();
         assert!(per_g("mexican chorizo") * 10.0 < per_g("spanish chorizo"));
+    }
+
+    /// A name that says "shrimp" has shellfish in it, whichever row it's on:
+    /// an alias of a dish without it would call the dish safe.
+    #[test]
+    fn foods_have_what_their_names_say() {
+        use crate::triggers::T::*;
+        let says: &[(&[&str], crate::triggers::T, &[&str])] = &[
+            (&["shrimp", "prawn", "crab", "lobster", "clam", "scallop", "mussel", "oyster"], Shellfish, &["imitation crab", "crab sticks", "oyster mushrooms"]),
+            (&["peanut", "satay"], Peanut, &[]),
+            (&["almond", "walnut", "pecan", "cashew", "pistachio", "hazelnut"], Treenut, &[]),
+            (&["soy", "soya", "tofu", "edamame", "tempeh", "miso"], Soy, &[]),
+            (&["chicken", "beef", "pork", "turkey", "lamb"], Meat, &["butter chicken sauce", "natural beef flavor", "natural chicken flavor"]),
+            (&["mushroom"], Mannitol, &[]),
+            (&["whey", "casein", "yogurt"], Dairy, &[]),
+        ];
+        for f in &kb().foods {
+            let c = f.comp_for(f.serving_g());
+            for name in std::iter::once(&f.name).chain(&f.aliases) {
+                for (words, t, but) in says {
+                    let said = name.split(|c: char| !c.is_alphanumeric()).any(|w| words.iter().any(|x| w == *x || w.strip_suffix('s') == Some(x)));
+                    // Fat, broth and gelatin aren't meat to the kidneys, but they are to a vegetarian.
+                    let has = c.get(*t) > 0.0 || (*t == Meat && c.get(Slaughter) > 0.0);
+                    assert!(!said || has || but.contains(&name.as_str()), "{name:?} ({}) has no {}", f.name, crate::triggers::info(*t).label);
+                }
+            }
+        }
+        // And dishes whose names don't say.
+        for (dish, ts) in [
+            ("massaman curry", &[Peanut] as &[_]), ("panang curry", &[Peanut]), ("korma", &[Treenut, Dairy]), ("korma sauce", &[Treenut, Dairy]),
+            ("tom yum", &[Shellfish]), ("summer rolls", &[Shellfish]), ("fried calamari", &[Shellfish, Gluten]), ("snickers", &[Peanut, Dairy]),
+            ("reese's", &[Peanut, Dairy]), ("kit kat", &[Gluten, Dairy]), ("honey nut cheerios", &[Honey, Treenut]), ("granola bar", &[Gluten]),
+            ("macaroni salad", &[Egg, Gluten]), ("matcha latte", &[Dairy, Caffeine]), ("cortado", &[Dairy, Caffeine]), ("macchiato", &[Dairy]),
+            ("creamed spinach", &[Dairy]), ("malted milk", &[Dairy, Gluten]), ("textured wheat protein", &[Gluten]), ("liquid aminos", &[Soy]),
+            ("chicken parmesan", &[Gluten, Meat, Dairy]), ("eggplant parmesan", &[Gluten, Dairy]), ("chicken alfredo", &[Gluten, Meat, Dairy]),
+            ("bloody mary", &[Alcohol, Fish, Nightshade]), ("potato soup", &[Nightshade, Dairy]), ("pork and beans", &[Meat]),
+        ] {
+            let f = kb().food(kb().lookup_exact(dish).unwrap_or_else(|| panic!("{dish} isn't listed")));
+            for t in ts {
+                assert!(f.comp_for(f.serving_g()).get(*t) > 0.0, "{dish} has no {}", crate::triggers::info(*t).label);
+            }
+        }
+    }
+
+    /// Sugars are carbohydrate, and added sugar is sugar.
+    #[test]
+    fn amounts_agree_with_each_other() {
+        use crate::triggers::T::*;
+        for f in kb().foods.iter().filter(|f| f.recipe.is_empty()) {
+            let c = f.comp_for(f.serving_g());
+            assert!(c.get(Sugar) <= c.get(Carbs) + 0.3, "{}: more sugar than carbohydrate", f.name);
+            assert!(c.get(Added) <= c.get(Sugar) + 0.3, "{}: more added sugar than sugar", f.name);
+            assert!(c.get(Fiber) <= c.get(Carbs) + 0.3, "{}: more fibre than carbohydrate", f.name);
+            assert!(c.get(Lactose) + c.get(Sucrose) <= c.get(Sugar) + 1.0, "{}: more lactose and sucrose than sugar", f.name);
+        }
     }
 
     #[test]

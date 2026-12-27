@@ -171,7 +171,8 @@ fun CalendarScreen(store: Store) {
 /** A symptom with its likeliest trigger. */
 @Composable
 private fun DaySymptom(store: Store, s: SymptomLog) {
-    val top by produceState<Suspect?>(null, s.id) { value = store.ask { suspects(s.id).firstOrNull() } }
+    val version by store.version.collectAsStateWithLifecycle()
+    val top by produceState<Suspect?>(null, s.id, version) { value = store.ask { suspects(s.id).firstOrNull() } }
     SymptomRow(
         s,
         onClick = { store.showSymptom.tryEmit(s.id) },

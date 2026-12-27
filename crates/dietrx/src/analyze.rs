@@ -2,7 +2,8 @@
 //! foods and amounts, the foods' triggers add up, and each condition's rules
 //! (`conditions.rs`) turn the totals into points with reasons.
 
-use std::collections::{BTreeSet, HashSet};
+use std::collections::{BTreeSet, HashMap, HashSet};
+use std::sync::OnceLock;
 
 use crate::conditions::{self, Condition};
 use crate::kb::{self, Kb, Tok};
@@ -10,16 +11,94 @@ use crate::model::*;
 use crate::triggers::{self, Comp, N, T};
 
 /// A food in a meal and how much of it.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Default)]
 pub struct Item {
     /// None: the part of a label's nutrition panel no ingredient explains.
     pub food: Option<usize>,
     pub grams: f64,
     pub phrase: String,
     pub amount: String,
+    /// The amount was said ("8 oz", "3 eggs"), not a serving taken for granted.
+    pub measured: bool,
     /// On a label, inside a matched ingredient's brackets or in its
     /// "Contains:" line: it counts for presence, not amount.
     pub presence_only: bool,
+    /// What it was said to be made without ("gluten free pizza").
+    pub free: Vec<&'static FreeOf>,
+}
+
+/// "Gluten free", "vegan": what a food made that way doesn't have.
+#[derive(Debug, PartialEq)]
+pub struct FreeOf {
+    /// As written before a food's name; its first word is what's matched.
+    pub text: &'static str,
+    pub without: &'static [T],
+}
+
+const FREE_OF: &[FreeOf] = &[
+    FreeOf { text: "gluten free", without: &[T::Gluten] },
+    FreeOf { text: "wheat free", without: &[T::Gluten] },
+    FreeOf { text: "dairy free", without: &[T::Dairy, T::Lactose] },
+    FreeOf { text: "milk free", without: &[T::Dairy, T::Lactose] },
+    FreeOf { text: "lactose free", without: &[T::Lactose] },
+    FreeOf { text: "egg free", without: &[T::Egg] },
+    FreeOf { text: "soy free", without: &[T::Soy] },
+    FreeOf { text: "nut free", without: &[T::Treenut, T::Peanut] },
+    FreeOf { text: "peanut free", without: &[T::Peanut] },
+    FreeOf { text: "sugar free", without: &[T::Added] },
+    FreeOf { text: "fat free", without: &[T::Fat] },
+    FreeOf { text: "caffeine free", without: &[T::Caffeine] },
+    FreeOf { text: "alcohol free", without: &[T::Alcohol] },
+    FreeOf { text: "msg free", without: &[T::GluAdded] },
+    FreeOf { text: "meat free", without: &[T::Meat, T::Slaughter] },
+    FreeOf {
+        text: "vegan",
+        without: &[
+            T::Meat, T::Slaughter, T::Fish, T::Shellfish, T::Dairy, T::Lactose, T::Egg, T::Honey, T::Animal, T::MaybeAnimal,
+        ],
+    },
+];
+
+fn free_of(first_word: &str) -> Option<&'static FreeOf> {
+    FREE_OF.iter().find(|f| f.text.split(' ').next() == Some(first_word))
+}
+
+/// "Gluten free", "non-dairy", "plant-based", "vegan" at word `i`: what it
+/// rules out, and how many words it took.
+fn free_at(toks: &[Tok], i: usize) -> Option<(&'static FreeOf, usize)> {
+    let word = |k: usize| toks.get(k).and_then(Tok::word);
+    match (word(i)?, word(i + 1)) {
+        ("vegan", _) => free_of("vegan").map(|f| (f, 1)),
+        ("plant", Some("based")) => free_of("vegan").map(|f| (f, 2)),
+        ("decaf" | "decaffeinated", Some(_)) => free_of("caffeine").map(|f| (f, 1)),
+        ("nonalcoholic", _) => free_of("alcohol").map(|f| (f, 1)),
+        ("non" | "zero", Some("alcoholic" | "alcohol")) => free_of("alcohol").map(|f| (f, 2)),
+        ("nondairy", _) => free_of("dairy").map(|f| (f, 1)),
+        ("non", Some("dairy")) => free_of("dairy").map(|f| (f, 2)),
+        // "Eggs, free range" are eggs.
+        (w, Some("free")) if word(i + 2) != Some("range") => free_of(w).map(|f| (f, 2)),
+        _ => None,
+    }
+}
+
+/// Takes out what a food was said to be made without.
+fn take_out(c: &mut Comp, free: &[&FreeOf]) {
+    for &t in free.iter().flat_map(|f| f.without) {
+        let had = c.get(t);
+        let mut less = |t: T, by: f64| c.set(t, (c.get(t) - by).max(0.0));
+        match t {
+            T::Added => {
+                less(T::Sugar, had);
+                less(T::Carbs, had);
+                less(T::Kcal, had * 4.0);
+                let sugar = c.get(T::Sugar);
+                c.set(T::Sucrose, c.get(T::Sucrose).min(sugar));
+            }
+            T::Fat => less(T::Kcal, had * 9.0),
+            _ => {}
+        }
+        c.set(t, 0.0);
+    }
 }
 
 // ------------------------------------------------------------------ meal text
@@ -75,17 +154,17 @@ fn size_word(w: &str) -> Option<f64> {
 /// which are a food's own serving unless the food says otherwise.
 fn generic_unit(w: &str) -> Option<(&'static str, Option<f64>)> {
     Some(match w {
-        "g" | "gram" | "gm" | "gr" | "grm" => ("g", Some(1.0)),
-        "kg" | "kilo" | "kilogram" => ("kg", Some(1000.0)),
+        "g" | "gram" | "gm" | "gms" | "gr" | "grm" => ("g", Some(1.0)),
+        "kg" | "kgs" | "kilo" | "kilogram" => ("kg", Some(1000.0)),
         "mg" | "milligram" => ("mg", Some(0.001)),
-        "oz" | "ounce" => ("oz", Some(28.35)),
+        "oz" | "ounce" | "ozs" => ("oz", Some(28.35)),
         "floz" => ("fl oz", Some(29.6)),
-        "lb" | "pound" => ("lb", Some(453.6)),
-        "ml" | "milliliter" | "millilitre" | "mls" => ("ml", Some(1.0)),
+        "lb" | "pound" | "lbs" => ("lb", Some(453.6)),
+        "ml" | "milliliter" | "millilitre" | "mls" | "cc" => ("ml", Some(1.0)),
         "cl" => ("cl", Some(10.0)),
         "dl" => ("dl", Some(100.0)),
         "l" | "liter" | "litre" => ("litre", Some(1000.0)),
-        "cup" => ("cup", Some(240.0)),
+        "cup" | "cupful" => ("cup", Some(240.0)),
         "tbsp" | "tablespoon" | "tbs" | "tbl" | "tblsp" => ("tbsp", Some(15.0)),
         "tsp" | "teaspoon" => ("tsp", Some(5.0)),
         "spoon" | "spoonful" => ("spoonful", Some(15.0)),
@@ -93,7 +172,9 @@ fn generic_unit(w: &str) -> Option<(&'static str, Option<f64>)> {
         "mug" => ("mug", Some(350.0)),
         "can" | "tin" => ("can", Some(355.0)),
         "bottle" => ("bottle", Some(500.0)),
-        "pint" => ("pint", Some(473.0)),
+        "pint" | "pt" => ("pint", Some(473.0)),
+        "quart" | "qt" => ("quart", Some(946.0)),
+        "gallon" | "gal" => ("gallon", Some(3785.0)),
         "shot" => ("shot", Some(44.0)),
         "bowl" => ("bowl", Some(350.0)),
         "plate" | "plateful" => ("plate", Some(400.0)),
@@ -129,7 +210,7 @@ fn generic_unit(w: &str) -> Option<(&'static str, Option<f64>)> {
         "ear" => ("ear", None),
         "head" => ("head", None),
         "packet" | "pack" | "sachet" => ("pack", None),
-        "container" | "pot" | "tub" | "cupful" => ("container", None),
+        "container" | "pot" | "tub" => ("container", None),
         _ => return None,
     })
 }
@@ -138,23 +219,38 @@ const STOP: &[&str] = &[
     "a", "an", "the", "of", "some", "my", "i", "had", "ate", "have", "having", "eat", "eaten", "eating", "drank", "drink", "drinking",
     "for", "breakfast", "lunch", "dinner", "supper", "brunch", "snack", "about", "around", "approx", "approximately", "roughly",
     "just", "also", "on", "in", "at", "to", "top", "side", "today", "this", "morning", "tonight", "yesterday", "homemade", "from",
-    "restaurant", "takeout", "takeaway", "am", "pm", "was", "were", "is", "are", "it", "that", "very", "really", "amount", "some",
+    "tender", "restaurant", "takeout", "takeaway", "am", "pm", "was", "were", "is", "are", "it", "that", "very", "really", "amount", "some",
     "few", "bunch", "lot", "lots", "like", "maybe", "probably", "with", "and", "plus", "then", "or", "w", "x", "each", "every",
     "plain", "fresh", "cooked", "raw", "hot", "cold", "warm", "iced", "grilled", "fried", "baked", "roasted", "steamed", "boiled",
     "organic", "bowlful", "cupful", "store", "bought", "went", "out", "got", "per", "we", "me", "us", "after", "before", "later",
     "quick", "late", "early", "night", "noon", "evening", "afternoon", "meal", "dish", "food", "piece", "thing", "stuff", "sliced",
     "chopped", "diced", "mixed", "topped", "covered", "dipped", "filled", "stuffed", "spread", "sauteed", "lightly", "heavily",
-    "only", "both", "not", "no", "without", "less", "more", "added", "low", "fat", "free", "reduced", "light", "lite", "diet",
+    "only", "both", "not", "any", "less", "lean", "eg", "ie", "more", "added", "low", "fat", "free", "reduced", "light", "lite", "diet",
     // Joining words in Spanish, French, Italian and German dish names ("huevos con chorizo", "poulet et frites"): names that
     // need them ("pico de gallo", "tacos al pastor") are matched whole before these are skipped.
     "de", "del", "la", "el", "los", "las", "en", "al", "et", "und", "le", "les", "du", "des", "au", "aux", "di", "alla", "alle",
 ];
+
+/// Words after which a food wasn't eaten: "burger without cheese".
+const WITHOUT: &[&str] = &["no", "without", "sans", "minus", "sin", "senza", "ohne"];
+
+/// Units that are an exact measure: "a large 16 oz coffee" is 16 oz.
+const EXACT: &[&str] = &["g", "kg", "mg", "oz", "fl oz", "lb", "ml", "cl", "dl", "litre"];
 
 /// "with" in the languages dish names are often written in: "huevos con chorizo", "steak avec frites".
 const WITH: &[&str] = &["with", "w", "con", "avec", "mit"];
 
 fn is_stop(w: &str) -> bool {
     STOP.iter().any(|s| kb::singular(s) == w)
+}
+
+/// "2.50" → "2.5", "2.0" → "2".
+fn trim_zeros(s: &str) -> &str {
+    if s.contains('.') {
+        s.trim_end_matches('0').trim_end_matches('.')
+    } else {
+        s
+    }
 }
 
 fn fmt_qty(q: f64) -> String {
@@ -170,10 +266,14 @@ fn fmt_qty(q: f64) -> String {
         "⅓"
     } else if (frac - 2.0 / 3.0).abs() < 0.02 {
         "⅔"
+    } else if let Some(e) = [(0.125, "⅛"), (0.375, "⅜"), (0.625, "⅝"), (0.875, "⅞")].iter().find(|e| (frac - e.0).abs() < 0.002) {
+        e.1
     } else if frac < 0.02 {
         ""
     } else {
-        return format!("{:.1}", q).trim_end_matches(".0").to_string();
+        // "0.1" wouldn't do for an eighth of a cup.
+        let text = if q < 1.0 { format!("{q:.2}") } else { format!("{q:.1}") };
+        return trim_zeros(&text).to_string();
     };
     if whole == 0.0 && !f.is_empty() {
         f.to_string()
@@ -183,10 +283,13 @@ fn fmt_qty(q: f64) -> String {
 }
 
 fn plural(unit: &str, q: f64) -> String {
-    if q <= 1.0 + 1e-9 || ["g", "kg", "mg", "oz", "fl oz", "lb", "ml", "cl", "dl", "tbsp", "tsp"].contains(&unit) {
+    if q <= 1.0 + 1e-9 || ["shrimp", "asparagus", "g", "kg", "mg", "oz", "fl oz", "lb", "ml", "cl", "dl", "tbsp", "tsp"].contains(&unit) {
         return unit.to_string();
     }
-    if unit.ends_with("ch") || unit.ends_with("sh") || unit.ends_with('s') || unit.ends_with('x') {
+    let consonant_y = unit.ends_with('y') && !unit.ends_with(|c| "aeiou".contains(c)) && !["ay", "ey", "oy", "uy"].iter().any(|e| unit.ends_with(e));
+    if consonant_y {
+        format!("{}ies", &unit[..unit.len() - 1])
+    } else if matches!(unit, "potato" | "tomato") || unit.ends_with("ch") || unit.ends_with("sh") || unit.ends_with('s') || unit.ends_with('x') {
         format!("{unit}es")
     } else {
         format!("{unit}s")
@@ -201,17 +304,31 @@ pub fn grams_text(g: f64) -> String {
     } else if g >= 1.0 {
         format!("{:.1} g", g).replace(".0 ", " ")
     } else {
-        format!("{:.2} g", g).trim_end_matches('0').trim_end_matches('.').to_string()
+        format!("{} g", trim_zeros(&format!("{g:.2}")))
     }
+}
+
+/// How the next number joins the one before it.
+#[derive(Default, Clone, Copy, PartialEq)]
+enum Join {
+    /// "2 8 oz steaks", "two dozen": times.
+    #[default]
+    Times,
+    /// "one and a half": plus.
+    Plus,
+    /// "2 to 3", "2 or 3", "2-3": the middle.
+    Range,
 }
 
 #[derive(Default)]
 struct Pending {
     qty: Option<f64>,
     last_was_number: bool,
+    join: Join,
     size: f64,
     unit: Option<(String, Option<f64>)>,
-    words: Vec<String>,
+    /// The number is of what the next food is an ingredient of ("2 turkey sandwiches").
+    kind: bool,
 }
 
 impl Pending {
@@ -221,12 +338,50 @@ impl Pending {
     fn is_set(&self) -> bool {
         self.qty.is_some() || self.unit.is_some() || (self.size - 1.0).abs() > 1e-9
     }
+    fn number(&mut self, n: f64, fraction: bool) {
+        self.qty = Some(match self.qty {
+            None => n,
+            Some(q) => match self.join {
+                Join::Range => (q + n) / 2.0,
+                Join::Plus if n < 1.0 => q + n,
+                Join::Plus => n,
+                Join::Times if fraction && self.last_was_number => q + n, // "1 1/2"
+                Join::Times => q * n,
+            },
+        });
+        self.join = Join::Times;
+    }
+}
+
+/// The units a food is counted by, being its own name: "shrimp" of shrimp,
+/// "tender" of chicken tenders.
+fn is_own_name(food: &kb::Food, unit: &str) -> bool {
+    std::iter::once(&food.name).chain(&food.aliases).any(|n| n.split_whitespace().any(|w| kb::singular(&w.to_lowercase()) == kb::singular(unit)))
+}
+
+/// The units foods define that only count something, being part of the names
+/// of all the foods that have them. They need a number: "tender chicken"
+/// isn't a tender.
+fn counting_units() -> &'static HashSet<String> {
+    static UNITS: OnceLock<HashSet<String>> = OnceLock::new();
+    UNITS.get_or_init(|| {
+        let all = || kb::kb().foods.iter().flat_map(|f| f.units.iter().map(move |u| (f, &u.0)));
+        let spoken: HashSet<&String> = all().filter(|(f, u)| !is_own_name(f, u)).map(|(_, u)| u).collect();
+        all().filter(|(_, u)| !spoken.contains(u)).map(|(_, u)| kb::singular(u)).collect()
+    })
+}
+
+/// Every unit a food defines, by its singular: "medium", "patty".
+fn food_units() -> &'static HashMap<String, String> {
+    static UNITS: OnceLock<HashMap<String, String>> = OnceLock::new();
+    UNITS.get_or_init(|| kb::kb().foods.iter().flat_map(|f| f.units.iter()).map(|u| (kb::singular(&u.0), u.0.clone())).filter(|u| !is_stop(&u.0)).collect())
 }
 
 /// A meal as typed: the foods found, in order, and the words that weren't.
 pub fn parse_meal(text: &str) -> (Vec<Item>, Vec<String>, bool) {
     let kb = kb::kb();
     let toks = kb::tokenize(text);
+    let word = |k: usize| toks.get(k).and_then(Tok::word);
     let mut items: Vec<Item> = Vec::new();
     let mut unknown: Vec<String> = Vec::new();
     let mut unknown_run: Vec<String> = Vec::new();
@@ -235,7 +390,13 @@ pub fn parse_meal(text: &str) -> (Vec<Item>, Vec<String>, bool) {
     // The last item in this part of the text that was given no amount of its own.
     let mut bare_item: Option<usize> = None;
     let mut leftovers = false;
-    let all_units: HashSet<&str> = kb.foods.iter().flat_map(|f| f.units.iter().map(|u| u.0.as_str())).collect();
+    // Where the last food's name ended.
+    let mut breath = usize::MAX;
+    // "without cheese": the next food wasn't eaten.
+    let mut without = false;
+    // "gluten free …": what the next food is made without, and its words.
+    let mut free: Vec<&'static FreeOf> = Vec::new();
+    let mut free_words: Vec<String> = Vec::new();
 
     let flush_unknown = |run: &mut Vec<String>, unknown: &mut Vec<String>| {
         if !run.is_empty() {
@@ -243,32 +404,125 @@ pub fn parse_meal(text: &str) -> (Vec<Item>, Vec<String>, bool) {
             run.clear();
         }
     };
+    // Said after the food instead: "pizza (gluten free)".
+    let free_the_last = |free: &mut Vec<&'static FreeOf>, free_words: &mut Vec<String>, items: &mut Vec<Item>| {
+        if let Some(it) = items.last_mut() {
+            it.free.append(free);
+            free_words.clear();
+        }
+    };
 
     let mut i = 0;
     while i < toks.len() {
         let w = match &toks[i] {
             Tok::Sep => {
-                // An amount with no food after it is the last food's ("coffee, 2 cups").
+                // An amount with no food after it is the last food's ("coffee, 2 cups"),
+                // or, with none before it either, the next one's ("2 cups, rice").
                 if p.is_set() {
                     if let Some(b) = bare_item.take() {
                         apply_late(kb, &mut items[b], &p);
+                        p = Pending::new();
+                    } else if p.unit.is_none() {
+                        p = Pending::new();
                     }
                 }
-                p = Pending::new();
+                p.last_was_number = false;
+                p.join = Join::Times;
                 after_with = false;
+                without = false;
+                free_the_last(&mut free, &mut free_words, &mut items);
                 flush_unknown(&mut unknown_run, &mut unknown);
                 i += 1;
                 continue;
             }
             Tok::Word(w, _) => w.clone(),
         };
-        if let Some((len, f)) = kb.match_at(&toks, i) {
+        // Times of day aren't amounts: "7:30", "8 am", "coffee at 8".
+        if w.contains(':') || numeral(&w).is_some() && matches!(word(i + 1), Some("am" | "pm" | "oclock")) {
+            i += 1;
+            continue;
+        }
+        if w == "at" && word(i + 1).and_then(numeral).is_some_and(|n| n.fract() == 0.0 && n <= 24.0) {
+            i += 2;
+            continue;
+        }
+        let found = kb.match_at(&toks, i).filter(|(len, _)| *len > 1 || numeral(&w).is_none());
+        // "2 cloves garlic", "garlic (2 cloves)": not the spice.
+        let of_garlic = w == "clove"
+            && (toks[i + 1..].iter().map_while(Tok::word).take(3).any(|n| n == "garlic")
+                || p.qty.is_some() && items.last().and_then(|it| it.food).is_some_and(|f| kb.food(f).name == "garlic"));
+        let found = found.filter(|(len, _)| *len > 1 || !of_garlic);
+        // "Gluten free pizza", unless that's a food of its own ("gluten free bread").
+        if let Some((f, len)) = free_at(&toks, i) {
+            let decaf = w.starts_with("decaf") && kb.match_at(&toks, i + 1).is_none();
+            // A food of its own, but not when it's the start of a longer name
+            // ("vegan cheese pizza", "vegan mozzarella pizza").
+            let its_own = found.is_some_and(|(l, _)| {
+                l > len.min(1) && kb.match_at(&toks, i + len).is_none_or(|(n, _)| len + n <= l) && kb.match_at(&toks, i + l).is_none()
+            });
+            if !decaf && !its_own {
+                flush_unknown(&mut unknown_run, &mut unknown);
+                free.push(f);
+                free_words.extend(toks[i..i + len].iter().filter_map(|t| t.raw().map(str::to_string)));
+                i += len;
+                // Nothing right after it to be about: it's about the food before.
+                if matches!(word(i), Some("and" | "with" | "w" | "but" | "plus")) {
+                    free_the_last(&mut free, &mut free_words, &mut items);
+                }
+                continue;
+            }
+        }
+        if let Some((len, f)) = found {
             flush_unknown(&mut unknown_run, &mut unknown);
-            let phrase: Vec<String> = toks[i..i + len].iter().filter_map(|t| t.raw().map(str::to_string)).collect();
+            if without {
+                // Not eaten; and "without cheese or onions" is neither.
+                i += len;
+                without = matches!(word(i), Some("or" | "nor"));
+                p = Pending::new();
+                continue;
+            }
+            // "Ribeye steak": one food, said twice.
+            if i == breath && !p.is_set() && free.is_empty() {
+                if let Some(last) = items.last_mut().filter(|it| it.food == Some(f)) {
+                    for t in toks[i..i + len].iter().filter_map(Tok::raw) {
+                        last.phrase.push(' ');
+                        last.phrase.push_str(t);
+                    }
+                    i += len;
+                    breath = i;
+                    continue;
+                }
+            }
+            // "A mango salsa", "2 turkey sandwiches": as many of what comes next, not
+            // whole mangoes. ("6 shrimp pasta" and "3 egg omelette" are what they say.)
+            let plural = |k: usize| toks.get(k).and_then(Tok::raw).is_some_and(|r| kb::singular(&r.to_lowercase()) != r.to_lowercase());
+            p.kind = p.unit.is_none()
+                && !plural(i + len - 1)
+                && p.qty.is_some_and(|q| match kb.match_at(&toks, i + len) {
+                    Some((n, next)) => next != f && (q <= 1.0 || plural(i + len + n - 1)),
+                    None => false,
+                });
+            // "5 cucumber slices": the number is the slices'.
+            let mut unit_after = 0;
+            if p.qty.is_some() && p.unit.is_none() && !p.kind {
+                if let Some(u) = word(i + len).filter(|u| matches!(*u, "slice" | "piece" | "wedge" | "strip" | "stick" | "spear" | "fillet" | "patty" | "bar")) {
+                    if kb.food(f).unit_g(u).is_some() {
+                        p.unit = Some((u.to_string(), None));
+                        unit_after = 1;
+                    }
+                }
+            }
+            let phrase: Vec<String> = free_words.drain(..).chain(toks[i..i + len].iter().filter_map(|t| t.raw().map(str::to_string))).collect();
             let mut item = make_item(kb, f, &p, after_with, phrase.join(" "));
+            item.free = std::mem::take(&mut free);
+            // "Gluten free ham sandwich" is about the sandwich too: the foods
+            // said in one breath are made the same way.
+            if let Some(last) = items.last().filter(|_| i == breath && item.free.is_empty()) {
+                item.free = last.free.clone();
+            }
             // "toast x2"
-            if toks.get(i + len).and_then(|t| t.word()) == Some("x") {
-                if let Some(n) = toks.get(i + len + 1).and_then(|t| t.word()).and_then(numeral) {
+            if word(i + len) == Some("x") {
+                if let Some(n) = word(i + len + 1).and_then(numeral) {
                     item.grams *= n;
                     item.amount = format!("{} × {}", fmt_qty(n), item.amount);
                     i += 2;
@@ -276,8 +530,39 @@ pub fn parse_meal(text: &str) -> (Vec<Item>, Vec<String>, bool) {
             }
             bare_item = if p.is_set() { None } else { Some(items.len()) };
             items.push(item);
+            let next = Pending { qty: p.qty, size: p.size, ..Default::default() };
+            p = if p.kind { next } else { Pending::new() };
+            i += len + unit_after;
+            breath = i;
+            continue;
+        }
+        let w_o = w == "w" && word(i + 1) == Some("o");
+        let hold_the = w == "hold" && word(i + 1) == Some("the");
+        if w_o || hold_the || WITHOUT.contains(&w.as_str()) {
+            flush_unknown(&mut unknown_run, &mut unknown);
             p = Pending::new();
-            i += len;
+            after_with = false;
+            i += if w_o || hold_the { 2 } else { 1 };
+            // "no added sugar", "without gluten": how a food is made.
+            let added = word(i) == Some("added");
+            let what = word(if added { i + 1 } else { i });
+            let how = match what {
+                Some("sugar") => added || word(i + 1) == Some("added"),
+                Some("gluten" | "dairy" | "lactose" | "caffeine" | "alcohol" | "msg" | "meat") => true,
+                _ => false,
+            };
+            match what.filter(|_| how).and_then(free_of) {
+                Some(f) => {
+                    i += if added || what == Some("sugar") { 2 } else { 1 };
+                    free.push(f);
+                    free_words.extend(f.text.split(' ').map(str::to_string));
+                    // "Pho without msg" is about the pho; "no sugar added yogurt" about the yogurt.
+                    if !matches!(toks.get(i), Some(Tok::Word(..))) || kb.match_at(&toks, i).is_none() {
+                        free_the_last(&mut free, &mut free_words, &mut items);
+                    }
+                }
+                None => without = true,
+            }
             continue;
         }
         if WITH.contains(&w.as_str()) {
@@ -292,54 +577,60 @@ pub fn parse_meal(text: &str) -> (Vec<Item>, Vec<String>, bool) {
             i += 1;
             continue;
         }
-        if w == "fl" && toks.get(i + 1).and_then(|t| t.word()) == Some("oz") {
+        if matches!(w.as_str(), "fl" | "fluid") && matches!(word(i + 1), Some("oz" | "ounce")) {
             p.unit = Some(("fl oz".into(), Some(29.6)));
-            p.words.push("fl oz".into());
+            p.last_was_number = false;
             i += 2;
+            continue;
+        }
+        // "vitamin b12": not twelve of anything.
+        if matches!(w.as_str(), "vitamin" | "vit") && word(i + 1).is_some_and(|l| l.len() == 1) {
+            let len = if word(i + 2).and_then(numeral).is_some() { 3 } else { 2 };
+            unknown_run.push(toks[i..i + len].iter().filter_map(Tok::raw).collect::<Vec<_>>().join(" "));
+            i += len;
             continue;
         }
         if let Some(n) = numeral(&w) {
             flush_unknown(&mut unknown_run, &mut unknown);
-            p.qty = Some(match (p.qty, p.last_was_number) {
-                (Some(q), true) if w.contains('/') => q + n,     // "1 1/2"
-                (Some(q), true) => (q + n) / 2.0,                // "2-3"
-                (Some(q), false) => q * n,
-                (None, _) => n,
-            });
+            p.number(n, w.contains('/'));
             p.last_was_number = true;
-            p.words.push(w);
             i += 1;
             continue;
         }
         p.last_was_number = false;
+        // "100% orange juice", "85% lean beef"
+        if w.ends_with('%') {
+            i += 1;
+            continue;
+        }
+        if p.qty.is_some() && matches!(w.as_str(), "and" | "to" | "or") {
+            p.join = if w == "and" { Join::Plus } else { Join::Range };
+            i += 1;
+            continue;
+        }
         if (w == "a" || w == "an") && p.qty.is_none() {
             // "a coffee" is an amount: a whole one, not a side.
             p.qty = Some(1.0);
-            p.words.push(w);
             i += 1;
             continue;
         }
         if let Some(n) = number_word(&w) {
-            p.qty = Some(p.qty.map_or(n, |q| q * n));
-            p.words.push(w);
+            p.number(n, false);
             i += 1;
             continue;
         }
         if let Some(s) = size_word(&w) {
             p.size *= s;
-            p.words.push(w);
             i += 1;
             continue;
         }
         if let Some((name, g)) = generic_unit(&w) {
             p.unit = Some((name.to_string(), g));
-            p.words.push(w);
             i += 1;
             continue;
         }
-        if all_units.contains(w.as_str()) && w.len() > 2 {
-            p.unit = Some((w.clone(), None));
-            p.words.push(w);
+        if let Some(unit) = food_units().get(&w).filter(|_| w.len() > 2 && (p.qty.is_some() || !counting_units().contains(&w))) {
+            p.unit = Some((unit.clone(), None));
             i += 1;
             continue;
         }
@@ -347,6 +638,8 @@ pub fn parse_meal(text: &str) -> (Vec<Item>, Vec<String>, bool) {
             i += 1;
             continue;
         }
+        without = false;
+        p.join = Join::Times;
         unknown_run.push(toks[i].raw().unwrap_or(&w).to_string());
         i += 1;
     }
@@ -355,43 +648,86 @@ pub fn parse_meal(text: &str) -> (Vec<Item>, Vec<String>, bool) {
             apply_late(kb, &mut items[b], &p);
         }
     }
+    free_the_last(&mut free, &mut free_words, &mut items);
     flush_unknown(&mut unknown_run, &mut unknown);
     (items, unknown, leftovers)
 }
 
-fn amount_grams(kb: &Kb, f: usize, p: &Pending, after_with: bool) -> (f64, String) {
+/// What a bare count of a food counts, and the grams of one: "6 shrimp",
+/// "2 onions", "3 egg yolks". None when nothing says what one weighs.
+fn counted(food: &kb::Food, phrase: &str) -> Option<(f64, String)> {
+    let words: Vec<String> = phrase.split_whitespace().map(|w| kb::singular(&w.to_lowercase())).collect();
+    // By the words used, the last being what it is ("egg yolks", "cherry tomatoes").
+    for (k, w) in words.iter().enumerate().rev() {
+        if let Some((u, g)) = food.units.iter().find(|(u, _)| kb::singular(u) == *w) {
+            // "5 cherry tomatoes" aren't cherries, but "3 tacos al pastor" are tacos.
+            let named = k + 1 == words.len() || u == food.serving_unit();
+            return Some((*g, if named { u.clone() } else { String::new() }));
+        }
+    }
+    if let Some(g) = food.unit_g("medium") {
+        return Some((g, "medium".into()));
+    }
+    if let Some(g) = food.unit_g("whole") {
+        return Some((g, String::new()));
+    }
+    // By its only name with a weight ("6 prawns" are shrimp), or a piece.
+    let mut own = food.units.iter().skip(1).filter(|(u, _)| own_units(food).any(|o| o == u));
+    match (own.next(), own.next()) {
+        (Some((u, g)), None) => Some((*g, u.clone())),
+        _ => food.unit_g("piece").map(|g| (g, "piece".into())),
+    }
+}
+
+/// The units that are one of the food's whole names: "oyster" and "clam" of shellfish.
+fn own_units(food: &kb::Food) -> impl Iterator<Item = &String> {
+    food.units.iter().map(|u| &u.0).filter(|u| std::iter::once(&food.name).chain(&food.aliases).any(|n| kb::singular(&n.to_lowercase()) == kb::singular(u)))
+}
+
+/// A cup, tablespoon or teaspoon of a food that has only another of them.
+fn by_volume(food: &kb::Food, unit: &str) -> Option<f64> {
+    const TSP: [(&str, f64); 3] = [("cup", 48.0), ("tbsp", 3.0), ("tsp", 1.0)];
+    let (_, want) = TSP.iter().find(|t| t.0 == unit)?;
+    TSP.iter().find_map(|(u, n)| food.unit_g(u).map(|g| g / n * want))
+}
+
+/// The grams an amount of a food comes to, the amount in words, and whether
+/// it was said rather than a serving taken for granted.
+fn amount_grams(kb: &Kb, f: usize, p: &Pending, after_with: bool, phrase: &str) -> (f64, String, bool) {
     let food = kb.food(f);
     let q = p.qty.unwrap_or(1.0);
+    let mut measured = p.qty.is_some();
     let (unit_g, unit_name) = match &p.unit {
-        Some((u, g)) => match food.unit_g(u) {
-            Some(fg) => (fg, u.clone()),
-            None => match g {
-                Some(g) => (*g, u.clone()),
-                None => (food.serving_g(), u.clone()),
-            },
+        Some((u, g)) => match food.unit_g(u).or_else(|| by_volume(food, u)).or(*g) {
+            Some(g) => (g, u.clone()),
+            None => {
+                measured = false;
+                (food.serving_g(), u.clone())
+            }
         },
         None => {
             if after_with && p.qty.is_none() {
                 if let Some(side) = food.unit_g("side") {
-                    return (side * p.size, "a little".into());
+                    return (side * p.size, "a little".into(), false);
                 }
             }
-            // "6 crackers", "4 prunes": a count of the food's own unit, when it has one.
-            let own = p.qty.and_then(|_| {
-                food.units.iter().skip(1).find(|(u, _)| {
-                    std::iter::once(&food.name).chain(food.aliases.iter()).any(|n| {
-                        let w = n.to_lowercase();
-                        w == *u || w == format!("{u}s") || w == format!("{u}es")
-                    })
-                })
-            });
-            match own {
-                Some((u, g)) => (*g, u.clone()),
-                None => (food.serving_g(), food.serving_unit().to_string()),
+            match p.qty.filter(|_| !p.kind).and_then(|_| counted(food, phrase)) {
+                Some((g, u)) => (g, u),
+                None => {
+                    measured = false;
+                    let unit = food.serving_unit();
+                    // "10 blueberries", "8 gnocchi": not that many cups of them.
+                    let small = matches!(unit, "cup" | "oz" | "tbsp" | "tsp") || unit == "serving" && own_units(food).next().is_some();
+                    if q >= 3.0 && small && food.comp.get(T::Fluid) <= 0.0 {
+                        return (food.serving_g() * p.size, format!("1 {unit}"), false);
+                    }
+                    (food.serving_g(), unit.to_string())
+                }
             }
         }
     };
-    let grams = q * unit_g * p.size;
+    let sized = if EXACT.contains(&unit_name.as_str()) { 1.0 } else { p.size };
+    let grams = q * unit_g * sized;
     let size = if (p.size - 1.0).abs() > 1e-9 {
         if p.size < 0.5 {
             "a little ".to_string()
@@ -404,23 +740,24 @@ fn amount_grams(kb: &Kb, f: usize, p: &Pending, after_with: bool) -> (f64, Strin
         String::new()
     };
     let text = match unit_name.as_str() {
-        "g" | "kg" | "mg" | "ml" | "cl" | "dl" | "oz" | "fl oz" | "lb" | "litre" => format!("{} {}", fmt_qty(q), unit_name),
+        u if EXACT.contains(&u) => format!("{} {}", fmt_qty(q), unit_name),
+        "" => fmt_qty(q),
+        // "2 medium", "1 large" (of a food whose serving is a medium one).
+        "small" | "medium" | "large" | "whole" => format!("{} {}", fmt_qty(q), if size.is_empty() { &unit_name } else { size.trim_end() }),
         _ => format!("{} {}{}", fmt_qty(q), size, plural(&unit_name, q)),
     };
-    (grams, text)
+    (grams, text, measured)
 }
 
 fn make_item(kb: &Kb, f: usize, p: &Pending, after_with: bool, phrase: String) -> Item {
-    let (grams, amount) = amount_grams(kb, f, p, after_with);
-    Item { food: Some(f), grams, phrase, amount, presence_only: false }
+    let (grams, amount, measured) = amount_grams(kb, f, p, after_with, &phrase);
+    Item { food: Some(f), grams, phrase, amount, measured, ..Default::default() }
 }
 
 /// An amount given after the food ("coffee, 2 cups").
 fn apply_late(kb: &Kb, item: &mut Item, p: &Pending) {
     if let Some(f) = item.food {
-        let (g, a) = amount_grams(kb, f, p, false);
-        item.grams = g;
-        item.amount = a;
+        (item.grams, item.amount, item.measured) = amount_grams(kb, f, p, false, &item.phrase);
     }
 }
 
@@ -437,7 +774,11 @@ fn add_up(kb: &Kb, items: &mut Vec<Item>, panel: Option<&NutritionFacts>, leftov
     let mut comps: Vec<Comp> = items
         .iter()
         .map(|it| match (it.food, it.presence_only) {
-            (Some(f), false) => kb.food(f).comp_for(it.grams),
+            (Some(f), false) => {
+                let mut c = kb.food(f).comp_for(it.grams);
+                take_out(&mut c, &it.free);
+                c
+            }
             _ => Comp::default(),
         })
         .collect();
@@ -479,7 +820,7 @@ fn add_up(kb: &Kb, items: &mut Vec<Item>, panel: Option<&NutritionFacts>, leftov
             }
         }
         if rest.0.iter().any(|v| *v > 0.0) {
-            items.push(Item { food: None, grams: 0.0, phrase: String::new(), amount: String::new(), presence_only: false });
+            items.push(Item::default());
             comps.push(rest);
         }
     }
@@ -487,7 +828,7 @@ fn add_up(kb: &Kb, items: &mut Vec<Item>, panel: Option<&NutritionFacts>, leftov
     if leftovers {
         let mut c = Comp::default();
         c.set(T::Histamine, 0.8);
-        items.push(Item { food: None, grams: 0.0, phrase: "leftover".into(), amount: String::new(), presence_only: false });
+        items.push(Item { phrase: "leftover".into(), ..Default::default() });
         comps.push(c);
     }
 
@@ -569,6 +910,15 @@ pub fn score_with(
     };
     let s = add_up(kb, &mut items, panel, leftovers);
     let total = &s.total;
+    // A serving of each, however little was eaten: whether something's in it.
+    let servings: Vec<Comp> = items
+        .iter()
+        .map(|it| {
+            let mut c = it.food.map(|f| kb.food(f).comp).unwrap_or_default();
+            take_out(&mut c, &it.free);
+            c
+        })
+        .collect();
 
     let conds: Vec<(&Condition, Strictness)> =
         chosen.iter().filter_map(|c| conditions::by_id(&c.id).map(|cond| (cond, c.strictness))).collect();
@@ -596,12 +946,7 @@ pub fn score_with(
             let pts = rule.max.abs() * (1.0 - 0.5f64.powf(x));
             // Present at all? (a food with a real serving's worth of it, however little was eaten)
             let present: Vec<usize> = if rule.floor > 0.0 {
-                items
-                    .iter()
-                    .enumerate()
-                    .filter(|(_, it)| it.food.is_some_and(|f| kb.food(f).comp.get(rule.t) >= rule.floor_at))
-                    .map(|(i, _)| i)
-                    .collect()
+                (0..items.len()).filter(|&i| items[i].food.is_some() && servings[i].get(rule.t) >= rule.floor_at).collect()
             } else {
                 Vec::new()
             };
@@ -760,7 +1105,7 @@ pub fn score_with(
             if let Some(h) = &part.hidden {
                 // Only when the part carries something a chosen condition scores.
                 let relevant = conds.is_empty()
-                    || conds.iter().any(|(c, _)| c.rules.iter().any(|r| r.max > 0.0 && part.comp.get(r.t) > 0.0));
+                    || conds.iter().any(|(c, _)| c.rules.iter().any(|r| r.max > 0.0 && part.comp.get(r.t) > 0.0 && servings[i].get(r.t) > 0.0));
                 if relevant && seen.insert(part.name.clone()) {
                     hidden.push(HiddenFinding {
                         ingredient: format!("{} (in {})", part.name, item_label(kb, it)),
@@ -841,7 +1186,6 @@ pub fn med_notes(total: &Comp, meds: &[TakenMed]) -> Vec<String> {
 /// What stands out in the amounts, whatever the conditions.
 pub fn dose_notes(t: &Totals) -> Vec<String> {
     let mut v = Vec::new();
-    let sugar = t.added_sugar_g.max(t.sugar_g * 0.0);
     if t.added_sugar_g >= 25.0 {
         v.push(format!(
             "Very high in added sugar: {:.0} g (about {:.0} teaspoons). The WHO suggests keeping added sugar under 25 g a day.",
@@ -849,8 +1193,13 @@ pub fn dose_notes(t: &Totals) -> Vec<String> {
             t.added_sugar_g / 4.0
         ));
     } else if t.sugar_g >= 30.0 {
-        v.push(format!("High in sugar: {:.0} g (about {:.0} teaspoons), mostly natural.", t.sugar_g, t.sugar_g / 4.0));
-    } else if sugar >= 12.0 {
+        let from = if t.added_sugar_g < 1.0 {
+            ", all of it natural".to_string()
+        } else {
+            format!(", {:.0} g of it added", t.added_sugar_g)
+        };
+        v.push(format!("High in sugar: {:.0} g (about {:.0} teaspoons){from}.", t.sugar_g, t.sugar_g / 4.0));
+    } else if t.added_sugar_g >= 12.0 {
         v.push(format!("Moderate added sugar: {:.0} g (about {:.0} teaspoons).", t.added_sugar_g, t.added_sugar_g / 4.0));
     }
     if t.sodium_mg >= 1150.0 {
@@ -868,7 +1217,9 @@ pub fn dose_notes(t: &Totals) -> Vec<String> {
         v.push(format!("{:.0} mg of caffeine (a cup of coffee is about 95 mg).", t.caffeine_mg));
     }
     if t.alcohol_g >= 7.0 {
-        v.push(format!("{:.1} standard drinks of alcohol ({:.0} g).", t.alcohol_g / 14.0, t.alcohol_g).replace(".0 standard", " standard"));
+        let drinks = format!("{:.1}", t.alcohol_g / 14.0);
+        let drinks = trim_zeros(&drinks);
+        v.push(format!("{drinks} standard drink{} of alcohol ({:.0} g).", if drinks == "1" { "" } else { "s" }, t.alcohol_g));
     }
     if t.glycemic_load >= 30.0 {
         v.push(format!("A very high glycemic load ({:.0}): expect a big rise in blood sugar.", t.glycemic_load));
@@ -930,11 +1281,173 @@ mod tests {
     }
 
     #[test]
+    fn counts_by_the_piece() {
+        let grams = |t: &str| parse_meal(t).0.iter().map(|i| i.grams.round()).collect::<Vec<_>>();
+        // What one weighs, not a serving each.
+        for (t, g) in [
+            ("6 shrimp", 36.0),
+            ("6 prawns", 36.0),
+            ("6 oysters", 84.0),
+            ("10 cherries", 80.0),
+            ("12 almonds", 14.0),
+            ("5 cherry tomatoes", 85.0),
+            ("2 tomatoes", 246.0),
+            ("half an avocado", 75.0),
+            ("1 onion", 110.0),
+            ("2 egg yolks", 34.0),
+            ("3 dumplings", 75.0),
+            ("1 soft pretzel", 115.0),
+            ("10 baby carrots", 100.0),
+            ("5 cucumber slices", 35.0),
+            ("10 m&ms", 9.0),
+        ] {
+            assert_eq!(grams(t), [g], "{t}");
+        }
+        // One serving, when nothing says what one weighs; drinks are counted.
+        assert_eq!(grams("20 lentils"), [99.0]);
+        assert_eq!(grams("6 coffees"), [1440.0]);
+        // Not the spice.
+        for t in ["2 cloves garlic", "garlic, 2 cloves", "2 cloves of minced garlic"] {
+            assert_eq!(grams(t), [6.0], "{t}");
+        }
+        // The number is of the sandwiches, tacos and salsa.
+        assert_eq!(grams("2 turkey sandwiches"), [240.0, 220.0]);
+        assert_eq!(grams("a mango salsa"), [165.0, 32.0]);
+        assert_eq!(grams("3 egg omelette"), [150.0, 150.0]);
+        // A tender chicken isn't a chicken tender.
+        assert_eq!(grams("tender chicken"), [120.0]);
+        assert_eq!(grams("3 chicken tenders"), [135.0]);
+        // A food's own cup, or one worked out from its spoon.
+        assert_eq!(grams("1/4 cup walnuts"), [29.0]);
+        assert_eq!(grams("3 cups popcorn"), [24.0]);
+        assert_eq!(grams("half a cup of sugar"), [96.0]);
+        assert_eq!(grams("10 oz new york strip steak"), [280.0]);
+    }
+
+    #[test]
     fn units_and_late_amounts() {
         let (items, _, _) = parse_meal("100g rice; coffee, 2 cups; half a bagel");
         assert_eq!(items[0].grams, 100.0);
         assert_eq!(items[1].grams, 480.0);
         assert_eq!(items[2].grams, 52.5);
+    }
+
+    /// The grams of the only food in a text.
+    fn grams(text: &str) -> f64 {
+        let (items, _, _) = parse_meal(text);
+        assert_eq!(items.len(), 1, "{text}: {items:?}");
+        items[0].grams
+    }
+
+    fn names(text: &str) -> Vec<&'static str> {
+        parse_meal(text).0.iter().map(|i| kb::kb().food(i.food.unwrap()).name.as_str()).collect()
+    }
+
+    #[test]
+    fn amounts_as_people_write_them() {
+        // White rice: 158 g a cup; an egg: 50 g; cheddar: 28 g an ounce.
+        for (text, cups) in [
+            ("1 1/2 cups rice", 1.5), ("1½ cups rice", 1.5), ("1 and 1/2 cups of rice", 1.5), ("one and a half cups of rice", 1.5),
+            ("a cup and a half of rice", 1.5), (".5 cup rice", 0.5), ("0.5 cup rice", 0.5), ("⅛ cup rice", 0.125), ("2 c. rice", 2.0),
+            ("three quarters cup rice", 0.75), ("1 to 2 cups rice", 1.5), ("rice, 2 cups", 2.0), ("2 cups, rice", 2.0),
+        ] {
+            assert!((grams(text) - cups * 158.0).abs() < 0.01, "{text}: {}", grams(text));
+        }
+        for (text, eggs) in [
+            ("2 to 3 eggs", 2.5), ("2 or 3 eggs", 2.5), ("two or three eggs", 2.5), ("2-3 eggs", 2.5), ("2 – 3 eggs", 2.5),
+            ("half a dozen eggs", 6.0), ("two dozen eggs", 24.0), ("eggs (2)", 2.0), ("eggs x2", 2.0),
+        ] {
+            assert_eq!(grams(text), eggs * 50.0, "{text}");
+        }
+        assert_eq!(grams("2 oz. cheddar"), 56.0);
+        assert_eq!(grams("2 8 oz steaks"), 16.0 * 28.0);
+        assert_eq!(grams("a large 16 oz coffee"), 16.0 * 28.35);
+        assert!((grams("2 lbs. beef") - 907.2).abs() < 0.01);
+        assert_eq!(grams("1,000 g rice"), 1000.0);
+        assert_eq!(grams("0,5 l milk"), 500.0);
+        assert_eq!(names("toast, 1 tbsp. butter"), ["white bread", "butter"]);
+        assert_eq!(parse_meal("toast, 1 tbsp. butter").0[1].grams, 14.0);
+    }
+
+    #[test]
+    fn times_and_percentages_arent_amounts() {
+        assert_eq!(grams("coffee at 8"), 240.0);
+        assert_eq!(grams("8am coffee"), 240.0);
+        assert_eq!(grams("8 a.m. coffee"), 240.0);
+        assert_eq!(grams("7:30 coffee"), 240.0);
+        assert_eq!(grams("7:30 pm: 2 cups coffee"), 480.0);
+        assert_eq!(grams("coffee @ 9"), 240.0);
+        assert_eq!(grams("100% orange juice"), grams("orange juice"));
+        assert_eq!(grams("0% greek yogurt"), grams("greek yogurt"));
+        assert_eq!(grams("85% lean ground beef"), grams("ground beef"));
+        assert_eq!(grams("2% milk"), 244.0);
+        assert_eq!(grams("2 milks"), 488.0);
+        assert_eq!(grams("vitamin b12 and eggs"), 50.0);
+        // One of anything is no stimulant.
+        assert_eq!(names("1 1/2 cups rice"), ["white rice"]);
+        assert_eq!(score_of(&analyze_text("1 cup rice, 1 tbsp. butter", &cond(&["arrhythmia"])), "arrhythmia"), 1);
+    }
+
+    #[test]
+    fn foods_left_out_arent_counted() {
+        assert_eq!(names("burger without cheese"), ["hamburger"]);
+        assert_eq!(names("burger w/o cheese or onions, fries"), ["hamburger", "french fries"]);
+        assert_eq!(names("coffee, no milk, no sugar"), ["coffee"]);
+        assert_eq!(names("burger, hold the mayo"), ["hamburger"]);
+        assert_eq!(names("salad with no croutons and chicken"), ["salad", "chicken"]);
+        assert_eq!(names("no pulp orange juice"), ["orange juice"]);
+        assert_eq!(names("no doz"), ["caffeine"]);
+    }
+
+    #[test]
+    fn made_without_something() {
+        let c = cond(&["gluten_free", "dairy_free", "vegan", "egg_free", "nut_free"]);
+        let gf = |t: &str| score_of(&analyze_text(t, &c), "gluten_free");
+        assert_eq!(gf("pizza"), 10);
+        for t in ["gluten free pizza", "gluten-free pizza", "pizza (gluten free)", "pizza, gluten free", "pizza gluten free and coffee"] {
+            assert_eq!(gf(t), 1, "{t}");
+        }
+        assert!(gf("gluten free pizza and a beer") >= 9, "only the pizza is gluten free");
+        assert_eq!(score_of(&analyze_text("dairy free pizza", &c), "dairy_free"), 1);
+        assert_eq!(score_of(&analyze_text("vegan cheese", &c), "vegan"), 1);
+        for made in ["vegan cheese pizza", "vegan mozzarella pizza", "gluten free, vegan pizza", "plant based cheese"] {
+            assert_eq!(score_of(&analyze_text(made, &c), "vegan"), 1, "{made}");
+        }
+        assert_eq!(gf("gluten free ham sandwich"), 1);
+        assert!(gf("gluten free ham and a sandwich") >= 9);
+        assert_eq!(score_of(&analyze_text("vegan burger", &c), "vegan"), 1);
+        assert!(gf("vegan burger") >= 9);
+        assert_eq!(names("egg free mayo"), ["mayonnaise"]);
+        assert_eq!(score_of(&analyze_text("egg free mayo", &c), "egg_free"), 1);
+        assert_eq!(names("nut free granola"), ["granola"]);
+        assert_eq!(names("caffeine free coke"), ["soda"]);
+        assert_eq!(analyze_text("caffeine free coke", &c).totals.caffeine_mg, 0.0);
+        assert_eq!(names("decaf latte"), ["latte"]);
+        assert_eq!(names("decaf"), ["decaf"]);
+        let plain = analyze_text("yogurt", &c).totals;
+        let less = analyze_text("no added sugar yogurt", &c).totals;
+        assert!(less.added_sugar_g == 0.0 && less.sugar_g <= plain.sugar_g);
+        assert_eq!(names("2 eggs, free range"), ["egg"]);
+        assert_eq!(names("free range eggs"), ["egg"]);
+    }
+
+    #[test]
+    fn amounts_read_well() {
+        let amount = |t: &str| parse_meal(t).0[0].amount.clone();
+        assert_eq!(amount("2 potatoes"), "2 medium");
+        assert_eq!(amount("a large potato"), "1 large");
+        assert_eq!(amount("3 tacos al pastor"), "3 tacos");
+        assert_eq!(amount("2 cups of coffee"), "2 cups");
+        assert_eq!(amount("5 cherry tomatoes"), "5");
+        assert_eq!(amount("2 patties veggie burger"), "2 patties");
+        assert_eq!(amount("⅛ cup honey"), "⅛ cup");
+        assert_eq!(grams_text(0.5), "0.5 g");
+        assert_eq!(grams_text(0.05), "0.05 g");
+        assert_eq!(grams_text(0.0), "0 g");
+        let t = Totals { alcohol_g: 14.0, sugar_g: 31.0, added_sugar_g: 24.0, ..Default::default() };
+        let notes = dose_notes(&t);
+        assert_eq!(notes[1], "1 standard drink of alcohol (14 g).");
+        assert!(notes[0].contains("24 g of it added"), "{}", notes[0]);
     }
 
     #[test]

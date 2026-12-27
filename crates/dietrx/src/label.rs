@@ -19,62 +19,130 @@ pub struct Ingredient {
     pub minor: bool,
 }
 
+/// Where an ingredient list ends, whatever comes first.
 const STOP_AT: &[&str] = &[
-    "contains:", "contains ", "allergens:", "allergen information", "allergy advice", "may contain", "manufactured in",
-    "manufactured on", "produced in", "processed in", "made in a facility", "made on shared", "packed in a facility",
-    "nutrition facts", "nutrition information", "distributed by", "storage:", "store in", "keep refrigerated", "best before",
-    "warning:", "directions:", "serving suggestion",
+    "allergens:", "allergen information", "allergy advice", "may contain", "manufactured in", "manufactured on", "produced in",
+    "processed in", "made in a facility", "made on shared", "packed in a facility", "distributed by", "storage:", "store in",
+    "keep refrigerated", "best before", "warning:", "directions:", "serving suggestion",
+    // The nutrition panel ("nutritional yeast" is an ingredient).
+    "nutrition facts", "nutrition information", "nutritional information", "nutrition:", "nutrition per", "typical values", "serving size",
+    "servings per", "amount per", "calories", "total fat", "% daily value",
 ];
+
+/// After "contains": an amount ("contains 2% or less of"), so still the list.
+fn is_amount(rest: &str) -> bool {
+    let rest = rest.trim_start_matches([':', ' ']);
+    rest.starts_with(|c: char| c.is_ascii_digit()) || rest.starts_with("less") || rest.starts_with("one or more") || rest.starts_with("no more than")
+}
+
+/// Where the ingredient list starts: after "Ingredients:", or failing that
+/// "Ingredients" on a line of its own, or failing that the first mention
+/// ("Our ingredients are simple" isn't the heading when there's a real one).
+fn list_start(lower: &str) -> Option<usize> {
+    const NAMES: &[&str] = &["ingredients", "ingredient", "ingrédients", "ingredientes"];
+    let mut best: Option<(u8, usize)> = None;
+    for name in NAMES {
+        for (i, _) in lower.match_indices(name) {
+            let rest = &lower[i + name.len()..];
+            if rest.starts_with(char::is_alphabetic) {
+                continue;
+            }
+            let own_line = lower[..i].trim_end_matches(' ').chars().last().is_none_or(|c| c == '\n') && rest.trim_start_matches(' ').starts_with('\n');
+            let rank = if rest.trim_start_matches(' ').starts_with(':') {
+                0
+            } else if own_line {
+                1
+            } else {
+                2
+            };
+            let at = i + name.len();
+            if best.is_none_or(|b| (rank, at) < b) {
+                best = Some((rank, at));
+            }
+        }
+    }
+    best.map(|b| b.1)
+}
+
+/// The part of (lower case) label text that is the ingredient list.
+fn list_range(lower: &str) -> (usize, usize) {
+    let start = list_start(lower).unwrap_or(0);
+    let start = start + (lower[start..].len() - lower[start..].trim_start_matches([':', ' ', '\n', '-', '.']).len());
+    let body = &lower[start..];
+    let mut depth = 0u32;
+    let mut before = ' ';
+    for (i, c) in body.char_indices() {
+        let word_start = !before.is_alphanumeric();
+        before = c;
+        match c {
+            '(' | '[' | '{' => depth += 1,
+            ')' | ']' | '}' => depth = depth.saturating_sub(1),
+            _ => {}
+        }
+        if !word_start {
+            continue;
+        }
+        let rest = &body[i..];
+        if STOP_AT.iter().any(|s| rest.starts_with(s)) {
+            return (start, start + i);
+        }
+        if let Some(after) = rest.strip_prefix("contains").filter(|a| a.starts_with([':', ' ', '\n'])) {
+            // "chocolate (contains milk)" is still the list.
+            let in_brackets = depth > 0 && after.find([')', ']', '}']).is_some_and(|k| k < 200);
+            if !in_brackets && !is_amount(after) {
+                return (start, start + i);
+            }
+        }
+    }
+    (start, lower.len())
+}
 
 /// The ingredient list in a block of label text, and its "Contains:" allergens.
 pub fn find_ingredients(text: &str) -> (String, Vec<String>) {
     let lower = text.to_lowercase();
-    // Start after the (last) "ingredients" heading, if there is one.
-    let start = ["ingredients:", "ingredients :", "ingredients", "ingrédients", "ingredient:"]
-        .iter()
-        .filter_map(|k| lower.find(k).map(|i| i + k.len()))
-        .min()
-        .unwrap_or(0);
-    let body = &lower[start..];
-    let body = body.trim_start_matches([':', ' ', '\n', '-', '.']);
-    let mut end = body.len();
-    for s in STOP_AT {
-        if let Some(i) = body.find(s) {
-            // "contains 2% or less of" is part of the list.
-            if s.starts_with("contains") {
-                let after = &body[i + s.len()..];
-                let after = after.trim_start_matches([':', ' ']);
-                if after.starts_with(|c: char| c.is_ascii_digit()) || after.starts_with("less") || after.starts_with("one or more") {
-                    continue;
-                }
-            }
-            end = end.min(i);
-        }
-    }
-    let list = body[..end].to_string();
-    let allergens = contains_line(&lower);
-    (list, allergens)
+    let (start, end) = list_range(&lower);
+    // A second list ("Filling ingredients: …") goes on from the first.
+    let list = lower[start..end].replace("ingredients:", ", ");
+    (list, contains_line(&lower))
 }
 
 /// "Contains: wheat, milk and soy." → ["wheat", "milk", "soy"]
 fn contains_line(lower: &str) -> Vec<String> {
-    let mut out = Vec::new();
-    let mut from = 0;
-    while let Some(i) = lower[from..].find("contains") {
-        let at = from + i + "contains".len();
-        from = at;
-        let rest = lower[at..].trim_start_matches([':', ' ']);
-        if rest.starts_with(|c: char| c.is_ascii_digit()) || rest.starts_with("less") || rest.starts_with("one or more") {
+    let mut out: Vec<String> = Vec::new();
+    for (i, k) in lower.match_indices("contains") {
+        if is_amount(&lower[i + k.len()..]) || lower[..i].ends_with(char::is_alphabetic) {
             continue;
+        }
+        let rest = lower[i + k.len()..].trim_start_matches([':', ' ', '\n']);
+        // To the end of the sentence, or of the bracket it's in; a line
+        // break ends it too, unless the list plainly goes on after it.
+        let mut depth = 0u32;
+        let mut line = String::new();
+        for (j, c) in rest.char_indices() {
+            match c {
+                '.' => break,
+                '(' => depth += 1,
+                ')' if depth == 0 => break,
+                ')' => depth -= 1,
+                '\n' => {
+                    let so_far = line.trim_end();
+                    let next = rest[j..].trim_start().split([',', '.', ';', '\n']).next().unwrap_or("").trim();
+                    let goes_on = so_far.is_empty() || so_far.ends_with([',', '&', '(']) || so_far.ends_with(" and");
+                    if !goes_on && !next.starts_with("and ") && !next.starts_with('&') && allergen_exact(next).is_none() {
+                        break;
+                    }
+                    line.push(' ');
+                    continue;
+                }
+                _ => {}
+            }
+            line.push(c);
         }
         // "may contain" is about traces: not counted.
-        if lower[..at].trim_end_matches("contains").trim_end().ends_with("may") {
-            continue;
-        }
-        let line: String = rest.chars().take_while(|c| *c != '.' && *c != '\n').collect();
-        for part in line.split([',', ';', '&']).flat_map(|p| p.split(" and ")) {
-            let w = part.trim().trim_matches(|c: char| !c.is_alphanumeric() && c != ' ').to_string();
-            if !w.is_empty() && w.len() < 30 {
+        let line = line.split("may contain").next().unwrap_or("");
+        for part in line.split([',', ';', '&', '(', ')', ':']).flat_map(|p| p.split(" and ")) {
+            let w = part.trim().trim_start_matches("and ").trim_matches(|c: char| !c.is_alphanumeric()).to_string();
+            if !w.is_empty() && w.len() < 30 && !out.contains(&w) {
                 out.push(w);
             }
         }
@@ -82,9 +150,33 @@ fn contains_line(lower: &str) -> Vec<String> {
     out
 }
 
-fn is_minor_marker(s: &str) -> bool {
-    let s = s.trim();
-    (s.contains("2%") || s.contains("2 %") || s.contains("less than") || s.contains("or less")) && (s.contains("contain") || s.contains("less"))
+/// "Contains 2% or less of: salt" → "salt"; None when it isn't such a marker.
+/// (What's in brackets is about one ingredient: "salt (less than 2%)".)
+fn after_minor_marker(part: &str) -> Option<String> {
+    let head = part.split('(').next().unwrap_or("").to_lowercase();
+    // The same place in the part as written, when lower case kept its length.
+    if head.len() > part.len() || !part.is_char_boundary(head.len()) {
+        return None;
+    }
+    let less = ["less than", "or less", "no more than"].iter().filter_map(|m| head.find(m).map(|i| i + m.len())).max()?;
+    let percent = ["%", "percent"].iter().filter_map(|m| head.find(m).map(|i| i + m.len())).max();
+    if percent.is_none() && !head.contains(" of") {
+        return None;
+    }
+    let mut at = less.max(percent.unwrap_or(0));
+    loop {
+        let rest = &head[at..];
+        let skip = rest.len() - rest.trim_start_matches([' ', ':', '-']).len();
+        let word = ["of", "each", "the", "following", "ingredients", "by weight"]
+            .iter()
+            .find(|w| rest[skip..].strip_prefix(**w).is_some_and(|r| !r.starts_with(char::is_alphanumeric)));
+        at += skip;
+        match word {
+            Some(w) => at += w.len(),
+            None => break,
+        }
+    }
+    part.get(at..).map(|r| r.trim().to_string())
 }
 
 /// An ingredient list as a tree: "enriched flour (wheat flour, niacin), sugar".
@@ -93,26 +185,33 @@ pub fn parse_ingredients(list: &str) -> Vec<Ingredient> {
     let s = list.replace("-\n", "").replace('\n', " ").replace(['[', '{'], "(").replace([']', '}'], ")");
     let s = s.replace(" and/or ", ", ").replace("and/or", ",");
     let mut minor = false;
-    parse_level(&s, &mut minor)
+    parse_level(&s, &mut minor, 0)
 }
 
-fn parse_level(s: &str, minor: &mut bool) -> Vec<Ingredient> {
+/// Brackets inside brackets, no deeper than any real label goes.
+const MAX_DEPTH: usize = 12;
+
+fn parse_level(s: &str, minor: &mut bool, level: usize) -> Vec<Ingredient> {
     let mut out = Vec::new();
-    let mut depth = 0i32;
+    let mut depth = 0u32;
     let mut cur = String::new();
     let mut parts: Vec<String> = Vec::new();
-    for c in s.chars() {
+    let chars: Vec<char> = s.chars().collect();
+    for (i, &c) in chars.iter().enumerate() {
+        // Not the end of an ingredient: "12.5%", "0,5%", "Yellow No. 5".
+        let digit = |k: usize| chars.get(k).is_some_and(|c| c.is_ascii_digit());
+        let in_number = i > 0 && digit(i - 1) && digit(i + 1);
+        let numbered = c == '.' && (digit(i + 1) || chars.get(i + 1) == Some(&' ') && digit(i + 2)) && cur.to_lowercase().ends_with(" no");
         match c {
             '(' => {
                 depth += 1;
                 cur.push(c);
             }
             ')' => {
-                depth -= 1;
+                depth = depth.saturating_sub(1);
                 cur.push(c);
             }
-            ',' | ';' if depth <= 0 => parts.push(std::mem::take(&mut cur)),
-            '.' if depth <= 0 => parts.push(std::mem::take(&mut cur)),
+            ',' | ';' | '.' if depth == 0 && !in_number && !numbered => parts.push(std::mem::take(&mut cur)),
             _ => cur.push(c),
         }
     }
@@ -123,15 +222,9 @@ fn parse_level(s: &str, minor: &mut bool) -> Vec<Ingredient> {
             continue;
         }
         // "contains 2% or less of: salt" / "less than 2% of each of the following: salt"
-        if is_minor_marker(&p) {
+        if let Some(rest) = after_minor_marker(&p) {
             *minor = true;
-            if let Some(i) = p.rfind([':']) {
-                p = p[i + 1..].trim().to_string();
-            } else if let Some(i) = p.rfind(" of ") {
-                p = p[i + 4..].trim().to_string();
-            } else {
-                continue;
-            }
+            p = rest;
             if p.is_empty() {
                 continue;
             }
@@ -150,7 +243,7 @@ fn parse_level(s: &str, minor: &mut bool) -> Vec<Ingredient> {
             None => (p.clone(), None),
         };
         let mut child_minor = *minor;
-        let children = inner.map(|t| parse_level(&t, &mut child_minor)).unwrap_or_default();
+        let children = inner.filter(|_| level < MAX_DEPTH).map(|t| parse_level(&t, &mut child_minor, level + 1)).unwrap_or_default();
         let name = name.trim().trim_matches(|c: char| c == '*' || c == '†' || c == ':' || c == '-').trim().to_string();
         if name.is_empty() && children.is_empty() {
             continue;
@@ -161,10 +254,20 @@ fn parse_level(s: &str, minor: &mut bool) -> Vec<Ingredient> {
 }
 
 /// What the allergen words of a "Contains:" line (or Open Food Facts'
-/// allergen tags) mean as foods.
+/// allergen tags) mean as foods: "milk ingredients" is milk.
 fn allergen_food(word: &str) -> Option<&'static str> {
-    let w = word.trim().trim_start_matches("en:").replace('-', " ");
-    let w = w.as_str();
+    let w = word.trim().trim_start_matches("en:").replace('-', " ").to_lowercase();
+    let w = w.trim();
+    allergen_exact(w).or_else(|| {
+        let mut words = w.split_whitespace();
+        if matches!(words.clone().next(), Some("no" | "zero")) {
+            return None;
+        }
+        words.find_map(allergen_exact)
+    })
+}
+
+fn allergen_exact(w: &str) -> Option<&'static str> {
     Some(match w {
         "wheat" | "gluten" | "spelt" | "kamut" | "cereals containing gluten" => "wheat flour",
         "barley" => "barley",
@@ -197,7 +300,7 @@ pub fn label_items(label: &LabelInput) -> (Vec<Item>, Vec<String>) {
         if let Some(name) = allergen_food(a) {
             if let Some(f) = kb.lookup_exact(name) {
                 if !items.iter().any(|it: &Item| it.food == Some(f)) {
-                    items.push(Item { food: Some(f), grams: 0.0, phrase: format!("contains {}", a.trim()), amount: String::new(), presence_only: true });
+                    items.push(Item { food: Some(f), grams: 0.0, phrase: format!("contains {}", a.trim()), presence_only: true, ..Default::default() });
                 }
             }
         }
@@ -220,7 +323,7 @@ fn shares(list: &[Ingredient]) -> Vec<f64> {
     let mut k = 0;
     for ing in list {
         if ing.minor {
-            out.push(if n_major > 0 { minor_each } else { 1.0 / n_minor as f64 });
+            out.push(if n_major > 0 { minor_total / n_minor as f64 } else { 1.0 / n_minor as f64 });
         } else {
             out.push(w[k]);
             k += 1;
@@ -236,7 +339,7 @@ fn place(list: &[Ingredient], share: f64, total_g: f64, presence: bool, items: &
         let my = share * s;
         let toks: Vec<Tok> = kb::tokenize(&ing.name).into_iter().filter(|t| *t != Tok::Sep).collect();
         let found = kb.best_in(&toks).map(|(f, _)| f);
-        let child_found = ing.children.iter().any(|c| child_matches(c));
+        let child_found = ing.children.iter().any(child_matches);
         match found {
             Some(f) if !kb.food(f).container || !child_found => {
                 let food = kb.food(f);
@@ -246,8 +349,8 @@ fn place(list: &[Ingredient], share: f64, total_g: f64, presence: bool, items: &
                     food: Some(f),
                     grams,
                     phrase: ing.name.trim().to_string(),
-                    amount: String::new(),
                     presence_only: presence,
+                    ..Default::default()
                 });
                 // What's in its brackets counts for presence (a cheese's
                 // "milk" doesn't add lactose; its "enzymes" still flag).
@@ -323,60 +426,97 @@ pub struct ParsedLabel {
     pub found_nutrition: bool,
 }
 
-/// OCR mistakes in numbers: "1Og" → "10g", "O.5" → "0.5".
+/// OCR mistakes in numbers: "1Og" → "10g", "O.5" → "0.5", "Omg" → "0mg".
 fn fix_ocr_numbers(s: &str) -> String {
     let chars: Vec<char> = s.chars().collect();
-    let mut out = String::with_capacity(s.len());
+    let mut out: Vec<char> = Vec::with_capacity(chars.len());
+    let at = |k: usize| chars.get(k).copied().unwrap_or(' ');
     for (i, &c) in chars.iter().enumerate() {
-        let prev_digit = i > 0 && chars[i - 1].is_ascii_digit();
-        let next_digit = chars.get(i + 1).is_some_and(|n| n.is_ascii_digit() || *n == '.');
-        let next_unit = chars.get(i + 1).is_some_and(|n| *n == 'g' || *n == 'm');
-        if (c == 'O' || c == 'o') && (prev_digit || next_digit) && (prev_digit || chars.get(i.wrapping_sub(1)).is_none_or(|p| !p.is_alphabetic())) && (next_digit || next_unit || prev_digit) {
-            out.push('0');
-        } else if (c == 'l' || c == 'I') && prev_digit && chars.get(i + 1).is_some_and(|n| n.is_ascii_digit()) {
+        let prev = out.last().copied().unwrap_or(' ');
+        let number_goes_on = |k: usize| at(k).is_ascii_digit() || matches!(at(k), '.' | ',') && at(k + 1).is_ascii_digit();
+        // A "g" or "mg" of its own right after it.
+        let unit = at(i + 1) == 'g' && !at(i + 2).is_alphabetic() || at(i + 1) == 'm' && at(i + 2) == 'g' && !at(i + 3).is_alphabetic();
+        if matches!(c, 'O' | 'o') {
+            let zero = if prev.is_ascii_digit() {
+                // "10oz" and "5or" are what they say.
+                unit || matches!(at(i + 1), 'O' | 'o') || !at(i + 1).is_alphabetic()
+            } else {
+                !prev.is_alphabetic() && (unit || number_goes_on(i + 1))
+            };
+            out.push(if zero { '0' } else { c });
+        } else if matches!(c, 'l' | 'I') && prev.is_ascii_digit() && at(i + 1).is_ascii_digit() {
             out.push('1');
         } else {
             out.push(c);
         }
     }
-    out
+    out.into_iter().collect()
 }
 
+/// The number starting at `j` of `chars` ("1,200" is a thousand and more,
+/// "1,2" one and a bit), and where it ends.
+fn read_number(chars: &[char], mut j: usize) -> (Option<f64>, usize) {
+    let mut num = String::new();
+    while j < chars.len() && (chars[j].is_ascii_digit() || matches!(chars[j], '.' | ',')) {
+        if chars[j] == ',' {
+            let digits = chars[j + 1..].iter().take_while(|c| c.is_ascii_digit()).count();
+            if digits != 3 || num.contains('.') || num == "0" {
+                num.push('.');
+            }
+        } else {
+            num.push(chars[j]);
+        }
+        j += 1;
+    }
+    (num.trim_end_matches('.').parse().ok(), j)
+}
+
+/// The unit written at `j`, after any spaces.
+fn read_unit(chars: &[char], j: usize) -> String {
+    chars[j.min(chars.len())..].iter().skip_while(|c| **c == ' ').take_while(|c| c.is_alphabetic() || **c == 'µ').collect::<String>().to_lowercase()
+}
+
+/// Another line of the panel: its number isn't this one's.
+const PANEL_WORDS: &[&str] = &[
+    "sodium", "protein", "sugar", "fat", "saturate", "trans", "cholesterol", "carb", "fiber", "fibre", "potassium", "calcium", "iron",
+    "vitamin", "caffeine", "salt", "calorie", "energy", "include", "added", "dietary",
+];
+
 /// The first number after `key` (within a short stretch), and its unit.
-fn number_after(text: &str, key: &str) -> Option<(f64, String)> {
-    let mut from = 0;
-    while let Some(i) = text[from..].find(key) {
-        let at = from + i + key.len();
-        from = at;
-        let window: String = text[at..].chars().take(28).collect();
-        // Skip "% daily value" style numbers that come before a unit-less percent.
-        let chars: Vec<char> = window.chars().collect();
+/// Keys in the middle of a word, or after one of `not_after` ("saturated"
+/// fat), don't count.
+fn number_after(text: &str, key: &str, not_after: &[&str]) -> Option<(f64, String)> {
+    for (i, _) in text.match_indices(key) {
+        let before = text[..i].trim_end();
+        let rest = &text[i + key.len()..];
+        if text[..i].ends_with(char::is_alphabetic) || rest.starts_with(char::is_alphabetic) || not_after.iter().any(|w| before.ends_with(w)) {
+            continue;
+        }
+        let chars: Vec<char> = rest.chars().take(32).collect();
         let mut j = 0;
-        while j < chars.len() {
-            if chars[j].is_ascii_digit() || (chars[j] == '<' && chars.get(j + 1).is_some_and(|c| c.is_ascii_digit())) {
-                let mut num = String::new();
-                if chars[j] == '<' {
-                    j += 1;
+        while j < chars.len().min(28) {
+            let word_start = chars[j].is_alphabetic() && (j == 0 || !chars[j - 1].is_alphabetic());
+            if chars[j].is_ascii_digit() {
+                let (v, end) = read_number(&chars, j);
+                // "E150d", "B12": not an amount.
+                if j > 0 && chars[j - 1].is_alphabetic() {
+                    j = end;
+                    continue;
                 }
-                while j < chars.len() && (chars[j].is_ascii_digit() || chars[j] == '.' || chars[j] == ',') {
-                    num.push(if chars[j] == ',' { '.' } else { chars[j] });
-                    j += 1;
-                }
-                while j < chars.len() && chars[j] == ' ' {
-                    j += 1;
-                }
-                let unit: String = chars[j..].iter().take_while(|c| c.is_alphabetic() || **c == 'µ').collect();
-                if chars.get(j) == Some(&'%') {
+                let next = chars[end..].iter().find(|c| **c != ' ');
+                if next == Some(&'%') {
                     break; // a daily-value percentage: look for the next mention
                 }
-                if let Ok(v) = num.trim_end_matches('.').parse::<f64>() {
-                    return Some((v, unit.to_lowercase()));
+                if let Some(v) = v {
+                    return Some((v, read_unit(&chars, end)));
                 }
                 break;
             }
-            // Another nutrient's name means this one had no number.
-            if chars[j].is_alphabetic() && j > 12 {
-                break;
+            if word_start {
+                let word: String = chars[j..].iter().take_while(|c| c.is_alphabetic()).collect();
+                if j > 12 || PANEL_WORDS.iter().any(|w| word.starts_with(w)) {
+                    break;
+                }
             }
             j += 1;
         }
@@ -384,9 +524,63 @@ fn number_after(text: &str, key: &str) -> Option<(f64, String)> {
     None
 }
 
-fn grams_of(text: &str, keys: &[&str]) -> Option<f64> {
+/// Every number with a weight or a volume in a stretch of text, in grams
+/// (a millilitre counts as one), the unit's rank first: grams are what's
+/// printed for sure, ounces rounded.
+fn weights(text: &str) -> Vec<(u8, f64)> {
+    let chars: Vec<char> = text.chars().collect();
+    let mut out = Vec::new();
+    let mut j = 0;
+    while j < chars.len() {
+        if !chars[j].is_ascii_digit() || j > 0 && chars[j - 1].is_alphabetic() {
+            j += 1;
+            continue;
+        }
+        let (v, end) = read_number(&chars, j);
+        j = end;
+        let Some(v) = v.filter(|v| *v > 0.0) else { continue };
+        match read_unit(&chars, end).as_str() {
+            "g" | "gram" | "grams" | "gr" => out.push((0, v)),
+            "ml" | "milliliters" | "millilitres" => out.push((1, v)),
+            "fl" => out.push((2, v * 29.57)),
+            "oz" => out.push((3, v * 28.35)),
+            _ => {}
+        }
+    }
+    out
+}
+
+/// The serving size in grams: "Serving size 1 cup (245g)", "2 cookies 30g",
+/// "per 30g serving".
+fn serving_size(lower: &str) -> Option<f64> {
+    let best = |text: &str| weights(text).into_iter().min_by(|a, b| a.0.cmp(&b.0)).map(|w| w.1).filter(|g| *g < 5000.0);
+    for key in ["serving size", "portion size", "size of serving"] {
+        for (i, _) in lower.match_indices(key) {
+            let window: String = lower[i + key.len()..].chars().take(60).collect();
+            // Up to the panel's first line: calories aren't a size.
+            let end = ["calories", "amount", "energy", "servings", "total", "nutrition"].iter().filter_map(|w| window.find(w)).min().unwrap_or(window.len());
+            if let Some(g) = best(&window[..end]) {
+                return Some(g);
+            }
+        }
+    }
+    for key in ["serving", "portion"] {
+        for (i, _) in lower.match_indices(key) {
+            let before: String = lower[..i].chars().rev().take(14).collect::<Vec<_>>().into_iter().rev().collect();
+            let after: String = lower[i + key.len()..].chars().take(10).collect();
+            // "per 30g serving", "per portion (30g)"
+            let near = before.rfind("per").and_then(|p| best(&before[p..])).or_else(|| after.trim_start().starts_with('(').then(|| best(&after)).flatten());
+            if near.is_some() {
+                return near;
+            }
+        }
+    }
+    None
+}
+
+fn grams_of(text: &str, keys: &[&str], not_after: &[&str]) -> Option<f64> {
     for k in keys {
-        if let Some((v, u)) = number_after(text, k) {
+        if let Some((v, u)) = number_after(text, k, not_after) {
             return Some(match u.as_str() {
                 "mg" => v / 1000.0,
                 "kg" => v * 1000.0,
@@ -399,7 +593,7 @@ fn grams_of(text: &str, keys: &[&str]) -> Option<f64> {
 
 fn mg_of(text: &str, keys: &[&str]) -> Option<f64> {
     for k in keys {
-        if let Some((v, u)) = number_after(text, k) {
+        if let Some((v, u)) = number_after(text, k, &[]) {
             return Some(match u.as_str() {
                 "g" => v * 1000.0,
                 "mcg" | "µg" | "ug" => v / 1000.0,
@@ -419,56 +613,61 @@ pub fn parse_label_text(text: &str) -> ParsedLabel {
     if !has_heading && commas < 2 {
         ingredients.clear();
     }
-    // A label photo often catches the panel too: keep only up to the panel.
-    if let Some(i) = ingredients.find("nutrition") {
-        ingredients.truncate(i);
-    }
     let ingredients = ingredients.trim().trim_end_matches('.').to_string();
+    // The panel is everything but the ingredient list ("salt, E621" isn't 621 of anything).
+    let whole = lower;
+    let lower = if ingredients.is_empty() {
+        whole.clone()
+    } else {
+        let (start, end) = list_range(&whole);
+        format!("{} \n {}", &whole[..start], &whole[end..])
+    };
 
-    let per100 = (lower.contains("per 100") || lower.contains("/100g") || lower.contains("100 g")) && !lower.contains("per serving") && !lower.contains("amount per");
-    let mut serving_g = None;
-    if let Some(i) = lower.find("serving size") {
-        let window: String = lower[i..].chars().take(60).collect();
-        // "Serving size 1 cup (245g)": the grams in brackets win.
-        if let Some(open) = window.find('(') {
-            serving_g = grams_of(&window[open..], &["("]);
-        }
-        if serving_g.is_none() {
-            serving_g = grams_of(&window, &["serving size"]);
-        }
-    }
+    // With a column for 100 g and one for a serving, the first is what's read.
+    let col100 = ["per 100", "/100g", "/100 g", "/100ml", "/100 ml"].iter().filter_map(|k| lower.find(k)).min();
+    let col_serving = ["per serving", "amount per", "per portion"].iter().filter_map(|k| lower.find(k)).min();
+    let mut serving_g = serving_size(&lower).filter(|g| *g != 100.0 || col100.is_none());
+    let per100 = match (col100, col_serving) {
+        (Some(a), Some(b)) => a < b,
+        (Some(_), None) => true,
+        (None, _) => col_serving.is_none() && serving_g.is_none() && lower.contains("100 g"),
+    };
     let mut n = NutritionFacts {
-        kcal: number_after(&lower, "calories").map(|v| v.0).or_else(|| {
+        // ("Calories from fat 45" has another line's name before its number.)
+        kcal: number_after(&lower, "calories", &[]).map(|v| v.0).or_else(|| {
             // "Energy 1046 kJ / 250 kcal"
             lower.find("kcal").and_then(|i| {
-                let before: String = lower[..i].chars().rev().take(8).collect::<String>().chars().rev().collect();
-                before.trim().split(|c: char| !c.is_ascii_digit() && c != '.').filter(|s| !s.is_empty()).last().and_then(|s| s.parse().ok())
+                let before: Vec<char> = lower[..i].trim_end().chars().rev().take(8).collect::<Vec<_>>().into_iter().rev().collect();
+                let digits = before.iter().rev().take_while(|c| c.is_ascii_digit() || matches!(c, '.' | ',')).count();
+                read_number(&before, before.len() - digits).0
             })
         }),
-        fat_g: grams_of(&lower, &["total fat", "fat"]),
-        carbs_g: grams_of(&lower, &["total carbohydrate", "carbohydrates", "carbohydrate", "total carbs", "carbs"]),
-        fiber_g: grams_of(&lower, &["dietary fiber", "dietary fibre", "fibre", "fiber"]),
-        sugar_g: grams_of(&lower, &["total sugars", "sugars", "sugar"]),
+        fat_g: grams_of(&lower, &["total fat", "fat"], &["saturated", "sat", "sat.", "trans", "unsaturated", "monounsaturated", "polyunsaturated", "from"]),
+        carbs_g: grams_of(&lower, &["total carbohydrate", "total carbohydrates", "carbohydrates", "carbohydrate", "total carbs", "carbs", "total carb", "carb"], &[]),
+        fiber_g: grams_of(&lower, &["dietary fiber", "dietary fibre", "fibre", "fiber"], &["soluble", "insoluble"]),
+        sugar_g: grams_of(&lower, &["total sugars", "sugars", "sugar"], &["added"]),
         added_sugar_g: None,
-        protein_g: grams_of(&lower, &["protein"]),
+        protein_g: grams_of(&lower, &["protein"], &[]),
         sodium_mg: mg_of(&lower, &["sodium"]),
         potassium_mg: mg_of(&lower, &["potassium"]),
-        caffeine_mg: mg_of(&lower, &["caffeine"]),
+        // Often only in the list, or beside it: "caffeine (160 mg)".
+        caffeine_mg: mg_of(&lower, &["caffeine"]).or_else(|| number_after(&whole, "caffeine", &[]).filter(|v| v.1 == "mg").map(|v| v.0)),
     };
-    // "Includes 10g Added Sugars"
+    // "Includes 10g Added Sugars", "Added Sugars 10g", or just "10g Added Sugars".
     if let Some(i) = lower.find("added sugar") {
-        let before: String = lower[..i].chars().rev().take(24).collect::<String>().chars().rev().collect();
-        let num: String = before
-            .split(|c: char| !c.is_ascii_digit() && c != '.')
-            .filter(|s| !s.is_empty())
-            .last()
-            .unwrap_or("")
-            .to_string();
-        n.added_sugar_g = num.parse().ok().or_else(|| grams_of(&lower, &["added sugars", "added sugar"]));
+        let before: Vec<char> = lower[..i].chars().rev().take(24).collect::<Vec<_>>().into_iter().rev().collect();
+        let text: String = before.iter().collect();
+        let number_before = || {
+            let k = before.iter().rposition(|c| c.is_ascii_digit())?;
+            let digits = before[..=k].iter().rev().take_while(|c| c.is_ascii_digit() || matches!(c, '.' | ',')).count();
+            read_number(&before, k + 1 - digits).0
+        };
+        let after = grams_of(&lower, &["added sugars", "added sugar"], &[]);
+        n.added_sugar_g = if text.contains("incl") { number_before().or(after) } else { after.or_else(number_before) };
     }
     // EU labels give salt, not sodium.
     if n.sodium_mg.is_none() {
-        if let Some(salt) = grams_of(&lower, &["salt"]) {
+        if let Some(salt) = grams_of(&lower, &["salt"], &[]) {
             n.sodium_mg = Some(salt * 400.0);
         }
     }
@@ -503,6 +702,41 @@ pub fn parse_label_text(text: &str) -> ParsedLabel {
 
 // ------------------------------------------------------------------ Open Food Facts
 
+/// See `barcode_spellings` in lib.rs.
+pub fn barcode_spellings(code: &str) -> Vec<String> {
+    let mut out = vec![code.to_string()];
+    if let Some(a) = upc_e_to_a(code) {
+        out.push(format!("0{a}"));
+        out.push(a);
+    } else if code.len() == 12 {
+        // A UPC-A code is an EAN-13 code with a leading zero.
+        out.push(format!("0{code}"));
+    } else if code.len() == 13 && code.starts_with('0') {
+        out.push(code[1..].to_string());
+    }
+    out
+}
+
+/// The 12 digits a short UPC-E code (on small American packs) stands for:
+/// 04252614 is 042100005264. None for an EAN-8 code, whose check digit
+/// doesn't fit.
+fn upc_e_to_a(code: &str) -> Option<String> {
+    if code.len() != 8 || !code.bytes().all(|b| b.is_ascii_digit()) || !code.starts_with(['0', '1']) {
+        return None;
+    }
+    let (system, d, check) = (&code[..1], &code[1..7], &code[7..]);
+    let body = match &d[5..] {
+        "0" | "1" | "2" => format!("{}{}0000{}", &d[..2], &d[5..], &d[2..5]),
+        "3" => format!("{}00000{}", &d[..3], &d[3..5]),
+        "4" => format!("{}00000{}", &d[..4], &d[4..5]),
+        last => format!("{}0000{last}", &d[..5]),
+    };
+    let a = format!("{system}{body}{check}");
+    // Three times the 1st, 3rd, 5th… digits plus the others comes to a round ten.
+    let sum: u32 = a.bytes().enumerate().map(|(i, b)| (b - b'0') as u32 * if i % 2 == 0 { 3 } else { 1 }).sum();
+    (sum % 10 == 0).then_some(a)
+}
+
 /// A product from Open Food Facts' API (v2 product JSON); None if it isn't one.
 pub fn parse_off_product(json: &str, barcode: &str, now_ms: i64) -> Option<Product> {
     let v: serde_json::Value = serde_json::from_str(json).ok()?;
@@ -512,7 +746,8 @@ pub fn parse_off_product(json: &str, barcode: &str, now_ms: i64) -> Option<Produ
     let p = v.get("product")?;
     let s = |k: &str| p.get(k).and_then(|x| x.as_str()).unwrap_or("").trim().to_string();
     let name = [s("product_name_en"), s("product_name"), s("generic_name_en"), s("generic_name")].into_iter().find(|x| !x.is_empty()).unwrap_or_default();
-    let ingredients = [s("ingredients_text_en"), s("ingredients_text")].into_iter().find(|x| !x.is_empty()).unwrap_or_default();
+    // (Allergens are marked with underscores: "_milk_ powder".)
+    let ingredients = [s("ingredients_text_en"), s("ingredients_text")].into_iter().find(|x| !x.is_empty()).unwrap_or_default().replace('_', "");
     let brand = s("brands").split(',').next().unwrap_or("").trim().to_string();
     let tags = |k: &str| -> Vec<String> {
         p.get(k)
@@ -651,6 +886,93 @@ mod tests {
         assert_eq!(allergens, vec!["milk", "soy"]);
     }
 
+    /// An ingredient list as "name", "minor*", "name[children]".
+    fn tree(text: &str) -> Vec<String> {
+        fn show(i: &Ingredient) -> String {
+            let inner: Vec<String> = i.children.iter().map(show).collect();
+            format!("{}{}{}", i.name, if i.minor { "*" } else { "" }, if inner.is_empty() { String::new() } else { format!("[{}]", inner.join(" ")) })
+        }
+        parse_ingredients(&find_ingredients(text).0).iter().map(show).collect()
+    }
+
+    #[test]
+    fn the_right_ingredients_heading() {
+        assert_eq!(tree("Our ingredients are simple.\nINGREDIENTS: WHEAT, SALT"), ["wheat", "salt"]);
+        assert_eq!(tree("Made with real ingredients\nIngredients\nwheat, salt"), ["wheat", "salt"]);
+        assert_eq!(tree("Crust ingredients: wheat, oil. Filling ingredients: apple, sugar"), ["wheat", "oil", "filling", "apple", "sugar"]);
+    }
+
+    #[test]
+    fn contains_in_and_after_the_list() {
+        assert_eq!(tree("Ingredients: chocolate (contains milk), almonds, sugar. Contains milk."), ["chocolate[contains milk]", "almonds", "sugar"]);
+        // "Contains 2% or less of" goes on; "contains wheat" after it is the end.
+        assert_eq!(tree("Ingredients: sugar, wheat flour. Contains 2% or less of salt, soy lecithin. Contains wheat, soy."), ["sugar", "wheat flour", "salt*", "soy lecithin*"]);
+        assert_eq!(tree("INGREDIENTS: OATS, NUTRITIONAL YEAST, SALT. NUTRITION FACTS CALORIES 100"), ["oats", "nutritional yeast", "salt"]);
+        let allergens = |t: &str| find_ingredients(t).1;
+        assert_eq!(allergens("INGREDIENTS: CORN. CONTAINS: WHEAT, MILK,\nSOY, EGGS.\nDistributed by X, Y"), ["wheat", "milk", "soy", "eggs"]);
+        assert_eq!(allergens("INGREDIENTS: CORN. CONTAINS WHEAT, MILK\nAND SOY\nACME FOODS, OHIO"), ["wheat", "milk", "soy"]);
+        assert_eq!(allergens("Corn. Contains tree nuts (almonds, cashews) and fish (cod). Sealed for freshness"), ["tree nuts", "almonds", "cashews", "fish", "cod"]);
+        assert_eq!(allergens("Chocolate (contains milk), rice"), ["milk"]);
+        assert_eq!(allergens("Contains milk, may contain nuts"), ["milk"]);
+        assert_eq!(allergen_food("milk ingredients"), Some("milk solids"));
+        assert_eq!(allergen_food("no milk"), None);
+        assert_eq!(allergen_food("bioengineered food"), None);
+    }
+
+    #[test]
+    fn amounts_in_an_ingredient_list() {
+        assert_eq!(parse_ingredients("CORN, CONTAINS LESS THAN 2% OF: SALT, SUGAR").iter().map(|i| (i.name.as_str(), i.minor)).collect::<Vec<_>>(), [("CORN", false), ("SALT", true), ("SUGAR", true)]);
+        assert_eq!(tree("Ingredients: corn, less than 2% salt"), ["corn", "salt*"]);
+        assert_eq!(tree("Ingredients: corn, less than 2% of each of the following: annatto (color: e160b), salt"), ["corn", "annatto*[color: e160b*]", "salt*"]);
+        assert_eq!(tree("Ingredients: corn, salt (less than 2%), sugar"), ["corn", "salt", "sugar"]);
+        assert_eq!(tree("Ingredients: tomato 12.5%, milk 0,5%, yellow no. 5"), ["tomato 12.5%", "milk 0,5%", "yellow no. 5"]);
+        assert_eq!(tree("Ingredients: rice), corn (salt, oil), sugar"), ["rice)", "corn[salt oil]", "sugar"]);
+        // Nesting no label has mustn't take the app down.
+        assert_eq!(parse_ingredients(&"a(".repeat(100_000)).len(), 1);
+    }
+
+    #[test]
+    fn the_list_isnt_the_panel() {
+        let p = parse_label_text("INGREDIENTS: sugar, E150d, salt, E621, water, caffeine (160 mg)");
+        assert!(p.nutrition.sodium_mg.is_none() && p.nutrition.sugar_g.is_none() && !p.found_nutrition, "{:?}", p.nutrition);
+        let p = parse_label_text("INGREDIENTS: salt, E621, water.\nCalories 90\nSodium 1,200mg 52%\nTotal Fat Og 0%\nProtein 2Og");
+        assert_eq!((p.nutrition.kcal, p.nutrition.sodium_mg, p.nutrition.fat_g, p.nutrition.protein_g), (Some(90.0), Some(1200.0), Some(0.0), Some(20.0)));
+        assert_eq!(p.ingredients_text, "salt, e621, water");
+    }
+
+    #[test]
+    fn serving_sizes() {
+        for (text, g) in [
+            ("Serving size 2 cookies 30g\nCalories 150", Some(30.0)),
+            ("Serving size 30g (2 tbsp)\nCalories 150", Some(30.0)),
+            ("Serving size (1 oz/28g)\nCalories 150", Some(28.0)),
+            ("Serving size 2oz (56g)\nCalories 150", Some(56.0)),
+            ("Serving size 1 bottle (591 mL)\nCalories 150", Some(591.0)),
+            ("Serving size 2 oz\nCalories 150", Some(56.7)),
+            // A cup of what? Not one gram.
+            ("Serving size 1 cup\nCalories 150", None),
+        ] {
+            assert_eq!(parse_label_text(text).serving_g, g, "{text}");
+        }
+    }
+
+    #[test]
+    fn panel_lines_keep_to_their_own_numbers() {
+        let p = parse_label_text("Serving size 1 cup (240g)\nCalories from Fat 45\nCalories 120\nSaturated Fat 1g\nTotal Fat 5g\nTotal Sugars 6g Added Sugars 4g\nTotal Carb. 20g\nProtein\nSodium 1OOmg");
+        let n = p.nutrition;
+        assert_eq!((n.kcal, n.fat_g, n.sugar_g, n.added_sugar_g), (Some(120.0), Some(5.0), Some(6.0), Some(4.0)));
+        assert_eq!((n.carbs_g, n.protein_g, n.sodium_mg), (Some(20.0), None, Some(100.0)));
+        assert_eq!(parse_label_text("Calories 90\nTotal Sugars 6g\n4g Added Sugars 8%").nutrition.added_sugar_g, Some(4.0));
+    }
+
+    #[test]
+    fn a_column_for_100_g_and_one_for_a_serving() {
+        let p = parse_label_text("Typical values per 100g per 30g serving\nEnergy 1500kJ 450kJ\nFat 10g 3g\nCarbohydrate 60g 18g\nSalt 1,2g 0,36g");
+        assert_eq!(p.serving_g, Some(30.0));
+        assert_eq!(p.nutrition.fat_g.map(|g| (g * 10.0).round() / 10.0), Some(3.0));
+        assert_eq!(p.nutrition.sodium_mg.map(f64::round), Some(144.0));
+    }
+
     #[test]
     fn nutrition_panel_from_ocr() {
         let p = parse_label_text(
@@ -683,5 +1005,18 @@ mod tests {
         assert!((p.nutrition.kcal.unwrap() - 98.0).abs() < 0.1);
         assert_eq!(p.allergens, vec!["milk"]);
         assert!(parse_off_product(r#"{"status":0}"#, "1", 0).is_none());
+    }
+
+    #[test]
+    fn barcodes_by_their_other_names() {
+        // The standard's own example, and one of each kind of ending.
+        assert_eq!(barcode_spellings("04252614"), ["04252614", "0042100005264", "042100005264"]);
+        assert_eq!(upc_e_to_a("01234532").as_deref(), None);
+        assert_eq!(upc_e_to_a("01234565").as_deref(), Some("012345000065"));
+        // An EAN-8 code, a UPC-A and an EAN-13.
+        assert_eq!(barcode_spellings("96385074"), ["96385074"]);
+        assert_eq!(barcode_spellings("049000028911"), ["049000028911", "0049000028911"]);
+        assert_eq!(barcode_spellings("0049000028911"), ["0049000028911", "049000028911"]);
+        assert_eq!(barcode_spellings("5449000000996"), ["5449000000996"]);
     }
 }

@@ -106,7 +106,7 @@ fun InsightsScreen(store: Store, onLogSymptom: () -> Unit) {
                                     Modifier.weight(1f),
                                     style = MaterialTheme.typography.titleSmall,
                                 )
-                                Tag("×%.1f".format(p.lift), scoreColor((3 + p.lift * 1.5).toInt().coerceIn(4, 10)))
+                                Tag("×" + decimals(p.lift, 1), scoreColor((3 + p.lift * 1.5).toInt().coerceIn(4, 10)))
                             }
                             Text(p.text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }

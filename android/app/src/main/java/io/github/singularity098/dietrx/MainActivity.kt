@@ -1,6 +1,8 @@
 package io.github.singularity098.dietrx
 
+import android.Manifest
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -10,6 +12,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import io.github.singularity098.dietrx.ui.DietRxRoot
 import io.github.singularity098.dietrx.ui.Host
@@ -32,6 +35,17 @@ class MainActivity : ComponentActivity(), Host {
     private val takePicture = registerForActivityResult(ActivityResultContracts.TakePicture()) { ok ->
         val uri = photoUri
         if (ok && uri != null) handlePhoto(uri)
+    }
+
+    // DietRx uses the camera itself (for barcodes), and Android then won't open the
+    // camera app for it either until it's been allowed.
+    private val askForCamera = registerForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
+        if (ok) {
+            openCamera()
+        } else {
+            Toast.makeText(this, "DietRx isn't allowed to use the camera: choose a photo instead", Toast.LENGTH_LONG).show()
+            choosePhoto(photoFor)
+        }
     }
 
     private val pickPhoto = registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
@@ -62,6 +76,7 @@ class MainActivity : ComponentActivity(), Host {
         super.onCreate(savedInstanceState)
         savedInstanceState?.getString("photoUri")?.let { photoUri = Uri.parse(it) }
         savedInstanceState?.getString("photoFor")?.let { photoFor = PhotoFor.valueOf(it) }
+        importReplace = savedInstanceState?.getBoolean("importReplace") ?: false
         setContent { DietRxRoot(store, this) }
         if (savedInstanceState == null) handleShare(intent)
     }
@@ -80,6 +95,7 @@ class MainActivity : ComponentActivity(), Host {
         super.onSaveInstanceState(outState)
         photoUri?.let { outState.putString("photoUri", it.toString()) }
         outState.putString("photoFor", photoFor.name)
+        outState.putBoolean("importReplace", importReplace)
     }
 
     /** "Share → DietRx": text is checked as a meal, an image read as a label. */
@@ -109,6 +125,14 @@ class MainActivity : ComponentActivity(), Host {
 
     override fun takePhoto(purpose: PhotoFor) {
         photoFor = purpose
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
+            openCamera()
+        } else {
+            askForCamera.launch(Manifest.permission.CAMERA)
+        }
+    }
+
+    private fun openCamera() {
         val dir = File(cacheDir, "photos").apply { mkdirs() }
         // One photo at a time: the last one is replaced.
         dir.listFiles()?.forEach { it.delete() }
@@ -119,7 +143,7 @@ class MainActivity : ComponentActivity(), Host {
             takePicture.launch(uri)
         } catch (_: Exception) {
             Toast.makeText(this, "No camera app found: choose a photo instead", Toast.LENGTH_LONG).show()
-            choosePhoto(purpose)
+            choosePhoto(photoFor)
         }
     }
 

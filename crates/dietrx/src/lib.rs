@@ -15,6 +15,7 @@
 //! Everything is kept in one JSON file, `data.json`, written at once on
 //! every change (to a temporary file, then renamed).
 
+use std::collections::HashMap;
 use std::fs;
 use std::io::Write;
 use std::path::{Path, PathBuf};
@@ -255,9 +256,14 @@ impl Inner {
     fn path(&self) -> PathBuf {
         self.dir.join("data.json")
     }
-    fn save(&self) -> Result<()> {
-        write_atomic(&self.path(), &serde_json::to_vec(&self.db)?)
-    }
+}
+
+/// By time, the order everything is kept in.
+fn sort_logs(db: &mut Database) {
+    db.meals.sort_by_key(|m| m.eaten_at_ms);
+    db.symptoms.sort_by_key(|s| s.at_ms);
+    db.meds.sort_by_key(|m| m.at_ms);
+    db.readings.sort_by_key(|r| r.at_ms);
 }
 
 #[derive(uniffi::Object)]
@@ -293,8 +299,17 @@ fn analysis_with(meal: &Meal, chosen: &[ChosenCondition], taken: &[(String, &'st
     a
 }
 
+/// Every dose, under one spelling of its name ("metformin" and "Metformin" are the same).
 fn med_doses(db: &Database) -> Vec<symptoms::MedDose> {
-    db.meds.iter().map(|m| symptoms::MedDose { id: m.id.clone(), name: m.name.trim().to_string(), at_ms: m.at_ms, drug: meds::lookup(&m.name) }).collect()
+    let mut spelling: HashMap<String, String> = HashMap::new();
+    db.meds
+        .iter()
+        .map(|m| {
+            let name = m.name.trim();
+            let name = spelling.entry(name.to_lowercase()).or_insert_with(|| name.to_string()).clone();
+            symptoms::MedDose { id: m.id.clone(), name, at_ms: m.at_ms, drug: meds::lookup(&m.name) }
+        })
+        .collect()
 }
 
 /// Symptoms, with readings counted as the events they stand for.
@@ -350,13 +365,8 @@ fn meal_comps(meals: &[Meal]) -> Vec<symptoms::MealComp<'_>> {
                 .zip(comps)
                 .filter_map(|(it, c)| it.food.map(|f| (kb.food(f).name.clone(), c)))
                 .collect();
-            let name = if !m.name.is_empty() {
-                m.name.clone()
-            } else if let Some(l) = &m.label {
-                l.product_name.clone()
-            } else {
-                m.text.clone()
-            };
+            let product = m.label.as_ref().map(|l| l.product_name.as_str()).unwrap_or("");
+            let name = [m.name.as_str(), product, m.text.as_str(), "A meal"].into_iter().find(|n| !n.trim().is_empty()).unwrap_or_default().to_string();
             symptoms::MealComp { meal: m, name, total, parts }
         })
         .collect()
@@ -366,11 +376,25 @@ impl Engine {
     fn lock(&self) -> MutexGuard<'_, Inner> {
         self.inner.lock().unwrap_or_else(|e| e.into_inner())
     }
+
+    /// Makes a change and saves it. When it can't be saved, nothing has
+    /// changed (so trying again doesn't log the same thing twice).
+    fn change<R>(&self, f: impl FnOnce(&mut Database) -> Result<R>) -> Result<R> {
+        let mut g = self.lock();
+        let mut db = g.db.clone();
+        let out = f(&mut db)?;
+        sort_logs(&mut db);
+        write_atomic(&g.path(), &serde_json::to_vec(&db)?)?;
+        g.db = db;
+        Ok(out)
+    }
 }
 
 #[uniffi::export]
 impl Engine {
-    /// Opens (or starts) the data in `dir`.
+    /// Opens (or starts) the data in `dir`. A data file that can't be
+    /// understood is set aside, under another name, and reported as
+    /// `BadData`: opening again then starts afresh.
     #[uniffi::constructor]
     pub fn new(dir: String) -> Result<Arc<Self>> {
         let dir = PathBuf::from(dir);
@@ -381,11 +405,14 @@ impl Engine {
                 Ok(db) => db,
                 Err(e) => {
                     // Keep the unreadable file rather than overwrite it.
-                    let _ = fs::copy(&path, dir.join(format!("data-unreadable-{}.json", now_ms())));
+                    fs::rename(&path, dir.join(format!("data-unreadable-{}.json", now_ms())))?;
                     return Err(DietError::BadData { msg: format!("The saved data couldn't be read: {e}") });
                 }
             },
-            Err(_) => Database::default(),
+            // Only when there's no file yet: anything else, and the next
+            // change would write over data that is still there.
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => Database::default(),
+            Err(e) => return Err(e.into()),
         };
         // Warm the knowledge base up now rather than on the first keystroke.
         let _ = kb::kb();
@@ -397,9 +424,10 @@ impl Engine {
     }
 
     pub fn set_settings(&self, settings: Settings) -> Result<()> {
-        let mut g = self.lock();
-        g.db.settings = settings;
-        g.save()
+        self.change(|db| {
+            db.settings = settings;
+            Ok(())
+        })
     }
 
     // -------------------------------------------------------- analysis
@@ -432,39 +460,39 @@ impl Engine {
     // -------------------------------------------------------- meals
 
     pub fn log_meal(&self, input: MealInput) -> Result<String> {
-        let mut g = self.lock();
-        let id = new_id();
-        g.db.meals.push(Meal {
-            id: id.clone(),
-            eaten_at_ms: input.eaten_at_ms,
-            kind: input.kind,
-            name: input.name,
-            text: input.text,
-            label: input.label,
-            notes: input.notes,
-        });
-        g.db.meals.sort_by_key(|m| m.eaten_at_ms);
-        g.save()?;
-        Ok(id)
+        self.change(|db| {
+            let id = new_id();
+            db.meals.push(Meal {
+                id: id.clone(),
+                eaten_at_ms: input.eaten_at_ms,
+                kind: input.kind,
+                name: input.name,
+                text: input.text,
+                label: input.label,
+                notes: input.notes,
+            });
+            Ok(id)
+        })
     }
 
     pub fn update_meal(&self, id: String, input: MealInput) -> Result<()> {
-        let mut g = self.lock();
-        let m = g.db.meals.iter_mut().find(|m| m.id == id).ok_or(DietError::NotFound { msg: "That meal is gone".into() })?;
-        m.eaten_at_ms = input.eaten_at_ms;
-        m.kind = input.kind;
-        m.name = input.name;
-        m.text = input.text;
-        m.label = input.label;
-        m.notes = input.notes;
-        g.db.meals.sort_by_key(|m| m.eaten_at_ms);
-        g.save()
+        self.change(|db| {
+            let m = db.meals.iter_mut().find(|m| m.id == id).ok_or(DietError::NotFound { msg: "That meal is gone".into() })?;
+            m.eaten_at_ms = input.eaten_at_ms;
+            m.kind = input.kind;
+            m.name = input.name;
+            m.text = input.text;
+            m.label = input.label;
+            m.notes = input.notes;
+            Ok(())
+        })
     }
 
     pub fn delete_meal(&self, id: String) -> Result<()> {
-        let mut g = self.lock();
-        g.db.meals.retain(|m| m.id != id);
-        g.save()
+        self.change(|db| {
+            db.meals.retain(|m| m.id != id);
+            Ok(())
+        })
     }
 
     pub fn meal(&self, id: String) -> Option<Meal> {
@@ -507,23 +535,32 @@ impl Engine {
         DayTotals { totals: t, meals: list.len() as u32, worst: list.iter().map(|m| m.overall).max().unwrap_or(0) }
     }
 
-    /// A warning when caffeine dropped sharply yesterday compared with the week before.
+    /// A warning when caffeine dropped sharply yesterday compared with the
+    /// week before, or is over the safe daily amount today.
     pub fn caffeine_note(&self, day_start_ms: i64) -> Option<String> {
         let day = 86_400_000i64;
-        let caffeine = |from: i64, to: i64| self.day_totals(from, to).totals.caffeine_mg;
-        let yesterday = caffeine(day_start_ms - day, day_start_ms);
-        let usual = caffeine(day_start_ms - 8 * day, day_start_ms - day) / 7.0;
-        if usual >= 100.0 && yesterday < usual * 0.5 {
-            Some(format!(
+        let (yesterday_start, tomorrow) = (day_start_ms - day, day_start_ms + day);
+        let meals: Vec<(i64, f64)> = self.meals_between(day_start_ms - 8 * day, tomorrow).iter().map(|m| (m.eaten_at_ms, m.totals.caffeine_mg)).collect();
+        let caffeine = |from: i64, to: i64| -> f64 { meals.iter().filter(|m| m.0 >= from && m.0 < to).map(|m| m.1).sum() };
+        // A day nothing at all was logged says nothing about its coffee.
+        let logged_yesterday = {
+            let g = self.lock();
+            let yesterday = |at: i64| at >= yesterday_start && at < day_start_ms;
+            g.db.meals.iter().any(|m| yesterday(m.eaten_at_ms))
+                || g.db.symptoms.iter().any(|s| yesterday(s.at_ms))
+                || g.db.meds.iter().any(|m| yesterday(m.at_ms))
+                || g.db.readings.iter().any(|r| yesterday(r.at_ms))
+        };
+        let usual = symptoms::usual_caffeine(&meals, yesterday_start);
+        let yesterday = caffeine(yesterday_start, day_start_ms);
+        if logged_yesterday && usual >= 100.0 && yesterday < usual * 0.5 {
+            return Some(format!(
                 "Your caffeine fell to {:.0} mg yesterday from about {:.0} mg a day the week before. Cutting back by more than about a quarter a week can bring withdrawal headaches, fatigue and, in some people, palpitations: taper gradually.",
                 yesterday, usual
-            ))
-        } else if usual >= 100.0 {
-            let today = caffeine(day_start_ms, day_start_ms + day);
-            (today > 400.0).then(|| format!("{:.0} mg of caffeine today: over the 400 mg a day most adults can safely have.", today))
-        } else {
-            None
+            ));
         }
+        let today = caffeine(day_start_ms, tomorrow);
+        (today > 400.0).then(|| format!("{today:.0} mg of caffeine today: over the 400 mg a day most adults can safely have."))
     }
 
     /// Meals logged before, most often first (for logging them again).
@@ -542,7 +579,7 @@ impl Engine {
             }
             let a = analysis_of(m, chosen);
             out.push((
-                RecentMeal { name: a.title.clone(), text: m.text.clone(), label: m.label.clone(), kind: m.kind, times: 1, overall: a.overall },
+                RecentMeal { name: if a.title.is_empty() { m.text.clone() } else { a.title.clone() }, text: m.text.clone(), label: m.label.clone(), kind: m.kind, times: 1, overall: a.overall },
                 m.eaten_at_ms,
             ));
         }
@@ -553,29 +590,29 @@ impl Engine {
     // -------------------------------------------------------- symptoms
 
     pub fn log_symptom(&self, input: SymptomInput) -> Result<String> {
-        let mut g = self.lock();
-        let id = new_id();
-        g.db.symptoms.push(SymptomLog { id: id.clone(), at_ms: input.at_ms, symptom: input.symptom, severity: input.severity.min(10), notes: input.notes });
-        g.db.symptoms.sort_by_key(|s| s.at_ms);
-        g.save()?;
-        Ok(id)
+        self.change(|db| {
+            let id = new_id();
+            db.symptoms.push(SymptomLog { id: id.clone(), at_ms: input.at_ms, symptom: input.symptom, severity: input.severity.min(10), notes: input.notes });
+            Ok(id)
+        })
     }
 
     pub fn update_symptom(&self, id: String, input: SymptomInput) -> Result<()> {
-        let mut g = self.lock();
-        let s = g.db.symptoms.iter_mut().find(|s| s.id == id).ok_or(DietError::NotFound { msg: "That entry is gone".into() })?;
-        s.at_ms = input.at_ms;
-        s.symptom = input.symptom;
-        s.severity = input.severity.min(10);
-        s.notes = input.notes;
-        g.db.symptoms.sort_by_key(|s| s.at_ms);
-        g.save()
+        self.change(|db| {
+            let s = db.symptoms.iter_mut().find(|s| s.id == id).ok_or(DietError::NotFound { msg: "That entry is gone".into() })?;
+            s.at_ms = input.at_ms;
+            s.symptom = input.symptom;
+            s.severity = input.severity.min(10);
+            s.notes = input.notes;
+            Ok(())
+        })
     }
 
     pub fn delete_symptom(&self, id: String) -> Result<()> {
-        let mut g = self.lock();
-        g.db.symptoms.retain(|s| s.id != id);
-        g.save()
+        self.change(|db| {
+            db.symptoms.retain(|s| s.id != id);
+            Ok(())
+        })
     }
 
     pub fn symptom(&self, id: String) -> Option<SymptomLog> {
@@ -607,32 +644,30 @@ impl Engine {
     // -------------------------------------------------------- medications
 
     pub fn log_meds(&self, inputs: Vec<MedInput>) -> Result<()> {
-        let mut g = self.lock();
-        for input in inputs {
-            if input.name.trim().is_empty() {
-                continue;
+        self.change(|db| {
+            for input in inputs.into_iter().filter(|i| !i.name.trim().is_empty()) {
+                db.meds.push(MedLog { id: new_id(), at_ms: input.at_ms, name: input.name.trim().to_string(), dose: input.dose.trim().to_string(), notes: input.notes });
             }
-            g.db.meds.push(MedLog { id: new_id(), at_ms: input.at_ms, name: input.name.trim().to_string(), dose: input.dose.trim().to_string(), notes: input.notes });
-        }
-        g.db.meds.sort_by_key(|m| m.at_ms);
-        g.save()
+            Ok(())
+        })
     }
 
     pub fn update_med(&self, id: String, input: MedInput) -> Result<()> {
-        let mut g = self.lock();
-        let m = g.db.meds.iter_mut().find(|m| m.id == id).ok_or(DietError::NotFound { msg: "That entry is gone".into() })?;
-        m.at_ms = input.at_ms;
-        m.name = input.name.trim().to_string();
-        m.dose = input.dose.trim().to_string();
-        m.notes = input.notes;
-        g.db.meds.sort_by_key(|m| m.at_ms);
-        g.save()
+        self.change(|db| {
+            let m = db.meds.iter_mut().find(|m| m.id == id).ok_or(DietError::NotFound { msg: "That entry is gone".into() })?;
+            m.at_ms = input.at_ms;
+            m.name = input.name.trim().to_string();
+            m.dose = input.dose.trim().to_string();
+            m.notes = input.notes;
+            Ok(())
+        })
     }
 
     pub fn delete_med(&self, id: String) -> Result<()> {
-        let mut g = self.lock();
-        g.db.meds.retain(|m| m.id != id);
-        g.save()
+        self.change(|db| {
+            db.meds.retain(|m| m.id != id);
+            Ok(())
+        })
     }
 
     pub fn med(&self, id: String) -> Option<MedLog> {
@@ -663,26 +698,26 @@ impl Engine {
     // -------------------------------------------------------- readings
 
     pub fn log_reading(&self, input: ReadingInput) -> Result<String> {
-        let mut g = self.lock();
-        let id = new_id();
-        g.db.readings.push(reading_from(id.clone(), input));
-        g.db.readings.sort_by_key(|r| r.at_ms);
-        g.save()?;
-        Ok(id)
+        self.change(|db| {
+            let id = new_id();
+            db.readings.push(reading_from(id.clone(), input));
+            Ok(id)
+        })
     }
 
     pub fn update_reading(&self, id: String, input: ReadingInput) -> Result<()> {
-        let mut g = self.lock();
-        let r = g.db.readings.iter_mut().find(|r| r.id == id).ok_or(DietError::NotFound { msg: "That reading is gone".into() })?;
-        *r = reading_from(id, input);
-        g.db.readings.sort_by_key(|r| r.at_ms);
-        g.save()
+        self.change(|db| {
+            let r = db.readings.iter_mut().find(|r| r.id == id).ok_or(DietError::NotFound { msg: "That reading is gone".into() })?;
+            *r = reading_from(id, input);
+            Ok(())
+        })
     }
 
     pub fn delete_reading(&self, id: String) -> Result<()> {
-        let mut g = self.lock();
-        g.db.readings.retain(|r| r.id != id);
-        g.save()
+        self.change(|db| {
+            db.readings.retain(|r| r.id != id);
+            Ok(())
+        })
     }
 
     pub fn reading(&self, id: String) -> Option<ReadingView> {
@@ -751,10 +786,11 @@ impl Engine {
     }
 
     pub fn save_product(&self, product: Product) -> Result<()> {
-        let mut g = self.lock();
-        g.db.products.retain(|p| p.barcode != product.barcode || product.barcode.is_empty());
-        g.db.products.push(product);
-        g.save()
+        self.change(|db| {
+            db.products.retain(|p| p.barcode != product.barcode || product.barcode.is_empty());
+            db.products.push(product);
+            Ok(())
+        })
     }
 
     // -------------------------------------------------------- data
@@ -780,73 +816,72 @@ impl Engine {
 
     /// Adds what an export has that isn't here yet, or (with `replace`) swaps everything for it.
     pub fn import_json(&self, text: String, replace: bool) -> Result<ImportResult> {
-        let file: ExportFile = serde_json::from_str(&text)?;
-        if file.app != "DietRx" {
+        let ours = serde_json::from_str::<serde_json::Value>(&text).is_ok_and(|v| v.get("app").and_then(|a| a.as_str()) == Some("DietRx"));
+        if !ours {
             return Err(DietError::BadData { msg: "That isn't a DietRx export".into() });
         }
-        let mut g = self.lock();
-        let incoming = file.db;
-        let mut r = ImportResult { meals: 0, symptoms: 0, products: 0, meds: 0, readings: 0 };
-        if replace {
-            let uri = g.db.settings.export_uri.clone();
-            r = ImportResult {
-                meals: incoming.meals.len() as u32,
-                symptoms: incoming.symptoms.len() as u32,
-                products: incoming.products.len() as u32,
-                meds: incoming.meds.len() as u32,
-                readings: incoming.readings.len() as u32,
-            };
-            g.db = incoming;
-            g.db.settings.export_uri = uri;
-        } else {
-            for m in incoming.meals {
-                if !g.db.meals.iter().any(|x| x.id == m.id) {
-                    g.db.meals.push(m);
-                    r.meals += 1;
-                }
-            }
-            for s in incoming.symptoms {
-                if !g.db.symptoms.iter().any(|x| x.id == s.id) {
-                    g.db.symptoms.push(s);
-                    r.symptoms += 1;
-                }
-            }
-            for p in incoming.products {
-                if !g.db.products.iter().any(|x| x.barcode == p.barcode) {
-                    g.db.products.push(p);
-                    r.products += 1;
-                }
-            }
-            for m in incoming.meds {
-                if !g.db.meds.iter().any(|x| x.id == m.id) {
-                    g.db.meds.push(m);
-                    r.meds += 1;
-                }
-            }
-            for x in incoming.readings {
-                if !g.db.readings.iter().any(|y| y.id == x.id) {
-                    g.db.readings.push(x);
-                    r.readings += 1;
-                }
-            }
-            for c in incoming.settings.conditions {
-                if !g.db.settings.conditions.iter().any(|x| x.id == c.id) {
-                    g.db.settings.conditions.push(c);
-                }
-            }
-            for m in incoming.settings.my_meds {
-                if !g.db.settings.my_meds.iter().any(|x| x.name.eq_ignore_ascii_case(&m.name)) {
-                    g.db.settings.my_meds.push(m);
-                }
-            }
-            g.db.meals.sort_by_key(|m| m.eaten_at_ms);
-            g.db.symptoms.sort_by_key(|s| s.at_ms);
-            g.db.meds.sort_by_key(|m| m.at_ms);
-            g.db.readings.sort_by_key(|r| r.at_ms);
-        }
-        g.save()?;
-        Ok(r)
+        let file: ExportFile = serde_json::from_str(&text).map_err(|e| DietError::BadData { msg: format!("That export couldn't be read: {e}") })?;
+        self.change(|db| Ok(import_into(db, file.db, replace)))
     }
+}
+
+/// See `Engine::import_json`.
+fn import_into(db: &mut Database, incoming: Database, replace: bool) -> ImportResult {
+    let mut r = ImportResult { meals: 0, symptoms: 0, products: 0, meds: 0, readings: 0 };
+    if replace {
+        let uri = db.settings.export_uri.clone();
+        r = ImportResult {
+            meals: incoming.meals.len() as u32,
+            symptoms: incoming.symptoms.len() as u32,
+            products: incoming.products.len() as u32,
+            meds: incoming.meds.len() as u32,
+            readings: incoming.readings.len() as u32,
+        };
+        *db = incoming;
+        db.settings.export_uri = uri;
+    } else {
+        for m in incoming.meals {
+            if !db.meals.iter().any(|x| x.id == m.id) {
+                db.meals.push(m);
+                r.meals += 1;
+            }
+        }
+        for s in incoming.symptoms {
+            if !db.symptoms.iter().any(|x| x.id == s.id) {
+                db.symptoms.push(s);
+                r.symptoms += 1;
+            }
+        }
+        for p in incoming.products {
+            if !db.products.iter().any(|x| x.barcode == p.barcode) {
+                db.products.push(p);
+                r.products += 1;
+            }
+        }
+        for m in incoming.meds {
+            if !db.meds.iter().any(|x| x.id == m.id) {
+                db.meds.push(m);
+                r.meds += 1;
+            }
+        }
+        for x in incoming.readings {
+            if !db.readings.iter().any(|y| y.id == x.id) {
+                db.readings.push(x);
+                r.readings += 1;
+            }
+        }
+        for c in incoming.settings.conditions {
+            if !db.settings.conditions.iter().any(|x| x.id == c.id) {
+                db.settings.conditions.push(c);
+            }
+        }
+        for m in incoming.settings.my_meds {
+            if !db.settings.my_meds.iter().any(|x| x.name.eq_ignore_ascii_case(&m.name)) {
+                db.settings.my_meds.push(m);
+            }
+        }
+    }
+    r
 }
 
 fn reading_from(id: String, i: ReadingInput) -> Reading {
@@ -980,6 +1015,13 @@ pub fn parse_off_product(json: String, barcode: String, now_ms: i64) -> Option<P
     label::parse_off_product(&json, &barcode, now_ms)
 }
 
+/// The codes Open Food Facts may list a product under, for the one on the
+/// pack: as it is, then as the 12- or 13-digit code it stands for.
+#[uniffi::export]
+pub fn barcode_spellings(code: String) -> Vec<String> {
+    label::barcode_spellings(&code)
+}
+
 #[uniffi::export]
 pub fn label_from_product(product: Product, servings: f64) -> LabelInput {
     label::label_from_product(&product, servings)
@@ -1007,7 +1049,7 @@ pub fn condition_guide(id: String) -> Option<ConditionGuide> {
     let mut helpful = Vec::new();
     let mut hidden = Vec::new();
     for (i, f) in kb.foods.iter().enumerate() {
-        let item = analyze::Item { food: Some(i), grams: f.serving_g(), phrase: String::new(), amount: String::new(), presence_only: false };
+        let item = analyze::Item { food: Some(i), grams: f.serving_g(), ..Default::default() };
         let a = analyze::score(vec![item], Vec::new(), &chosen, None, false);
         let Some(s) = a.scores.first() else { continue };
         let why = s.reasons.iter().filter(|r| !r.benefit).map(|r| r.text.clone()).next().unwrap_or_default();

@@ -17,6 +17,7 @@ import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
+import java.util.Locale
 import kotlin.math.roundToInt
 
 private val zone: ZoneId get() = ZoneId.systemDefault()
@@ -51,7 +52,7 @@ fun whenLabel(ms: Long): String = "${dayLabel(ms)}, ${timeLabel(ms)}"
 /** "3 h before", "40 min before". */
 fun hoursBefore(h: Double): String = when {
     h < 1.0 -> "${(h * 60).roundToInt().coerceAtLeast(1)} min before"
-    h < 10 -> "${"%.1f".format(h).removeSuffix(".0")} h before"
+    h < 10 -> "${decimals(h, 1).removeSuffix(".0")} h before"
     else -> "${h.roundToInt()} h before"
 }
 
@@ -175,11 +176,14 @@ object Catalog {
     }
 }
 
+/** A number with a point, as the engine writes them, whatever the phone's language. */
+fun decimals(v: Double, places: Int): String = String.format(Locale.US, "%.${places}f", v)
+
 /** "38 g", "1,450 mg", "0.4 g". */
 fun amount(v: Double, unit: String): String = when {
-    v >= 1000 -> "%,.0f %s".format(v, unit)
-    v >= 10 -> "%.0f %s".format(v, unit)
-    v >= 1 -> "%.1f %s".format(v, unit).replace(".0 ", " ")
-    v > 0 -> "%.1f %s".format(v, unit)
+    v >= 1000 -> String.format(Locale.US, "%,.0f %s", v, unit)
+    v >= 10 -> "${decimals(v, 0)} $unit"
+    v >= 0.05 -> "${decimals(v, 1).removeSuffix(".0")} $unit"
+    v > 0 -> "<0.1 $unit"
     else -> "0 $unit"
 }

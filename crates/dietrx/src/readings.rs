@@ -208,7 +208,7 @@ pub fn orthostatic(r: &Reading, others: &[Reading]) -> Option<String> {
         let ds = s0 as i64 - s1 as i64;
         let dd = d0 as i64 - d1 as i64;
         if ds >= 20 || dd >= 10 {
-            parts.push(format!("Your blood pressure fell by {ds}/{dd} on standing. A fall of 20/10 or more within 3 minutes of standing is orthostatic hypotension: tell your doctor, especially if you feel dizzy."));
+            parts.push(format!("Your blood pressure fell from {s0}/{d0} to {s1}/{d1} on standing. A fall of 20/10 or more within 3 minutes of standing is orthostatic hypotension: tell your doctor, especially if you feel dizzy."));
         }
     }
     (!parts.is_empty()).then(|| parts.join(" "))
@@ -394,6 +394,7 @@ mod tests {
         let v = view(&standing, &[lying.clone(), standing.clone()]);
         assert!(v.advice.iter().any(|a| a.contains("rose by 37") && a.contains("POTS")), "{:?}", v.advice);
         let dropped = bp(3 * 60_000, 88, 60, 80, Position::Standing);
-        assert!(orthostatic(&dropped, &[lying]).unwrap().contains("orthostatic hypotension"));
+        let said = orthostatic(&dropped, &[lying]).unwrap();
+        assert!(said.contains("orthostatic hypotension") && said.contains("from 112/72 to 88/60"), "{said}");
     }
 }

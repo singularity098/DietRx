@@ -113,8 +113,14 @@ pub const CLASSES: &[Class] = &[
     class!("warfarin", "Warfarin", "Heart & blood pressure", false, 0.0, "", [], [(Alcohol, 28.0, "Heavy drinking changes how warfarin works: keep alcohol light and steady."), (Grapefruit, 0.3, "Grapefruit and cranberry juice can strengthen warfarin: ask your anticoagulation clinic.")],
         "Keep vitamin K (leafy greens) about the same from week to week rather than avoiding it."),
     class!("doac", "Anticoagulant (DOAC)", "Heart & blood pressure", false, 0.0, "", [], [(Grapefruit, 0.3, GRAPEFRUIT_NOTE)], ""),
+    // Indigestion and stomach pain in 35% of people in the trials (the Pradaxa label); grapefruit isn't an issue.
+    class!("dabigatran", "Anticoagulant (dabigatran)", "Heart & blood pressure", false, 0.0, "", ["reflux", "abdominal_pain"], [], "Indigestion is common: take it with a full glass of water, and with food if it upsets your stomach."),
+    class!("antiplatelet", "Antiplatelet", "Heart & blood pressure", false, 0.0, "", [], [(Alcohol, 28.0, "Heavy drinking with an antiplatelet medicine raises the risk of stomach bleeding.")], "Keeps platelets from clumping together."),
+    class!("ezetimibe", "Cholesterol absorption inhibitor", "Heart & blood pressure", false, 0.0, "", ["diarrhea", "joint_pain"], [], "Lowers how much cholesterol the gut takes in; not a statin, and not affected by grapefruit."),
     class!("digoxin", "Digoxin", "Heart & blood pressure", false, 0.0, "", ["nausea"], [(Licorice, 0.3, "Licorice lowers potassium, which makes digoxin more toxic."), (Fiber, 10.0, "A lot of fibre at once (bran, psyllium) can cut digoxin's absorption: keep them a couple of hours apart.")], ""),
     class!("amiodarone", "Antiarrhythmic", "Heart & blood pressure", false, -0.5, "Can constipate.", ["nausea"], [(Grapefruit, 0.3, GRAPEFRUIT_NOTE)], ""),
+    // Diarrhoea in 9% of people, against 6% on a placebo; grapefruit juice is to be avoided (the Multaq label).
+    class!("dronedarone", "Antiarrhythmic", "Heart & blood pressure", false, 0.5, "Can loosen stools.", ["nausea", "fatigue"], [(Grapefruit, 0.3, GRAPEFRUIT_NOTE)], ""),
     class!("antiarrhythmic", "Antiarrhythmic", "Heart & blood pressure", false, 0.0, "", ["dizziness"], [], ""),
     class!("midodrine", "Midodrine", "Heart & blood pressure", false, 0.0, "", [], [], "Raises blood pressure for POTS and orthostatic hypotension; don't take it within 4 hours of lying down."),
     class!("fludrocortisone", "Fludrocortisone", "Heart & blood pressure", false, 0.0, "", [], [(Licorice, 0.3, "Licorice works like fludrocortisone: together they can push blood pressure up and potassium down.")],
@@ -177,6 +183,7 @@ pub const CLASSES: &[Class] = &[
     class!("nitroimidazole", "Metronidazole / tinidazole", "Antibiotics", false, 0.5, "Can loosen stools.", ["nausea"], [(Alcohol, 0.5, "Avoid alcohol while taking it and for 3 days after (the label says so): it can bring flushing, nausea and a racing heart.")], "Leaves a metallic taste."),
     class!("clindamycin", "Clindamycin", "Antibiotics", false, 2.0, "Diarrhoea is common; severe or bloody diarrhoea needs a doctor (C. difficile).", ["diarrhea"], [], ""),
     class!("linezolid", "Linezolid", "Antibiotics", false, 0.5, "", ["diarrhea"], [(Tyramine, 6.0, "Linezolid acts like an MAOI: large amounts of tyramine can raise blood pressure.")], ""),
+    class!("antifungal", "Antifungal", "Antibiotics", false, 0.0, "", ["nausea", "abdominal_pain"], [], ""),
     class!("antibiotic", "Antibiotic", "Antibiotics", false, 1.0, "Loose stools are common while taking an antibiotic.", ["diarrhea"], [], ""),
     // ---------------------------------------------------------------- supplements
     class!("magnesium_lax", "Magnesium (laxative forms)", "Supplements", true, 2.0, "Magnesium citrate and oxide draw water into the bowel: an osmotic laxative.", ["diarrhea"], [], "Binds some antibiotics and thyroid hormone: keep them apart."),
@@ -293,15 +300,15 @@ pub const DRUGS: &[Drug] = &[
     d("Rosuvastatin", &["Crestor"], "statin"),
     d("Pravastatin", &["Pravachol"], "statin"),
     d("Pitavastatin", &["Livalo"], "statin"),
-    d("Ezetimibe", &["Zetia", "Ezetrol"], "statin"),
+    d("Ezetimibe", &["Zetia", "Ezetrol"], "ezetimibe"),
     d("Warfarin", &["Coumadin", "Jantoven"], "warfarin"),
     d("Apixaban", &["Eliquis"], "doac"),
     d("Rivaroxaban", &["Xarelto"], "doac"),
-    d("Dabigatran", &["Pradaxa"], "antiarrhythmic"),
-    d("Clopidogrel", &["Plavix"], "antiarrhythmic"),
+    d("Dabigatran", &["Pradaxa"], "dabigatran"),
+    d("Clopidogrel", &["Plavix"], "antiplatelet"),
     d("Digoxin", &["Lanoxin"], "digoxin"),
     d("Amiodarone", &["Cordarone", "Pacerone"], "amiodarone"),
-    d("Dronedarone", &["Multaq"], "amiodarone"),
+    d("Dronedarone", &["Multaq"], "dronedarone"),
     d("Flecainide", &["Tambocor"], "antiarrhythmic"),
     d("Propafenone", &["Rythmol"], "antiarrhythmic"),
     d("Sotalol", &["Betapace", "Sotacor"], "beta_blocker"),
@@ -456,8 +463,8 @@ pub const DRUGS: &[Drug] = &[
     d("Linezolid", &["Zyvox"], "linezolid"),
     d("Nitrofurantoin", &["Macrobid", "Macrodantin"], "antibiotic"),
     d("Trimethoprim / sulfamethoxazole", &["Bactrim", "Septra", "co-trimoxazole", "TMP-SMX"], "antibiotic"),
-    d("Fluconazole", &["Diflucan"], "antibiotic"),
-    d("Nystatin", &[], "antibiotic"),
+    d("Fluconazole", &["Diflucan"], "antifungal"),
+    d("Nystatin", &[], "antifungal"),
     // supplements
     d("Magnesium citrate", &["Mag citrate", "Natural Calm"], "magnesium_lax"),
     d("Magnesium oxide", &["Mag-Ox", "Mag oxide"], "magnesium_lax"),
@@ -528,7 +535,9 @@ pub fn lookup(name: &str) -> Option<&'static Drug> {
         return None;
     }
     let names = |dr: &'static Drug| std::iter::once(dr.name).chain(dr.aliases.iter().copied()).map(norm);
-    if let Some(dr) = DRUGS.iter().find(|dr| names(dr).any(|a| a == n)) {
+    // With or without its hyphens and spaces: "Gas X", "gas-x".
+    let closed = n.replace(' ', "");
+    if let Some(dr) = DRUGS.iter().find(|dr| names(dr).any(|a| a == n || a.replace(' ', "") == closed)) {
         return Some(dr);
     }
     // "metformin er 500 mg", "zoloft 50": the longest name it begins with.
@@ -592,6 +601,15 @@ mod tests {
         assert_eq!(lookup("ozempic").unwrap().class, "glp1");
         assert_eq!(lookup("St. John's Wort").unwrap().class, "st_johns");
         assert!(lookup("grandma's tonic").is_none());
+        assert_eq!(lookup("Gas X").unwrap().name, "Simethicone");
+        // Each in its own class: a blood thinner isn't for the heart's rhythm.
+        for (name, label) in [
+            ("Pradaxa", "Anticoagulant (dabigatran)"), ("Plavix", "Antiplatelet"), ("Zetia", "Cholesterol absorption inhibitor"),
+            ("Diflucan", "Antifungal"), ("Nystatin", "Antifungal"), ("Multaq", "Antiarrhythmic"),
+        ] {
+            assert_eq!(lookup(name).unwrap().class().label, label, "{name}");
+        }
+        assert!(lookup("Multaq").unwrap().motility() > 0.0 && lookup("Pacerone").unwrap().motility() < 0.0);
         assert!(lookup("Iron bisglycinate").unwrap().motility() > lookup("ferrous sulfate").unwrap().motility());
     }
 }

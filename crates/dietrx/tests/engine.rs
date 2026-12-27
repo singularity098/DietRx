@@ -246,3 +246,118 @@ fn blood_pressure_and_caffeine() {
     let sus = e.reading_suspects(high.reading.id);
     assert!(sus.iter().any(|s| s.triggers.iter().any(|t| t.contains("caffeine"))), "{sus:?}");
 }
+
+#[test]
+fn a_day_with_nothing_logged_is_no_caffeine_drop() {
+    let (e, _d) = engine();
+    for d in 1..9 {
+        meal(&e, T0 - d * DAY, "2 cups of coffee");
+    }
+    // DietRx wasn't opened at all the day after.
+    assert_eq!(e.caffeine_note(T0 + DAY), None);
+    meal(&e, T0 + H, "2 eggs");
+    assert!(e.caffeine_note(T0 + DAY).unwrap().contains("0 mg yesterday"));
+}
+
+#[test]
+fn too_much_caffeine_is_noted_for_anyone() {
+    let (e, _d) = engine();
+    meal(&e, T0 + H, "5 cups of coffee");
+    assert!(e.caffeine_note(T0).unwrap().contains("400 mg"));
+}
+
+#[test]
+fn a_usual_day_is_the_average_of_the_days_logged() {
+    let (e, _d) = engine();
+    for d in [1, 3, 5, 7] {
+        meal(&e, T0 - d * DAY, "2 cups of coffee");
+    }
+    meal(&e, T0 + H, "2 eggs");
+    assert!(e.caffeine_note(T0 + DAY).unwrap().contains("190 mg a day"), "{:?}", e.caffeine_note(T0 + DAY));
+}
+
+#[test]
+fn medication_patterns_need_no_meals_and_ignore_case() {
+    let (e, _d) = engine();
+    for d in 0..12 {
+        if d % 3 == 0 {
+            med(&e, T0 + d * DAY, if d % 2 == 0 { "Ibuprofen" } else { "ibuprofen " });
+            symptom(&e, T0 + d * DAY + 2 * H, "reflux", 6);
+        } else {
+            symptom(&e, T0 + d * DAY + 2 * H, "reflux", 0);
+        }
+    }
+    let p = e.patterns();
+    let p: Vec<_> = p.iter().filter(|p| p.subject.eq_ignore_ascii_case("ibuprofen")).collect();
+    assert_eq!(p.len(), 1, "{p:?}");
+    assert_eq!(p[0].with_total, 4);
+}
+
+#[test]
+fn patterns_compare_with_something() {
+    let (e, _d) = engine();
+    for d in 0..6 {
+        meal(&e, T0 + d * DAY, "pho");
+        symptom(&e, T0 + d * DAY + 3 * H, "headache", 7);
+    }
+    // Pho every time: nothing to compare it with.
+    assert!(e.patterns().iter().all(|p| p.without_total >= 2), "{:?}", e.patterns());
+}
+
+#[test]
+fn unreadable_data_is_set_aside() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().to_string_lossy().to_string();
+    std::fs::write(dir.path().join("data.json"), "{ not json").unwrap();
+    assert!(matches!(Engine::new(path.clone()), Err(DietError::BadData { .. })));
+    // Opening again starts afresh, and the old file is still there.
+    let e = Engine::new(path).unwrap();
+    assert_eq!(e.counts().meals, 0);
+    let kept: Vec<_> = std::fs::read_dir(dir.path()).unwrap().flatten().filter(|f| f.file_name().to_string_lossy().starts_with("data-unreadable-")).collect();
+    assert_eq!(kept.len(), 1);
+    assert_eq!(std::fs::read_to_string(kept[0].path()).unwrap(), "{ not json");
+}
+
+#[test]
+fn data_that_cant_be_opened_isnt_an_empty_diary() {
+    let dir = tempfile::tempdir().unwrap();
+    // A folder in the file's place: there, but not readable as a file.
+    std::fs::create_dir(dir.path().join("data.json")).unwrap();
+    assert!(matches!(Engine::new(dir.path().to_string_lossy().to_string()), Err(DietError::Io { .. })));
+}
+
+#[test]
+fn a_change_that_cant_be_saved_didnt_happen() {
+    let (e, d) = engine();
+    meal(&e, T0, "2 eggs");
+    // A folder where the temporary file goes: saving fails.
+    let tmp = d.path().join("data.tmp");
+    std::fs::create_dir(&tmp).unwrap();
+    let input = MealInput { eaten_at_ms: T0 + H, kind: MealKind::Snack, name: String::new(), text: "toast".into(), label: None, notes: String::new() };
+    assert!(e.log_meal(input.clone()).is_err());
+    assert_eq!(e.counts().meals, 1);
+    std::fs::remove_dir(&tmp).unwrap();
+    e.log_meal(input).unwrap();
+    assert_eq!(e.counts().meals, 2);
+}
+
+#[test]
+fn imports_are_checked_and_sorted() {
+    let (e, _d) = engine();
+    let err = e.import_json(r#"{"hello": 1}"#.into(), false).unwrap_err();
+    assert!(err.to_string().contains("isn't a DietRx export"), "{err}");
+    meal(&e, T0, "2 eggs");
+    meal(&e, T0 + H, "toast");
+    let mut v: serde_json::Value = serde_json::from_str(&e.export_json(T0).unwrap()).unwrap();
+    v["meals"].as_array_mut().unwrap().reverse();
+    e.import_json(v.to_string(), true).unwrap();
+    let times: Vec<i64> = e.meals_between(0, T0 + DAY).iter().map(|m| m.eaten_at_ms).collect();
+    assert_eq!(times, [T0, T0 + H]);
+}
+
+#[test]
+fn a_meal_nothing_is_known_about_keeps_its_name() {
+    let (e, _d) = engine();
+    meal(&e, T0, "zorblax");
+    assert_eq!(e.recent_meals(5)[0].name, "zorblax");
+}

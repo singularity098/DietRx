@@ -29,6 +29,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -48,8 +49,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.singularity098.dietrx.DietRxApplication
+import io.github.singularity098.dietrx.NoProduct
 import io.github.singularity098.dietrx.Store
 import io.github.singularity098.dietrx.core.Contrast
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.launch
 
 enum class Tab(val label: String, val icon: ImageVector) {
@@ -101,12 +104,22 @@ fun DietRxRoot(store: Store, host: Host) {
         val scanning by store.scanning.collectAsStateWithLifecycle()
         var typeBarcode by rememberSaveable { mutableStateOf(false) }
 
+        // Scrolls to a tapped tab under way: the pages it passes aren't where to stop.
+        var going by remember { mutableIntStateOf(0) }
         LaunchedEffect(tab) {
             val i = pages.indexOf(tab)
-            if (pager.currentPage != i) pager.animateScrollToPage(i)
+            // Also when it's stopped between pages, by a second tap.
+            if (pager.currentPage != i || pager.currentPageOffsetFraction != 0f) {
+                going++
+                try {
+                    pager.animateScrollToPage(i)
+                } finally {
+                    going--
+                }
+            }
         }
         LaunchedEffect(pager) {
-            snapshotFlow { pager.settledPage }.collect { p -> tab = pages[p] }
+            snapshotFlow { if (going > 0 || pager.isScrollInProgress) null else pager.settledPage }.filterNotNull().collect { p -> tab = pages[p] }
         }
         LaunchedEffect(Unit) {
             store.messages.collect { m ->
@@ -234,11 +247,28 @@ fun DietRxRoot(store: Store, host: Host) {
             )
         }
         if (typeBarcode) BarcodeDialog(onDismiss = { typeBarcode = false }, onLookUp = { store.lookUpBarcode(it); typeBarcode = false })
-        notFound?.let { code ->
+        notFound?.let { (code, why) ->
+            val photo = "Take a photo of the ingredient list (and the nutrition panel) and DietRx will read it instead."
             AlertDialog(
                 onDismissRequest = { store.notFound.value = null },
-                title = { Text("Product not found") },
-                text = { Text("Open Food Facts doesn't know barcode $code yet. Take a photo of the ingredient list (and the nutrition panel) and DietRx will read it instead.") },
+                title = {
+                    Text(
+                        when (why) {
+                            NoProduct.Why.Unknown -> "Product not found"
+                            NoProduct.Why.Unreachable -> "Couldn't look it up"
+                            NoProduct.Why.LookupsOff -> "Online lookup is off"
+                        },
+                    )
+                },
+                text = {
+                    Text(
+                        when (why) {
+                            NoProduct.Why.Unknown -> "Open Food Facts doesn't know barcode $code yet. $photo"
+                            NoProduct.Why.Unreachable -> "Open Food Facts couldn't be reached. Try again in a while, or don't wait: $photo"
+                            NoProduct.Why.LookupsOff -> "Barcode $code isn't saved on this phone, and looking products up is turned off in Settings. $photo"
+                        },
+                    )
+                },
                 confirmButton = {
                     TextButton(onClick = {
                         store.notFound.value = null
@@ -249,6 +279,20 @@ fun DietRxRoot(store: Store, host: Host) {
             )
         }
         if (!settings.onboarded) WelcomeDialog(store)
+        val startedAfresh by store.startedAfresh.collectAsStateWithLifecycle()
+        if (startedAfresh) {
+            AlertDialog(
+                onDismissRequest = { store.startedAfresh.value = false },
+                title = { Text("Your data couldn't be read") },
+                text = {
+                    Text(
+                        "The file with your meals and symptoms is damaged, so DietRx has started a new one (the damaged file is kept, not deleted). " +
+                            "If you have an export, bring everything back with Settings → Import → Replace everything.",
+                    )
+                },
+                confirmButton = { TextButton(onClick = { store.startedAfresh.value = false }) { Text("OK") } },
+            )
+        }
         LastCrash()
     }
 }

@@ -138,7 +138,8 @@ fun CheckScreen(store: Store, host: Host) {
 
         analysis?.let { a ->
             AnalysisView(a, noConditions = settings.conditions.isEmpty(), onChooseConditions = { store.chooseConditions() })
-            if (a.items.isNotEmpty()) {
+            // A label is worth logging even with only its nutrition panel read.
+            if (a.items.isNotEmpty() || label != null) {
                 Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Button(onClick = { logging = true }, modifier = Modifier.weight(1f)) {
                         Icon(AppIcons.Plus, null, Modifier.size(18.dp))
@@ -188,7 +189,8 @@ private fun ScoreMini(score: Int) {
 /** A packaged food: its name, servings, and its ingredients (editable when they came from a photo). */
 @Composable
 private fun LabelCard(store: Store, host: Host, label: LabelInput, fromPhoto: Boolean) {
-    var editing by rememberSaveable { mutableStateOf(false) }
+    // Another product starts unopened.
+    var editing by rememberSaveable(label.barcode, label.productName) { mutableStateOf(false) }
     Panel(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -198,7 +200,7 @@ private fun LabelCard(store: Store, host: Host, label: LabelInput, fromPhoto: Bo
                     val sub = listOfNotNull(
                         label.brand.takeIf { it.isNotBlank() },
                         label.barcode.takeIf { it.isNotBlank() },
-                        label.servingG?.let { "serving ${"%.0f".format(it)} g" },
+                        label.servingG?.let { "serving ${decimals(it, 0)} g" },
                     ).joinToString(" · ")
                     if (sub.isNotEmpty()) Text(sub, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
@@ -207,17 +209,21 @@ private fun LabelCard(store: Store, host: Host, label: LabelInput, fromPhoto: Bo
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("Servings", Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
                 Stepper(
-                    "%.1f".format(label.servings).removeSuffix(".0"),
+                    decimals(label.servings, 1).removeSuffix(".0"),
                     { d -> store.draftLabel.value = label.copy(servings = (label.servings + d * 0.5).coerceIn(0.5, 20.0)) },
                     "Servings",
                 )
             }
-            if (label.ingredientsText.isBlank()) {
+            if (label.ingredientsText.isBlank() && !editing) {
                 Text("No ingredient list yet.", style = MaterialTheme.typography.bodyMedium, color = scoreColor(5))
+                TextButton(onClick = { editing = true }, contentPadding = PaddingValues(0.dp)) { Text("Type the ingredients") }
             } else if (editing || fromPhoto) {
                 OutlinedTextField(
                     value = label.ingredientsText,
-                    onValueChange = { store.draftLabel.value = label.copy(ingredientsText = it) },
+                    onValueChange = {
+                        editing = true // still there with everything deleted, to type it again
+                        store.draftLabel.value = label.copy(ingredientsText = it)
+                    },
                     modifier = Modifier.fillMaxWidth(),
                     label = { Text("Ingredients") },
                     supportingText = if (fromPhoto) {

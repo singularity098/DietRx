@@ -286,14 +286,30 @@ pub fn suspects(log: &SymptomLog, meals: &[MealComp], chosen: &[ChosenCondition]
     out
 }
 
+/// The caffeine of a usual day, from the week up to `until`: the average of
+/// the days something was logged on (0 with fewer than three of them).
+/// `meals` are times and their caffeine.
+pub fn usual_caffeine(meals: &[(i64, f64)], until: i64) -> f64 {
+    let day = 86_400_000i64;
+    let (mut days, mut total) = (0, 0.0);
+    for d in 1..=7 {
+        let of_day: Vec<f64> = meals.iter().filter(|m| m.0 >= until - d * day && m.0 < until - (d - 1) * day).map(|m| m.1).collect();
+        days += !of_day.is_empty() as u32;
+        total += of_day.iter().sum::<f64>();
+    }
+    if days < 3 {
+        0.0
+    } else {
+        total / days as f64
+    }
+}
+
 /// Caffeine well below the usual in the day before: withdrawal.
 fn withdrawal(at_ms: i64, meals: &[MealComp]) -> Option<Suspect> {
     let day = 86_400_000i64;
-    let sum = |from: i64, to: i64| -> f64 {
-        meals.iter().filter(|m| m.meal.eaten_at_ms >= from && m.meal.eaten_at_ms < to).map(|m| m.total.get(Caffeine)).sum()
-    };
-    let usual = sum(at_ms - 8 * day, at_ms - day) / 7.0;
-    let recent = sum(at_ms - day, at_ms);
+    let caffeine: Vec<(i64, f64)> = meals.iter().map(|m| (m.meal.eaten_at_ms, m.total.get(Caffeine))).collect();
+    let usual = usual_caffeine(&caffeine, at_ms - day);
+    let recent: f64 = caffeine.iter().filter(|m| m.0 >= at_ms - day && m.0 < at_ms).map(|m| m.1).sum();
     if usual >= 100.0 && recent < usual * 0.4 {
         return Some(Suspect {
             meal_id: String::new(),
@@ -333,23 +349,84 @@ pub struct Pattern {
     pub text: String,
 }
 
+/// How often a symptom followed with something and without it.
+struct Tally {
+    with_hits: u32,
+    with_total: u32,
+    without_hits: u32,
+    without_total: u32,
+    lift: f64,
+}
+
+/// None when there's too little to go on, or nothing stands out.
+fn tally(exposed: &[bool], followed: &[bool]) -> Option<Tally> {
+    let count = |e: bool, f: bool| exposed.iter().zip(followed).filter(|x| *x.0 == e && *x.1 == f).count() as u32;
+    let (a, b) = (count(true, true), count(false, true));
+    let (n1, n0) = (a + count(true, false), b + count(false, false));
+    // Two of each at least: "0 of 0 other meals" compares with nothing.
+    if a < 2 || n0 < 2 {
+        return None;
+    }
+    let lift = ((a as f64 + 0.5) / (n1 as f64 + 1.0)) / ((b as f64 + 0.5) / (n0 as f64 + 1.0));
+    (lift >= 1.5 && a as f64 >= n1 as f64 * 0.4).then_some(Tally { with_hits: a, with_total: n1, without_hits: b, without_total: n0, lift })
+}
+
 pub fn patterns(logs: &[SymptomLog], meals: &[MealComp], meds: &[MedDose]) -> Vec<Pattern> {
     let h = 3_600_000.0;
-    let mut out = Vec::new();
+    let day = 86_400_000i64;
+    // Each with what it was exposed to, to tell the same story told twice.
+    let mut out: Vec<(Pattern, Vec<bool>)> = Vec::new();
     if logs.is_empty() {
-        return out;
+        return Vec::new();
     }
-    let first = logs.iter().map(|l| l.at_ms).min().unwrap_or(0) - 2 * 86_400_000;
+    let first = logs.iter().map(|l| l.at_ms).min().unwrap_or(0) - 2 * day;
     let last = logs.iter().map(|l| l.at_ms).max().unwrap_or(0);
-    let window: Vec<&MealComp> = meals.iter().filter(|m| m.meal.eaten_at_ms >= first && m.meal.eaten_at_ms <= last).collect();
+    let mut window: Vec<&MealComp> = meals.iter().filter(|m| m.meal.eaten_at_ms >= first && m.meal.eaten_at_ms <= last).collect();
     if window.len() < 4 {
-        return out;
+        window.clear(); // too few meals to compare; the medications may still do
     }
+    // Medications go a day at a time: days with a dose against days without.
+    let days: Vec<i64> = (0..).map(|i| first + i * day).take_while(|d| *d <= last).collect();
+    let mut med_names: Vec<&str> = meds.iter().filter(|m| m.at_ms >= first && m.at_ms <= last).map(|m| m.name.as_str()).collect();
+    med_names.sort_unstable();
+    med_names.dedup();
+    if days.len() < 4 {
+        med_names.clear();
+    }
+    let mut foods: Vec<&str> = window.iter().flat_map(|m| m.parts.iter().map(|p| p.0.as_str())).collect();
+    foods.sort_unstable();
+    foods.dedup();
     for def in SYMPTOMS.iter().chain(READING_EVENTS) {
         let episodes: Vec<i64> = logs.iter().filter(|l| l.symptom == def.id && l.severity >= 4).map(|l| l.at_ms).collect();
         if episodes.len() < 2 {
             continue;
         }
+        let mut consider = |kind: PatternKind, subject: String, exposed: Vec<bool>, followed: &[bool]| {
+            let Some(t) = tally(&exposed, followed) else { return };
+            let what = if kind == PatternKind::Medication { "days" } else { "meals" };
+            let lag = if kind == PatternKind::Medication { String::new() } else { format!(" (within {:.0} hours)", def.max_h) };
+            let text = format!(
+                "{} followed {} of {} {what} with {subject}{lag}, compared with {} of {} other {what}.",
+                cap(def.phrase),
+                t.with_hits,
+                t.with_total,
+                t.without_hits,
+                t.without_total
+            );
+            let p = Pattern {
+                symptom: def.id.into(),
+                symptom_name: def.name.into(),
+                kind,
+                subject,
+                with_hits: t.with_hits,
+                with_total: t.with_total,
+                without_hits: t.without_hits,
+                without_total: t.without_total,
+                lift: t.lift,
+                text,
+            };
+            out.push((p, exposed));
+        };
         let followed: Vec<bool> = window
             .iter()
             .map(|m| {
@@ -359,129 +436,45 @@ pub fn patterns(logs: &[SymptomLog], meals: &[MealComp], meds: &[MedDose]) -> Ve
                 })
             })
             .collect();
-        let mut consider = |kind: PatternKind, subject: String, exposed: Vec<bool>, min_hits: u32| {
-            let (mut a, mut n1, mut b, mut n0) = (0u32, 0u32, 0u32, 0u32);
-            for (e, f) in exposed.iter().zip(&followed) {
-                if *e {
-                    n1 += 1;
-                    a += *f as u32;
-                } else {
-                    n0 += 1;
-                    b += *f as u32;
-                }
-            }
-            if a < min_hits || n1 < 2 {
-                return;
-            }
-            let lift = ((a as f64 + 0.5) / (n1 as f64 + 1.0)) / ((b as f64 + 0.5) / (n0 as f64 + 1.0));
-            if lift < 1.5 || (a as f64) < n1 as f64 * 0.4 {
-                return;
-            }
-            let lag = if def.max_h <= 6.0 { format!("within {:.0} hours", def.max_h) } else { format!("within {:.0} hours", def.max_h) };
-            let text = format!(
-                "{} followed {} of {} meals with {} ({}), compared with {} of {} other meals.",
-                cap(def.phrase),
-                a,
-                n1,
-                subject,
-                lag,
-                b,
-                n0
-            );
-            out.push(Pattern {
-                symptom: def.id.into(),
-                symptom_name: def.name.into(),
-                kind,
-                subject,
-                with_hits: a,
-                with_total: n1,
-                without_hits: b,
-                without_total: n0,
-                lift,
-                text,
-            });
-        };
         for &(t, _) in def.weights {
             let exposed: Vec<bool> = window.iter().map(|m| dose(t, m.total.get(t)) >= 0.35).collect();
-            consider(PatternKind::Trigger, crate::triggers::info(t).label.to_string(), exposed, 2);
+            consider(PatternKind::Trigger, crate::triggers::info(t).label.to_string(), exposed, &followed);
         }
-        let mut foods: Vec<String> = window.iter().flat_map(|m| m.parts.iter().map(|p| p.0.clone())).collect();
-        foods.sort();
-        foods.dedup();
-        for f in foods {
-            let exposed: Vec<bool> = window.iter().map(|m| m.parts.iter().any(|p| p.0 == f)).collect();
-            consider(PatternKind::Food, f, exposed, 2);
+        for f in &foods {
+            let exposed: Vec<bool> = window.iter().map(|m| m.parts.iter().any(|p| p.0 == *f)).collect();
+            consider(PatternKind::Food, f.to_string(), exposed, &followed);
         }
-        // Medications, a day at a time: days with a dose against days without.
-        let day = 86_400_000i64;
-        let days: Vec<i64> = (0..).map(|i| first + i * day).take_while(|d| *d <= last).collect();
-        if days.len() >= 4 {
-            let followed: Vec<bool> = days
-                .iter()
-                .map(|&d| {
-                    episodes.iter().any(|&e| {
-                        let from = d as f64 + def.min_h * 0.5 * h;
-                        let to = (d + day) as f64 + def.max_h * h;
-                        (e as f64) >= from && (e as f64) <= to
-                    })
+        let followed: Vec<bool> = days
+            .iter()
+            .map(|&d| {
+                episodes.iter().any(|&e| {
+                    let from = d as f64 + def.min_h * 0.5 * h;
+                    let to = (d + day) as f64 + def.max_h * h;
+                    (e as f64) >= from && (e as f64) <= to
                 })
-                .collect();
-            let mut names: Vec<&str> = meds.iter().filter(|m| m.at_ms >= first && m.at_ms <= last).map(|m| m.name.as_str()).collect();
-            names.sort_unstable();
-            names.dedup();
-            for name in names {
-                let exposed: Vec<bool> =
-                    days.iter().map(|&d| meds.iter().any(|m| m.name == name && m.at_ms >= d && m.at_ms < d + day)).collect();
-                let (mut a, mut n1, mut b, mut n0) = (0u32, 0u32, 0u32, 0u32);
-                for (e, f) in exposed.iter().zip(&followed) {
-                    if *e {
-                        n1 += 1;
-                        a += *f as u32;
-                    } else {
-                        n0 += 1;
-                        b += *f as u32;
-                    }
-                }
-                if a < 2 || n1 < 2 || n0 < 2 {
-                    continue;
-                }
-                let lift = ((a as f64 + 0.5) / (n1 as f64 + 1.0)) / ((b as f64 + 0.5) / (n0 as f64 + 1.0));
-                if lift < 1.5 || (a as f64) < n1 as f64 * 0.4 {
-                    continue;
-                }
-                out.push(Pattern {
-                    symptom: def.id.into(),
-                    symptom_name: def.name.into(),
-                    kind: PatternKind::Medication,
-                    subject: name.to_string(),
-                    with_hits: a,
-                    with_total: n1,
-                    without_hits: b,
-                    without_total: n0,
-                    lift,
-                    text: format!("{} followed {} of {} days with {}, compared with {} of {} other days.", cap(def.phrase), a, n1, name, b, n0),
-                });
-            }
+            })
+            .collect();
+        for name in &med_names {
+            let exposed: Vec<bool> = days.iter().map(|&d| meds.iter().any(|m| m.name == *name && m.at_ms >= d && m.at_ms < d + day)).collect();
+            consider(PatternKind::Medication, name.to_string(), exposed, &followed);
         }
     }
     out.sort_by(|a, b| {
         let s = |p: &Pattern| p.with_hits as f64 * p.lift.ln();
-        s(b).total_cmp(&s(a))
+        s(&b.0).total_cmp(&s(&a.0))
     });
     // Triggers that always came together (glutamate and added glutamate in
     // the same pho) tell the same story: keep one trigger and one food of each.
-    let mut seen: Vec<(String, u32, u32, u32, u32, u8)> = Vec::new();
-    out.retain(|p| {
-        let key = (p.symptom.clone(), p.with_hits, p.with_total, p.without_hits, p.without_total, match p.kind { PatternKind::Trigger => 0u8, PatternKind::Food => 1, PatternKind::Medication => 2 });
-        if seen.contains(&key) {
-            false
-        } else {
-            seen.push(key);
-            true
+    let mut kept: Vec<(Pattern, Vec<bool>)> = Vec::new();
+    for (p, exposed) in out {
+        if !kept.iter().any(|(k, e)| k.symptom == p.symptom && k.kind == p.kind && *e == exposed) {
+            kept.push((p, exposed));
         }
-    });
-    out.truncate(20);
-    out
+        if kept.len() >= 20 {
+            break;
+        }
+    }
+    kept.into_iter().map(|k| k.0).collect()
 }
 
 fn cap(s: &str) -> String {
